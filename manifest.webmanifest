@@ -1,3 +1,17 @@
-{"name":"GWM Gonzalitos","short_name":"GWM","start_url":"./","scope":"./","display":"standalone","background_color":"#0b1422","theme_color":"#0b1422",
- "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},
- {"src":"icon-maskable-192.png","sizes":"192x192","type":"image/png","purpose":"maskable"},{"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+{
+ "name": "Morning Start",
+ "short_name": "Morning Start",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#071229",
+ "theme_color": "#071229",
+ "icons": [
+  {
+   "src": "ms-logo.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
