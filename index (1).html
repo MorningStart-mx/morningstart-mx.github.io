@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Morning Start · Tu agencia en el bolsillo</title>
+<meta name="theme-color" content="#071229">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Morning Start">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ms-logo.png">
+<link rel="apple-touch-icon" href="ms-logo.png">
+<style>
+:root{--nav:#071229;--nav2:#0c1d3f;--oro:#f5a524;--oro2:#ffcf6b;--tx:#0f1b2d;--mut:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--nav);color:#fff;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+.app{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+/* Lado de la marca */
+.marca{position:relative;overflow:hidden;padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;
+ background:radial-gradient(900px 600px at 70% 38%,rgba(245,165,36,.18),transparent 60%),radial-gradient(700px 500px at 10% 100%,rgba(37,72,160,.35),transparent 60%),linear-gradient(160deg,#081530 0%,#050c1d 100%)}
+.marca:before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 80% 20%,rgba(255,255,255,.4),transparent),radial-gradient(1.5px 1.5px at 60% 70%,rgba(255,255,255,.35),transparent),radial-gradient(1px 1px at 35% 85%,rgba(255,255,255,.3),transparent),radial-gradient(1px 1px at 90% 60%,rgba(255,255,255,.4),transparent);pointer-events:none}
+.top{display:flex;align-items:center;gap:14px;position:relative}
+.top img{width:48px;height:48px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.wm{font-weight:800;letter-spacing:.28em;font-size:15px}
+.wm b{color:var(--oro)}
+.hero{position:relative;max-width:560px}
+.estrella{width:190px;height:190px;border-radius:44px;display:block;margin-bottom:34px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 90px rgba(245,165,36,.25)}
+.hero h1{font-size:56px;line-height:1.02;font-weight:800;letter-spacing:-.02em}
+.hero h1 span{background:linear-gradient(90deg,var(--oro2),var(--oro));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin-top:18px;font-size:18px;line-height:1.55;color:#b6c2d9;max-width:480px}
+.pts{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}
+.pt{display:flex;align-items:center;gap:10px;font-size:14px;color:#d5deee}
+.pt i{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:var(--oro)}
+.pt svg{width:18px;height:18px}
+.pie{position:relative;font-size:12.5px;color:#7d8aa5;letter-spacing:.04em}
+/* Lado del acceso */
+.acc{display:flex;align-items:center;justify-content:center;padding:40px;background:#f4f6fa}
+.card{width:100%;max-width:440px;background:#fff;color:var(--tx);border-radius:24px;padding:36px 34px 30px;box-shadow:0 30px 70px rgba(7,18,41,.14)}
+.tabs{display:flex;background:#eef2f7;border-radius:14px;padding:4px;margin-bottom:26px}
+.tabs button{flex:1;border:0;background:none;border-radius:11px;padding:11px;font-weight:700;font-size:14.5px;color:var(--mut);cursor:pointer}
+.tabs button.on{background:var(--nav);color:#fff;box-shadow:0 4px 12px rgba(7,18,41,.25)}
+.card h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.card .sub{color:var(--mut);font-size:14.5px;margin:6px 0 22px;line-height:1.45}
+.f{position:relative;margin-bottom:14px}
+.f svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:#94a3b8}
+.f input{width:100%;height:54px;border:1.5px solid var(--line);border-radius:14px;padding:0 16px 0 46px;font-size:15.5px;color:var(--tx);background:#fbfcfe;outline:none;transition:border .15s,box-shadow .15s}
+.f input:focus{border-color:var(--oro);box-shadow:0 0 0 4px rgba(245,165,36,.18);background:#fff}
+.f .pre{position:absolute;left:44px;top:50%;transform:translateY(-50%);font-weight:700;font-size:15px;color:var(--tx)}
+.f.tel input{padding-left:86px}
+.f .ojo{left:auto;right:15px;cursor:pointer}
+.hint{font-size:12.5px;color:#94a3b8;margin:-6px 2px 14px}
+.btn{width:100%;height:56px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--oro),#f08c1a);color:#1a1205;font-weight:800;font-size:15.5px;letter-spacing:.04em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 26px rgba(245,140,26,.35)}
+.btn svg{width:19px;height:19px}
+.btn.osc{background:var(--nav);color:#fff;box-shadow:0 10px 26px rgba(7,18,41,.25)}
+.fid{width:100%;height:52px;margin-top:10px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--tx);font-weight:700;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.fid svg{width:22px;height:22px}
+.leg{font-size:12px;color:#94a3b8;text-align:center;margin-top:18px;line-height:1.5}
+.oculto{display:none!important}
+/* Pantalla de agencias */
+.ag{min-height:100vh;background:radial-gradient(800px 500px at 80% -10%,rgba(245,165,36,.16),transparent 60%),linear-gradient(170deg,#0a1836,#050b1a);padding:28px 40px 60px}
+.agh{display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto}
+.agh .top img{width:42px;height:42px}
+.yo{display:flex;align-items:center;gap:12px}
+.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--oro2),var(--oro));color:#1a1205;font-weight:800;display:flex;align-items:center;justify-content:center}
+.yo small{display:block;color:#8ea0c2;font-size:12px}
+.agb{max-width:1100px;margin:46px auto 0}
+.agb h1{font-size:34px;font-weight:800}
+.agb>p{color:#9fb0cf;margin-top:6px;font-size:15.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px;margin-top:30px}
+.tile{position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:24px 20px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;transition:transform .15s,background .15s}
+.tile:hover{transform:translateY(-3px);background:rgba(255,255,255,.08)}
+.tile img{width:96px;height:96px;border-radius:24px;box-shadow:0 14px 34px rgba(0,0,0,.45);background:#fff}
+.tile b{margin-top:16px;font-size:16.5px}
+.tile small{color:#9fb0cf;font-size:13px;margin-top:4px}
+.rol{margin-top:12px;padding:4px 10px;border-radius:20px;background:rgba(245,165,36,.15);color:var(--oro2);font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.mas{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.08);color:#cbd5e1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mas svg{width:18px;height:18px}
+.tile.nueva{border:1.5px dashed rgba(255,255,255,.22);background:transparent;justify-content:center}
+.tile.nueva .ic{width:96px;height:96px;border-radius:24px;border:1.5px dashed rgba(245,165,36,.6);display:flex;align-items:center;justify-content:center;color:var(--oro)}
+.tile.nueva .ic svg{width:36px;height:36px}
+/* Hoja de opciones y código */
+.velo{position:fixed;inset:0;background:rgba(3,8,20,.6);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.hoja{width:100%;max-width:460px;background:#fff;color:var(--tx);border-radius:26px 26px 0 0;padding:26px 24px calc(26px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.velo{align-items:center}.hoja{border-radius:26px}}
+.hoja h3{font-size:22px;font-weight:800}
+.hoja p{color:var(--mut);font-size:14.5px;margin:6px 0 20px;line-height:1.45}
+.cod{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
+.cod input{width:46px;height:62px;border:1.5px solid var(--line);border-radius:14px;text-align:center;font-size:26px;font-weight:800;text-transform:uppercase;color:var(--tx);outline:none}
+.cod input:focus{border-color:var(--oro);box-shadow:0 0 0 4px rgba(245,165,36,.18)}
+.op{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;cursor:pointer}
+.op:hover{background:#f4f6fa}
+.op i{width:44px;height:44px;border-radius:13px;background:#f1f4f9;display:flex;align-items:center;justify-content:center;color:var(--tx)}
+.op i svg{width:21px;height:21px}
+.op b{display:block;font-size:15px}.op small{color:var(--mut);font-size:13px}
+/* Teléfono */
+@media(max-width:900px){
+ .app{grid-template-columns:1fr}
+ .marca{padding:calc(env(safe-area-inset-top) + 34px) 26px 28px;min-height:auto}
+ .top{display:none}
+ .hero{text-align:center;margin:0 auto}
+ .estrella{width:112px;height:112px;border-radius:28px;margin:0 auto 20px}
+ .hero h1{font-size:34px}.hero p{font-size:15px;margin:10px auto 0}
+ .pts,.pie{display:none}
+ .acc{padding:0;background:var(--nav);align-items:flex-start}
+ .card{border-radius:26px 26px 0 0;max-width:none;min-height:calc(100vh - 290px);padding:26px 22px 30px}
+ .ag{padding:calc(env(safe-area-inset-top) + 18px) 20px 40px}
+ .agb{margin-top:28px}.agb h1{font-size:28px}
+ .grid{grid-template-columns:repeat(2,1fr);gap:14px}
+ .tile{padding:20px 12px 16px;border-radius:22px}.tile img,.tile.nueva .ic{width:76px;height:76px;border-radius:19px}
+ .yo div{display:none}
+ .agh .top{display:flex}.agh .wm{font-size:13px;letter-spacing:.22em}.rol{font-size:10.5px;letter-spacing:.05em;white-space:nowrap}
+}
+
+/* Cuadritos tipo app: el logo llena todo el cuadro */
+.grid{grid-template-columns:repeat(auto-fill,minmax(180px,200px))!important;gap:34px!important}
+.tile{background:none!important;border:0!important;padding:0!important;transform:none!important}
+.tile .ico{position:relative;width:100%;aspect-ratio:1;border-radius:24%;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5);transition:transform .18s}
+.tile:hover .ico{transform:translateY(-4px) scale(1.02)}
+.tile .ico img{width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;display:block}
+.tile b{margin-top:14px!important;font-size:17px!important;color:#fff}
+.tile small{margin-top:3px!important}
+.tile .rol{display:none}
+.tile .mas{top:8px;right:8px;background:rgba(0,0,0,.35);backdrop-filter:blur(4px);color:#fff;opacity:.85}
+.tile.nueva .ic{width:100%!important;height:auto!important;aspect-ratio:1;border-radius:24%!important;border:2px dashed rgba(245,165,36,.55)!important;background:rgba(255,255,255,.03)}
+.tile.nueva .ic svg{width:44px!important;height:44px!important}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)!important;gap:22px 18px!important}.tile b{font-size:15.5px!important}}
+
+/* ===== Mi equipo (gerente) ===== */
+.eq{min-height:100vh;background:linear-gradient(170deg,#0a1836,#050b1a);padding:28px 40px 60px}
+.eqh{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.eqh img{width:44px;height:44px;border-radius:12px}
+.eqh b{font-size:17px}.eqh small{display:block;color:#8ea0c2;font-size:12.5px}
+.eqh .atras{width:42px;height:42px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.eqb{max-width:1000px;margin:34px auto 0}
+.eqt{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.eqt h1{font-size:32px;font-weight:800}.eqt p{color:#9fb0cf;margin-top:4px}
+.inv{height:50px;padding:0 22px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--oro),#f08c1a);color:#1a1205;font-weight:800;font-size:15px;display:flex;align-items:center;gap:9px;cursor:pointer;box-shadow:0 10px 26px rgba(245,140,26,.3);white-space:nowrap}
+.inv svg{width:19px;height:19px}
+.sec{margin-top:30px;font-size:11.5px;font-weight:800;letter-spacing:.16em;color:#7d8aa5;text-transform:uppercase}
+.lst{margin-top:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:20px;overflow:hidden}
+.mi{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid rgba(255,255,255,.06)}
+.mi:first-child{border-top:0}
+.mi .av{width:44px;height:44px;font-size:15px;flex:none}
+.mi .av.g{background:linear-gradient(135deg,#7dd3fc,#3b82f6);color:#05122b}.mi .av.v{background:linear-gradient(135deg,#86efac,#16a34a);color:#04210f}.mi .av.r{background:linear-gradient(135deg,#f9a8d4,#db2777);color:#2a0516}.mi .av.f{background:linear-gradient(135deg,#c4b5fd,#7c3aed);color:#150533}
+.mi .tx{flex:1;min-width:0}.mi .tx b{font-size:15.5px}.mi .tx small{display:block;color:#8ea0c2;font-size:13px}
+.chip{padding:5px 11px;border-radius:20px;font-size:12px;font-weight:800;background:rgba(255,255,255,.08);color:#dbe4f3;white-space:nowrap}
+.mi .x{width:36px;height:36px;border-radius:10px;border:0;background:none;color:#7d8aa5;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mi .x:hover{background:rgba(220,38,38,.15);color:#f87171}
+.mi .x svg{width:18px;height:18px}
+.pend .av{background:rgba(245,165,36,.12)!important;color:var(--oro)!important;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+/* Hoja invitar */
+.perf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.perf button{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--tx);cursor:pointer}
+.perf button i{width:40px;height:40px;border-radius:12px;background:#f1f4f9;display:flex;align-items:center;justify-content:center}
+.perf button i svg{width:20px;height:20px}
+.perf button.on{border-color:var(--oro);background:#fff8ec;box-shadow:0 0 0 4px rgba(245,165,36,.15)}
+.perf button.on i{background:var(--oro);color:#1a1205}
+.cgen{background:var(--nav);border-radius:20px;padding:22px;text-align:center;color:#fff;margin-bottom:16px}
+.cgen small{color:#9fb0cf;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.cgen .c{font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:800;letter-spacing:.22em;margin:8px 0 6px;color:var(--oro2)}
+.cgen p{color:#b6c2d9!important;margin:0!important;font-size:13.5px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dos button{height:52px;border-radius:14px;border:0;font-weight:800;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.dos svg{width:19px;height:19px}
+.wa{background:#16a34a;color:#fff}.cp{background:#eef2f7;color:var(--tx)}
+@media(max-width:900px){.eq{padding:calc(env(safe-area-inset-top) + 16px) 18px 40px}.eqt{flex-direction:column;align-items:stretch}.eqt h1{font-size:27px}.inv{justify-content:center}.mi{padding:12px 14px}.chip{display:none}.mi .tx small b{color:#dbe4f3;font-size:13px;font-weight:700}.rm{display:inline!important}}
+.rm{display:none}
+
+.err{min-height:20px;margin:2px 2px 10px;font-size:13.5px;color:#dc2626;font-weight:600}
+.ok{color:#16a34a}
+.f small.st{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700}
+.btn:disabled{opacity:.6}
+.vacio{grid-column:1/-1;color:#9fb0cf;font-size:15px;padding:6px 2px}
+.op.g i{background:#fff4e0;color:#b45309}
+.tog{display:flex;background:#eef2f7;border-radius:12px;padding:3px;margin:12px 0 14px}
+.tog button{flex:1;border:0;background:none;border-radius:10px;padding:9px;font-weight:700;font-size:13.5px;color:var(--mut);cursor:pointer}
+.tog button.on{background:#fff;color:var(--tx);box-shadow:0 1px 4px rgba(15,27,45,.12)}
+.sel{width:100%;height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font-size:15px;margin-bottom:14px;background:#fff;color:var(--tx)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f1b2d;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.salir{border:0;background:none;cursor:pointer;padding:0}
+.hoja{position:relative}.hoja h3{padding-right:44px}.hoja .x2{position:absolute;top:20px;right:20px;border:0;background:#f1f4f9;width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:18px;color:#64748b}
+.pasos{margin:0 0 6px 18px;color:#334155;font-size:14.5px;line-height:1.7}
+.olv{display:block;margin:14px auto 0;border:0;background:none;color:#64748b;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}.olv:hover{color:#0f1b2d}.olv:disabled{opacity:.6;cursor:default}
+.dos2{display:flex;justify-content:space-between}.dos2 .olv{margin:14px 0 0}
+.cod input{background:#fbfcfe}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="raiz"></div>
+<script>
+const SUPABASE_URL='https://ufkwvitajxoqfwjfzidf.supabase.co',SUPABASE_KEY='sb_publishable_B5YnEjZvDwQEjMpTkQ0MNQ_vUFJ_ynk',DOM='@morningstart.mx';
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{lock:async(n,e,fn)=>await fn()}});
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const I=p=>'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const IC={user:I('<circle cx="10" cy="7" r="3.3"/><path d="M3.5 17a6.5 6.5 0 0113 0"/>'),lock:I('<rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 016 0V9"/>'),
+ tel:I('<path d="M5 3h3l1.5 4-2 1.3a9 9 0 004.2 4.2l1.3-2 4 1.5v3a1.5 1.5 0 01-1.6 1.5A14 14 0 013.5 4.6 1.5 1.5 0 015 3z"/>'),at:I('<circle cx="10" cy="10" r="3"/><path d="M13 10v1.2a2 2 0 004 0V10a7 7 0 10-2.8 5.6"/>'),
+ fid:I('<path d="M3 7V5a2 2 0 012-2h2M13 3h2a2 2 0 012 2v2M17 13v2a2 2 0 01-2 2h-2M7 17H5a2 2 0 01-2-2v-2"/><path d="M7.5 8v1M12.5 8v1M10 8.5v3l-1 .5M7.5 13.2c1.4 1.1 3.6 1.1 5 0"/>'),
+ flecha:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg>',
+ mas:'<svg viewBox="0 0 20 20" fill="currentColor"><circle cx="5" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="15" cy="10" r="1.6"/></svg>',
+ plus:I('<path d="M10 4v12M4 10h12"/>'),inicio:I('<rect x="5.5" y="2.5" width="9" height="15" rx="2"/><path d="M10 7v5M7.5 9.5h5"/>'),
+ link:I('<path d="M8 12l4-4M7 9.5L5.5 11a2.8 2.8 0 004 4L11 13.5M9 6.5L10.5 5a2.8 2.8 0 014 4L13 10.5"/>'),equipo:I('<circle cx="7.5" cy="7" r="2.8"/><path d="M2.5 16a5 5 0 0110 0M13 4.5a2.8 2.8 0 010 5.2M15 16a5 5 0 00-2-4"/>'),
+ atras:I('<path d="M12 4l-6 6 6 6"/>'),inv:I('<circle cx="8" cy="7" r="3"/><path d="M2.5 16.5a5.5 5.5 0 0111 0M15.5 6v6M12.5 9h6"/>'),
+ bote:I('<path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/>'),salir:I('<path d="M8 4H5a1 1 0 00-1 1v10a1 1 0 001 1h3M12 6l4 4-4 4M16 10H8"/>'),
+ wa:I('<path d="M4 16l1-3.5A6.5 6.5 0 1110 16.5a6.4 6.4 0 01-3-.7z"/>'),copiar:I('<rect x="7" y="7" width="9" height="9" rx="2"/><path d="M13 7V5a1 1 0 00-1-1H5a1 1 0 00-1 1v7a1 1 0 001 1h2"/>'),
+ estrella:I('<path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/>'),correo:I('<rect x="3" y="4.5" width="14" height="11" rx="2"/><path d="M3.5 5.5l6.5 5 6.5-5"/>'),campana:I('<path d="M10 3a5 5 0 00-5 5v3l-1.5 2.5h13L15 11V8a5 5 0 00-5-5zM8 16a2 2 0 004 0"/>')};
+const ROLES=[['V','Asesor',IC.user],['R','Recepción',I('<path d="M3 16h14M5 16V9h10v7M8 9V6h4v3"/>')],['F','Financiamiento',I('<rect x="3" y="5" width="14" height="10" rx="2"/><path d="M3 9h14"/>')],
+ ['A','Administración',I('<path d="M6 3h6l3 3v11H6zM9 9h4M9 12h4"/>')],['P','Postventa',I('<path d="M12.5 4.5a3.5 3.5 0 00-4.6 4.4L3.5 13.3l3.2 3.2 4.4-4.4a3.5 3.5 0 004.4-4.6l-2 2-2-.5-.5-2z"/>')],['G','Gerente',IC.estrella]];
+let REG=null,REC=null,REL=0;
+let YO=null,VISTA='acceso',TAB='entrar',AG=null,EQ=null,HOJA='',INV={rol:'V',modo:'nuevo',perfil:'',cod:null};
+const iniciales=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+const err=e=>{const m=String(e&&e.message||e||'');
+ if(/Invalid login/i.test(m))return 'Usuario o contraseña incorrectos.';
+ if(/already registered/i.test(m))return 'Ese usuario ya existe. Elige otro.';
+ if(/not confirmed/i.test(m))return 'Tu cuenta aún no está activa. Avísale al administrador de Morning Start.';
+ if(/Password should be/i.test(m))return 'La contraseña debe tener al menos 6 caracteres.';
+ if(/fetch|network/i.test(m))return 'Sin conexión. Revisa tu internet.';return m};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+async function rpc(fn,args){const {data,error}=await db.rpc(fn,args||{});if(error)throw new Error(error.message);return data}
+const urlAg=a=>a.url||(a.slug+'/');
+
+/* ---------- Face ID (candado local con la sesión guardada) ---------- */
+const FID=(()=>{const K='ms_fid',get=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}};
+ const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),rnd=()=>crypto.getRandomValues(new Uint8Array(32));
+ const puede=async()=>{try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}};
+ return {get,
+  async entrar(){const f=get();if(!f)return;try{await navigator.credentials.get({publicKey:{challenge:rnd(),rpId:location.hostname,allowCredentials:[{type:'public-key',id:ub(f.id)}],userVerification:'required',timeout:60000}});
+    const {data}=await db.auth.getSession();if(!data.session||data.session.user.id!==f.uid){$('#le').textContent='Tu sesión venció. Entra una vez con tu contraseña.';$('#lu').value=f.u;return}await cargar()}
+   catch(x){if(!/NotAllowed|abort/i.test(x&&x.name||''))$('#le').textContent=err(x)}},
+  async ofrecer(){const f=get(),u=(await db.auth.getSession()).data.session;if(!u||(f&&f.uid===u.user.id)||!(await puede()))return;
+   if(!confirm('¿Quieres entrar con Face ID la próxima vez?'))return;
+   try{const c=await navigator.credentials.create({publicKey:{rp:{name:'Morning Start',id:location.hostname},user:{id:new TextEncoder().encode(u.user.id),name:YO.usuario,displayName:YO.nombre},challenge:rnd(),
+     pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
+    localStorage.setItem(K,JSON.stringify({id:b64(c.rawId),u:YO.usuario,uid:u.user.id}));toast('Listo. La próxima vez entra con Face ID.')}catch(x){}}}})();
+
+const cajas=id=>`<div class="cod" id="${id}">${[0,1,2,3,4,5].map(i=>`<input maxlength="1" inputmode="numeric" autocomplete="one-time-code" data-i="${i}">`).join('')}</div>`;
+const leerCajas=id=>[...document.querySelectorAll('#'+id+' input')].map(i=>i.value).join('');
+/* ---------- Pantallas ---------- */
+function vAcceso(){const f=FID.get();return `<div class="app"><section class="marca">
+ <div class="top"><img src="ms-logo.png" alt=""><span class="wm">MORNING <b>START</b></span></div>
+ <div class="hero"><img class="estrella" src="ms-logo.png" alt="Morning Start"><h1>Tu agencia,<br><span>en el bolsillo.</span></h1>
+  <p>Recepción, asesores, crédito, placas y entregas en una sola app. Avisos al momento y cada quien con lo que le toca.</p>
+  <div class="pts"><div class="pt"><i>${IC.estrella}</i>Hecha para agencias</div><div class="pt"><i>${IC.campana}</i>Avisos al instante</div><div class="pt"><i>${IC.lock}</i>Datos protegidos</div></div></div>
+ <div class="pie">© 2026 Morning Start · morningstart.mx</div></section>
+ <section class="acc"><div class="card">
+  <div class="tabs"><button data-a="tab" data-v="entrar" class="${TAB==='entrar'?'on':''}">Entrar</button><button data-a="tab" data-v="crear" class="${TAB==='crear'?'on':''}">Crear cuenta</button></div>
+  ${TAB==='entrar'&&REC?vRecuperar():TAB==='crear'&&REG&&REG.paso==='codigo'?vVerificar():TAB==='entrar'?`<form id="fe"><h2>Bienvenido</h2><p class="sub">Entra para ver tus agencias.</p>
+   <div class="f">${IC.user}<input id="lu" placeholder="Usuario" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+   <div class="f">${IC.lock}<input id="lp" type="password" placeholder="Contraseña" autocomplete="current-password"></div>
+   <div class="err" id="le"></div>
+   <button class="btn osc" id="lb" type="submit">ENTRAR</button>
+   ${f?`<button class="fid" type="button" data-a="fid">${IC.fid}<span>Entrar como <b>${esc(f.u)}</b></span></button>`:''}
+   <button type="button" class="olv" data-a="olvido">¿Olvidaste tu contraseña?</button></form>`
+  :`<form id="fc"><h2>Crea tu cuenta</h2><p class="sub">Después tu gerente te conecta a su agencia con un código.</p>
+   <div class="f">${IC.user}<input id="cn" placeholder="Nombre completo" autocomplete="name" maxlength="60"></div>
+   <div class="f tel">${IC.tel}<span class="pre">+52</span><input id="ct" inputmode="numeric" placeholder="812 345 6789" autocomplete="tel-national" maxlength="14"></div>
+   <div class="f">${IC.at}<input id="cu" placeholder="Nombre de usuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"><small class="st" id="cus"></small></div>
+   <p class="hint">Minúsculas, números, punto o guion. Con este usuario entras desde cualquier teléfono o computadora.</p>
+   <div class="f">${IC.correo}<input id="cc" type="email" inputmode="email" placeholder="Correo electrónico" autocomplete="email" autocapitalize="none" spellcheck="false"></div>
+   <p class="hint">Te mandaremos un código para confirmarlo.</p>
+   <div class="f">${IC.lock}<input id="cp" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="new-password"></div>
+   <div class="err" id="ce"></div>
+   <button class="btn" id="cb" type="submit">CONTINUAR${IC.flecha}</button>
+   <p class="leg">Al crear tu cuenta aceptas los términos y el aviso de privacidad de Morning Start.</p></form>`}
+ </div></section></div>`}
+
+function vVerificar(){return `<div><h2>Revisa tu correo</h2><p class="sub">Te mandamos un código de 6 dígitos a <b>${esc(REG.a)}</b>. Escríbelo para activar tu cuenta.</p>
+ ${cajas('vcod')}<div class="err" id="ve" style="text-align:center"></div>
+ <button class="btn" id="vb" data-a="verificar">CREAR CUENTA${IC.flecha}</button>
+ <div class="dos2"><button type="button" class="olv" data-a="reenviar" id="vre">Reenviar código</button><button type="button" class="olv" data-a="cambiar">Cambiar mis datos</button></div></div>`}
+function vRecuperar(){return REC.paso==='dato'?`<form id="fr"><h2>Recupera tu acceso</h2><p class="sub">Escribe tu usuario o tu correo. Te mandaremos un código para poner una contraseña nueva.</p>
+ <div class="f">${IC.user}<input id="rd" placeholder="Usuario o correo" autocapitalize="none" spellcheck="false" value="${esc(REC.dato||'')}"></div><div class="err" id="re"></div>
+ <button class="btn osc" id="rb" type="submit">MANDAR CÓDIGO</button><button type="button" class="olv" data-a="regresar">Regresar</button></form>`
+ :`<form id="fr2"><h2>Contraseña nueva</h2><p class="sub">${REC.a?'Te mandamos un código a <b>'+esc(REC.a)+'</b>.':'Si los datos son correctos, te llegó un código a tu correo.'}</p>
+ ${cajas('rcod')}<div class="f">${IC.lock}<input id="rp" type="password" placeholder="Contraseña nueva (mínimo 6)" autocomplete="new-password"></div>
+ <div class="err" id="re"></div><button class="btn osc" id="rb" type="submit">GUARDAR Y ENTRAR</button>
+ <div class="dos2"><button type="button" class="olv" data-a="rreenviar" id="rre">Reenviar código</button><button type="button" class="olv" data-a="regresar">Regresar</button></div></form>`}
+function cabeza(){return `<div class="agh"><div class="top"><img src="ms-logo.png" alt=""><span class="wm">MORNING <b>START</b></span></div>
+ <div class="yo"><div><b>${esc(YO.nombre)}</b><small>@${esc(YO.usuario)}</small></div><button class="salir" data-a="salir" title="Salir"><span class="av">${esc(iniciales(YO.nombre))}</span></button></div></div>`}
+function vAgencias(){const L=YO.agencias||[];return `<div class="ag">${cabeza()}<div class="agb">
+ <h1>${L.length?'Mis agencias':'¡Listo, '+esc(YO.nombre.split(' ')[0])+'!'}</h1><p>${L.length?'Toca una agencia para entrar.':'Aún no estás en ninguna agencia. Pídele a tu gerente tu código.'}</p>
+ <div class="grid">${L.map(a=>`<div class="tile" data-a="abrir" data-id="${a.id}"><div class="ico"><button class="mas" data-a="opc" data-id="${a.id}" aria-label="Opciones">${IC.mas}</button><img src="${esc(a.logo)}" alt="" onerror="this.src='ms-logo.png'"></div>
+   <b>${esc(a.nombre)}</b><small>${esc(a.rolTxt)}${a.ciudad?' · '+esc(a.ciudad):''}</small></div>`).join('')}
+  <div class="tile nueva" data-a="hoja" data-v="cod"><span class="ic">${IC.plus}</span><b>Unirme a una agencia</b><small>Con el código de tu gerente</small></div></div></div></div>`}
+
+function vEquipo(){const a=AG,e=EQ;if(!e)return `<div class="eq"><div class="eqb"><p style="color:#9fb0cf">Cargando…</p></div></div>`;
+ const fila=(av,cls,n,sub,chip,acc)=>`<div class="mi ${cls}"><span class="av ${cls==='pend'?'':'v'}">${av}</span><div class="tx"><b>${n}</b><small>${sub}</small></div><span class="chip">${chip}</span>${acc||'<span style="width:36px"></span>'}</div>`;
+ const hrs=v=>{const h=Math.max(0,Math.round((Date.parse(v)-Date.now())/36e5));return h<1?'vence en menos de 1 h':'vence en '+h+' h'};
+ return `<div class="eq"><div class="eqh"><button class="atras" data-a="volver" aria-label="Regresar">${IC.atras}</button><img src="${esc(a.logo)}" alt=""><div><b>${esc(a.nombre)}</b><small>Mi equipo</small></div></div>
+ <div class="eqb"><div class="eqt"><div><h1>Mi equipo</h1><p>${e.miembros.length} ${e.miembros.length===1?'persona conectada':'personas conectadas'} a tu agencia.</p></div><button class="inv" data-a="invitar">${IC.inv}Invitar</button></div>
+ ${e.codigos.length?`<div class="sec">Códigos sin usar</div><div class="lst">${e.codigos.map(k=>fila(esc(k.codigo.slice(0,3)),'pend','Código '+esc(k.codigo),esc(k.perfil?k.perfil+' · ':'')+esc(k.rolTxt)+' · '+hrs(k.vence),esc(k.rolTxt),`<button class="x" data-a="borcod" data-v="${esc(k.codigo)}" aria-label="Cancelar">${IC.bote}</button>`)).join('')}</div>`:''}
+ <div class="sec">Conectados</div><div class="lst">${e.miembros.map(m=>fila(esc(iniciales(m.nombre)),'',esc(m.nombre),'@'+esc(m.usuario)+'<span class="rm"> · <b>'+esc(m.rolTxt)+'</b></span>',esc(m.rolTxt),m.yo?'':`<button class="x" data-a="quitar" data-v="${m.id}" data-n="${esc(m.nombre)}" aria-label="Quitar">${IC.bote}</button>`)).join('')}</div>
+ </div></div>`}
+
+function vHoja(){if(!HOJA)return '';let h='';
+ if(HOJA==='cod')h=`<h3>Unirme a una agencia</h3><p>Escribe el código que te dio tu gerente. Entrarás directo con el perfil que te asignó.</p>
+  <div class="cod" id="codb">${[0,1,2,3,4,5].map(i=>`<input maxlength="1" inputmode="text" autocapitalize="characters" autocomplete="one-time-code" data-i="${i}">`).join('')}</div>
+  <div class="err" id="cerr" style="text-align:center"></div><button class="btn osc" id="cgo" data-a="unirme">CONECTAR</button>`;
+ if(HOJA==='opc'){const a=YO.agencias.find(x=>x.id===AG.id);h=`<div style="display:flex;align-items:center;gap:14px;margin-bottom:12px"><img src="${esc(a.logo)}" style="width:54px;height:54px;border-radius:14px"><div><h3 style="font-size:19px">${esc(a.nombre)}</h3><small style="color:#64748b">${esc(location.host+'/'+a.slug)}</small></div></div>
+  <div class="op" data-a="inicio"><i>${IC.inicio}</i><div><b>Agregar a la pantalla de inicio</b><small>Queda como app "${esc(a.nombre)}"</small></div></div>
+  <div class="op" data-a="copiar"><i>${IC.link}</i><div><b>Copiar enlace</b><small>Para abrirla en la computadora</small></div></div>
+  ${a.rol==='G'?`<div class="op g" data-a="equipo"><i>${IC.equipo}</i><div><b>Mi equipo</b><small>Invitar y administrar a tu gente</small></div></div>`:''}`}
+ if(HOJA==='inicio'){const a=AG,ios=/iPhone|iPad|iPod/.test(navigator.userAgent);h=`<button class="x2" data-a="cerrar">×</button><h3>Agregar a inicio</h3><p>Así queda "${esc(a.nombre)}" como app en tu teléfono, con su propio ícono:</p>
+  <ol class="pasos">${ios?'<li>Toca <b>Abrir agencia</b> (abajo).</li><li>Toca el botón de compartir <b>⬆︎</b> de Safari.</li><li>Elige <b>Agregar a pantalla de inicio</b> y deja activado <b>Abrir como app web</b>.</li>':'<li>Toca <b>Abrir agencia</b> (abajo).</li><li>En el menú <b>⋮</b> de Chrome elige <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.</li>'}</ol>
+  <button class="btn osc" data-a="abrir" data-id="${a.id}" style="margin-top:14px">ABRIR AGENCIA</button>`}
+ if(HOJA==='inv'){const e=EQ,k=INV.cod;h=`<button class="x2" data-a="cerrar">×</button><h3>Invitar a tu equipo</h3>`+(k?`<p>Listo. Este código solo sirve una vez y vence en 48 horas.</p>
+  <div class="cgen"><small>Código para ${esc(k.perfil||k.rolTxt)}</small><div class="c">${esc(k.codigo)}</div><p>Que lo escriba en morningstart.mx → Unirme a una agencia</p></div>
+  <div class="dos"><button class="wa" data-a="wa">${IC.wa}WhatsApp</button><button class="cp" data-a="copcod">${IC.copiar}Copiar</button></div>`
+  :`<div class="tog"><button data-a="modo" data-v="nuevo" class="${INV.modo==='nuevo'?'on':''}">Persona nueva</button><button data-a="modo" data-v="existe" class="${INV.modo==='existe'?'on':''}">Ya trabaja aquí</button></div>`+
+  (INV.modo==='nuevo'?`<p>Elige el perfil. Se genera un código que solo sirve una vez y vence en 48 horas.</p><div class="perf">${ROLES.map(r=>`<button data-a="rol" data-v="${r[0]}" class="${INV.rol===r[0]?'on':''}"><i>${r[2]}</i>${r[1]}</button>`).join('')}</div>`
+   :`<p>Elige su perfil actual. Conserva sus clientes, solicitudes e historial; solo cambia la forma de entrar.</p>
+    <select class="sel" id="iper"><option value="">Selecciona a la persona…</option>${(e.sinCuenta||[]).map(p=>`<option value="${p.id}" ${INV.perfil===p.id?'selected':''}>${esc(p.nombre)} · ${esc(p.rolTxt)} (${esc(p.usuario)})</option>`).join('')}</select>`)+
+  `<div class="err" id="ierr"></div><button class="btn osc" data-a="gencod">GENERAR CÓDIGO</button>`)}
+ return `<div class="velo" data-a="fondo"><div class="hoja">${h}</div></div>`}
+
+function render(){const r=$('#raiz');r.innerHTML=(VISTA==='acceso'?vAcceso():VISTA==='agencias'?vAgencias():vEquipo())+vHoja();
+ if(HOJA==='cod'){const b=document.querySelector('#codb input');if(b)setTimeout(()=>b.focus(),60)}}
+
+/* ---------- Acciones ---------- */
+async function cargar(){try{YO=await rpc('ms_yo');VISTA='agencias';HOJA='';render()}catch(e){await db.auth.signOut();VISTA='acceso';render();const l=$('#le');if(l)l.textContent=err(e)}}
+async function entrar(ev){ev.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value,b=$('#lb');$('#le').textContent='';
+ if(!u||!p){$('#le').textContent='Escribe tu usuario y contraseña.';return}b.disabled=true;b.textContent='ENTRANDO…';
+ const {error}=await db.auth.signInWithPassword({email:u+DOM,password:p});if(error){b.disabled=false;b.textContent='ENTRAR';$('#le').textContent=err(error);return}
+ await cargar();FID.ofrecer()}
+async function fn(body){const {data,error}=await db.functions.invoke('ms-correo',{body});if(error)throw new Error('Sin conexión. Intenta de nuevo.');if(data&&data.error)throw new Error(data.error);return data}
+let tRe=0;function espera(id){REL=Date.now()+60000;clearInterval(tRe);tRe=setInterval(()=>{const b=document.getElementById(id);const s=Math.ceil((REL-Date.now())/1000);if(!b){return}if(s<=0){b.disabled=false;b.textContent='Reenviar código';clearInterval(tRe)}else{b.disabled=true;b.textContent='Reenviar en '+s+' s'}},500)}
+async function crear(ev){ev.preventDefault();const n=$('#cn').value.trim().replace(/\s+/g,' '),t=$('#ct').value.replace(/\D/g,''),u=$('#cu').value.trim().toLowerCase(),c=$('#cc').value.trim().toLowerCase(),p=$('#cp').value,e=$('#ce'),b=$('#cb');e.textContent='';
+ if(n.split(' ').length<2)return e.textContent='Escribe tu nombre completo (nombre y apellido).';
+ if(t.length!==10)return e.textContent='El teléfono debe tener 10 dígitos.';
+ if(!/^[a-z0-9._-]{3,20}$/.test(u))return e.textContent='El usuario debe tener de 3 a 20 letras minúsculas o números, sin espacios.';
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c))return e.textContent='Escribe un correo válido.';
+ if(p.length<6)return e.textContent='La contraseña debe tener al menos 6 caracteres.';
+ b.disabled=true;b.textContent='MANDANDO CÓDIGO…';try{const r=await fn({accion:'codigo_registro',nombre:n,telefono:t,usuario:u,correo:c});REG={paso:'codigo',nombre:n,telefono:t,usuario:u,correo:c,password:p,a:r.a};render();espera('vre');setTimeout(()=>{const i=document.querySelector('#vcod input');if(i)i.focus()},80)}
+ catch(x){b.disabled=false;b.innerHTML='CONTINUAR'+IC.flecha;e.textContent=err(x)}}
+async function verificar(){const c=leerCajas('vcod'),e=$('#ve'),b=$('#vb');if(c.length<6)return e.textContent='Escribe los 6 dígitos.';b.disabled=true;e.textContent='';
+ try{await fn({accion:'crear',nombre:REG.nombre,telefono:REG.telefono,usuario:REG.usuario,correo:REG.correo,password:REG.password,codigo:c});
+  const r=await db.auth.signInWithPassword({email:REG.usuario+DOM,password:REG.password});if(r.error)throw r.error;REG=null;await cargar();toast('¡Cuenta creada! Bienvenido a Morning Start.');FID.ofrecer()}
+ catch(x){b.disabled=false;e.textContent=err(x);document.querySelectorAll('#vcod input').forEach(i=>i.value='');const i=document.querySelector('#vcod input');if(i)i.focus()}}
+async function pedirRec(ev){if(ev)ev.preventDefault();const d=(($('#rd')||{}).value||REC.dato||'').trim(),e=$('#re'),b=$('#rb');if(!d)return e.textContent='Escribe tu usuario o correo.';
+ if(b)b.disabled=true;try{const r=await fn({accion:'codigo_recuperar',dato:d});REC={paso:'codigo',dato:d,a:r.a};render();espera('rre');setTimeout(()=>{const i=document.querySelector('#rcod input');if(i)i.focus()},80)}catch(x){if(b)b.disabled=false;e.textContent=err(x)}}
+async function recuperar(ev){ev.preventDefault();const c=leerCajas('rcod'),p=$('#rp').value,e=$('#re'),b=$('#rb');if(c.length<6)return e.textContent='Escribe los 6 dígitos del código.';if(p.length<6)return e.textContent='La contraseña debe tener al menos 6 caracteres.';
+ b.disabled=true;e.textContent='';try{const r=await fn({accion:'recuperar',dato:REC.dato,codigo:c,password:p});const s=await db.auth.signInWithPassword({email:r.usuario+DOM,password:p});if(s.error)throw s.error;REC=null;await cargar();toast('Listo, tu contraseña quedó cambiada.')}
+ catch(x){b.disabled=false;e.textContent=err(x)}}
+let tUsr=0;function revisaUsr(){clearTimeout(tUsr);const s=$('#cus'),u=$('#cu').value.trim().toLowerCase();if(!s)return;s.textContent='';s.className='st';if(u.length<3)return;
+ tUsr=setTimeout(async()=>{try{const ok=await rpc('ms_usuario_libre',{p_usuario:u});if($('#cu').value.trim().toLowerCase()!==u)return;s.textContent=ok?'✓ disponible':'✗ ocupado';s.className='st '+(ok?'ok':'');s.style.color=ok?'#16a34a':'#dc2626'}catch(e){}},350)}
+async function unirme(){const c=[...document.querySelectorAll('#codb input')].map(i=>i.value).join('').toUpperCase(),e=$('#cerr'),b=$('#cgo');
+ if(c.length<6)return e.textContent='Escribe los 6 caracteres del código.';b.disabled=true;e.textContent='';
+ try{const r=await rpc('ms_unirme',{p_codigo:c});YO=await rpc('ms_yo');HOJA='';render();toast('¡Bienvenido a '+r.agencia+'! Entraste como '+r.rolTxt+'.')}catch(x){b.disabled=false;e.textContent=err(x)}}
+async function verEquipo(){VISTA='equipo';HOJA='';EQ=null;render();try{EQ=await rpc('ms_equipo',{p_ag:AG.id});render()}catch(e){toast(err(e));VISTA='agencias';render()}}
+async function genCod(){const e=$('#ierr');e.textContent='';let args={p_ag:AG.id,p_rol:INV.rol};
+ if(INV.modo==='existe'){const v=$('#iper').value;if(!v)return e.textContent='Selecciona a la persona.';args.p_perfil=v;args.p_rol=''}
+ try{INV.cod=await rpc('ms_codigo_crear',args);render();EQ=await rpc('ms_equipo',{p_ag:AG.id})}catch(x){e.textContent=err(x)}}
+function msgCod(){const k=INV.cod;return `Hola 👋 Te invito a ${AG.nombre} en Morning Start.\n\n1. Entra a https://morningstart.mx y crea tu cuenta.\n2. Toca "Unirme a una agencia" y escribe este código: *${k.codigo}*\n\nEl código vence en 48 horas.`}
+
+document.addEventListener('submit',e=>{if(e.target.id==='fe')entrar(e);if(e.target.id==='fc')crear(e);if(e.target.id==='fr')pedirRec(e);if(e.target.id==='fr2')recuperar(e)});
+document.addEventListener('input',e=>{if(e.target.id==='cu')revisaUsr();if(e.target.id==='ct'){const d=e.target.value.replace(/\D/g,'').slice(0,10);e.target.value=d.replace(/(\d{3})(\d{0,3})(\d{0,4})/,(m,a,b,c)=>[a,b,c].filter(Boolean).join(' '))}
+ const cb=e.target.closest&&e.target.closest('.cod');if(cb){const L=[...cb.querySelectorAll('input')],i=+e.target.dataset.i,v=e.target.value.replace(cb.id==='codb'?/[^a-z0-9]/gi:/\D/g,'').toUpperCase();
+  if(v.length>1){v.slice(0,6-i).split('').forEach((ch,k)=>{if(L[i+k])L[i+k].value=ch});(L[Math.min(5,i+v.length)]||L[5]).focus()}
+  else{e.target.value=v;if(v&&L[i+1])L[i+1].focus()}if(L.every(x=>x.value)){if(cb.id==='codb')unirme();else if(cb.id==='vcod')verificar();else if(cb.id==='rcod'){const p=$('#rp');if(p)p.focus()}}}});
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('.cod')&&e.key==='Backspace'&&!e.target.value){const p=e.target.previousElementSibling;if(p){p.focus();p.value=''}}});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
+ if(a==='fondo'){if(e.target===t){HOJA='';render()}return}
+ if(a==='opc'){e.stopPropagation();AG=YO.agencias.find(x=>x.id===+t.dataset.id);HOJA='opc';render();return}
+ if(a==='tab'){TAB=t.dataset.v;REC=null;render();return}
+ if(a==='olvido'){REC={paso:'dato',dato:(($('#lu')||{}).value||'').trim()};render();return}
+ if(a==='regresar'){REC=null;render();return}
+ if(a==='rreenviar'){pedirRec();return}
+ if(a==='verificar'){verificar();return}
+ if(a==='cambiar'){const r=REG;REG=null;render();if(r){$('#cn').value=r.nombre;$('#ct').value=r.telefono;$('#cu').value=r.usuario;$('#cc').value=r.correo}return}
+ if(a==='reenviar'){try{const r=await fn({accion:'codigo_registro',nombre:REG.nombre,telefono:REG.telefono,usuario:REG.usuario,correo:REG.correo});REG.a=r.a;toast('Te mandamos un código nuevo');espera('vre')}catch(x){toast(err(x))}return}
+ if(a==='fid'){FID.entrar();return}
+ if(a==='hoja'){HOJA=t.dataset.v;render();return}
+ if(a==='cerrar'){HOJA='';render();return}
+ if(a==='abrir'){const g=YO.agencias.find(x=>x.id===+t.dataset.id);if(g)location.href=urlAg(g);return}
+ if(a==='inicio'){HOJA='inicio';render();return}
+ if(a==='copiar'){try{await navigator.clipboard.writeText(location.origin+'/'+AG.slug+'/');toast('Enlace copiado')}catch(x){toast(location.origin+'/'+AG.slug+'/')}HOJA='';render();return}
+ if(a==='equipo'){verEquipo();return}
+ if(a==='volver'){VISTA='agencias';render();return}
+ if(a==='invitar'){INV={rol:'V',modo:'nuevo',perfil:'',cod:null};HOJA='inv';render();return}
+ if(a==='modo'){INV.modo=t.dataset.v;render();return}
+ if(a==='rol'){INV.rol=t.dataset.v;render();return}
+ if(a==='gencod'){if(INV.modo==='existe'){const s=$('#iper');INV.perfil=s?s.value:''}genCod();return}
+ if(a==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(msgCod()),'_blank');return}
+ if(a==='copcod'){try{await navigator.clipboard.writeText(msgCod());toast('Mensaje copiado con el código')}catch(x){toast(INV.cod.codigo)}return}
+ if(a==='unirme'){unirme();return}
+ if(a==='borcod'){try{await rpc('ms_codigo_borrar',{p_codigo:t.dataset.v});EQ=await rpc('ms_equipo',{p_ag:AG.id});render();toast('Código cancelado')}catch(x){toast(err(x))}return}
+ if(a==='quitar'){if(!confirm('¿Desconectar a '+t.dataset.n+' de '+AG.nombre+'? Ya no podrá entrar a la agencia. Su historial se conserva.'))return;
+  try{await rpc('ms_quitar',{p_ag:AG.id,p_cuenta:t.dataset.v});EQ=await rpc('ms_equipo',{p_ag:AG.id});render();toast('Desconectado')}catch(x){toast(err(x))}return}
+ if(a==='salir'){if(!confirm('¿Cerrar sesión en Morning Start?'))return;if(!FID.get())await db.auth.signOut();YO=null;VISTA='acceso';TAB='entrar';render();return}
+ if(e.target.closest('.tile[data-a="abrir"]')){}
+});
+(async()=>{render();try{const {data}=await db.auth.getSession();if(data.session&&!FID.get())await cargar()}catch(e){}})();
+</script>
+</body>
+</html>

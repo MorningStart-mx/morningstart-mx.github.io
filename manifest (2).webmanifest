@@ -1,0 +1,17 @@
+{
+ "name": "Morning Start",
+ "short_name": "Morning Start",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#071229",
+ "theme_color": "#071229",
+ "icons": [
+  {
+   "src": "ms-logo.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
