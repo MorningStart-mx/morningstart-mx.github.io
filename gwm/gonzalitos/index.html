@@ -648,6 +648,8 @@ input[type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:%2F
 .hmi{flex:none;width:46px;height:46px;border-radius:14px;border:1.5px solid #cdd7e6;background:#f4f7fc;display:inline-flex;align-items:center;justify-content:center;color:var(--navy)}.hmi svg{width:24px;height:24px}
 .hmi.s{width:38px;height:38px;border-radius:12px;color:#dc2626;background:#fef2f2;border-color:#fecaca}.hmi.s svg{width:19px;height:19px}.hmi.s.pn{color:#0f1b2d;background:#f1f5f9;border-color:#e2e8f0}.hmpush{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid #bfdbfe;background:#eff6ff;border-radius:14px;padding:12px;margin-bottom:10px;font:inherit;color:#0f1b2d;cursor:pointer}.hmpush b{display:block;font-size:14px}.hmpush small{display:block;color:#475569;font-size:12.5px;margin-top:2px}
 .hmall{display:block;margin:2px 0 8px auto;border:0;background:none;color:#64748b;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+/* Morning Start */
+.h2sh .q i.msi{background:#071229;color:#f5a524}
 /* Face ID en el login */
 .lffid{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#e2e8f0;font:inherit;font-size:14px;cursor:pointer}
 .lffid svg{width:24px;height:24px}.lffid b{color:#fff}.lffid:disabled{opacity:.6}
@@ -1604,6 +1606,12 @@ var FID=(()=>{
     localStorage.setItem(K,JSON.stringify({id:b64(c.rawId),u:u,uid:uid}));toast('Listo. La próxima vez entra con Face ID.')}
    catch(x){if(!/NotAllowed|abort/i.test(x&&x.name||''))toast('No se pudo activar Face ID.')}},900)}
  return {btn,entrar,ofrecer,mio:()=>{const f=get();return !!(f&&f.uid&&f.uid===GWM_NOTIF.uid())},quitar:()=>{try{localStorage.removeItem(K)}catch(e){}}}})();
+/* ---------- Morning Start: volver a mis agencias / mi equipo ---------- */
+const MSX=()=>/\/gwm\//.test(location.pathname);
+const MSRAIZ=()=>location.pathname.replace(/gwm\/.*$/,'');
+const MSSLUG=()=>(location.pathname.match(/(gwm\/[^/]+)/)||[])[1]||'';
+const MSI='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/></svg>';
+const I_EQ='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="7" r="2.8"/><path d="M2.5 16a5 5 0 0110 0M13 4.5a2.8 2.8 0 010 5.2M15 16a5 5 0 00-2-4"/></svg>';
 /* ---------- Morning Start: si ya entraste en morningstart.mx, la agencia abre directo sin volver a pedir contraseña ---------- */
 const msListo=()=>document.documentElement.classList.remove('ms-cargando');setTimeout(msListo,6000);
 (async function msAuto(n){if(sess||!/\/gwm\//.test(location.pathname))return msListo();try{if(localStorage.getItem('gwm_fid'))return msListo();const out=await api('apiReentrar');if(out&&!sess)entro(out);msListo()}catch(e){window.__msErr=String(e&&e.message||e);if(n<5)setTimeout(()=>msAuto(n+1),400);else msListo()}})(0);
@@ -1658,7 +1666,7 @@ document.addEventListener('click',async e=>{document.querySelectorAll('.ddm.on')
  if(a==='go'){view=v;if(v==='int'&&!sess)view='login';render();if(view==='int')loadBundle()}
  else if(a==='sqretry'){const it=sfail.splice(+t.dataset.i,1)[0];if(it){it.n=0;sq.push(it);pump()}}
  else if(a==='sqdrop'){sfail.splice(+t.dataset.i,1);renderSq()}
- else if(a==='send')send();else if(a==='login')login();else if(a==='asis')doAsis();else if(a==='qrscan'){QRS.cerrar();QRS.abrir()}else if(a==='qrx')QRS.cerrar();else if(a==='fid')FID.entrar();else if(a==='cpw')doCpw();else if(a==='reasignar')doReasignar();else if(a==='logout')logout();
+ else if(a==='send')send();else if(a==='login')login();else if(a==='asis')doAsis();else if(a==='msgo'){location.href=MSRAIZ()+(t.dataset.v==='equipo'?'?equipo='+encodeURIComponent(MSSLUG()):'')}else if(a==='qrscan'){QRS.cerrar();QRS.abrir()}else if(a==='qrx')QRS.cerrar();else if(a==='fid')FID.entrar();else if(a==='cpw')doCpw();else if(a==='reasignar')doReasignar();else if(a==='logout')logout();
  else if(a==='tab'){for(const id of ['#modal3','#modal2','#modal']){const m=$(id);if(m&&m.querySelector('.ov'))cerrarModal(m)}if(typeof HOME!=='undefined')HOME.close();tab=v;ui={mes:MES0(),ases:sess.r==='V'?sess.a:'',uni:'',temp:'',q:'',dia:'',asc:false,open:null,del:false,lim:LIM};render();loadBundle()}
  else if(a==='ddt'){$('#ddm').classList.toggle('on')}
  else if(a==='mt'){$('#tmm').classList.toggle('on')}
@@ -4937,6 +4945,8 @@ const HOME = (() => {
     const nm = String(NOMB() || '').replace(/^EQ\d+\s+/i, '');
     return '<div class="h2sh"><div class="gr"></div>' + (L.length ? '<h4>Más</h4><div class="q">' + L.map(q).join('') + '</div>' : '') +
       (M.length ? '<h4>Módulos</h4><div class="q">' + M.map(x => okM(x[0]) ? '<button data-act="tab" data-v="' + x[0] + '"><i style="background:' + x[3] + ';color:#fff">' + x[2] + '</i>' + x[1] + '</button>' : '<button data-h="up" data-k="' + x[0] + '" class="off"><i>' + I.lock + '</i>' + x[1] + '</button>').join('') + '</div>' : '') +
+      (MSX() ? '<h4>Morning Start</h4><div class="q"><button data-act="msgo" data-v=""><i class="msi">' + MSI + '</i>Mis agencias<small>Volver a Morning Start</small></button>' +
+        (sess && sess.r === 'G' ? '<button data-act="msgo" data-v="equipo"><i>' + I_EQ + '</i>Mi equipo<small>Invitar y administrar</small></button>' : '') + '</div>' : '') +
       '<div class="u"><span class="av">' + esc(nm.charAt(0).toUpperCase()) + '</span><span><b>' + esc(nm) + '</b><small>' + esc(RL().charAt(0) + RL().slice(1).toLowerCase()) + ' · ' + esc(sess.u) + '</small></span>' + (sess && (sess.r === 'G' || sess.owner || FIN()) ? '<button class="" data-upd="1" title="Actualizar la app a todos" aria-label="Actualizar la app a todos">' + RECARGA.ic + '</button>' : '') + '<button data-act="go" data-v="form" title="Registro público" aria-label="Registro público">' + I.form + '</button><button class="out" data-act="logout" title="Salir" aria-label="Salir">' + I.out + '</button></div></div>';
   }
   const altB = () => { const d = (typeof INI !== 'undefined' && INI) || {}, s = seenL();
@@ -5007,7 +5017,7 @@ const HOME = (() => {
     const h = modsV().map(x => { const ok = okM(x[0]); return ok ?
       '<button class="hmn" data-act="tab" data-v="' + x[0] + '"><span class="hmi" style="color:' + x[3] + '">' + x[2] + '</span><b>' + x[1] + '</b></button>' :
       '<button class="hmn lk" data-h="up" data-k="' + x[0] + '"><span class="hmi" style="color:#94a3b8">' + x[2] + '</span><b>' + x[1] + '</b><span class="hmc">' + I.lock + '</span></button>' }).join('');
-    return '<div class="hmpn"><div class="hmpt">Módulos</div>' + h + '<div class="hmsp"></div><button class="hmn" data-act="go" data-v="form"><span class="hmi">' + I.form + '</span><b>Registro público</b></button><button class="hmn" data-act="logout"><span class="hmi">' + I.out + '</span><b>Salir</b><small>' + esc(sess.u) + '</small></button></div>';
+    return '<div class="hmpn"><div class="hmpt">Módulos</div>' + h + '<div class="hmsp"></div>' + (MSX() ? '<button class="hmn" data-act="msgo" data-v=""><span class="hmi" style="color:#f5a524">' + MSI + '</span><b>Mis agencias</b></button>' + (sess && sess.r === 'G' ? '<button class="hmn" data-act="msgo" data-v="equipo"><span class="hmi">' + I_EQ + '</span><b>Mi equipo</b></button>' : '') : '') + '<button class="hmn" data-act="go" data-v="form"><span class="hmi">' + I.form + '</span><b>Registro público</b></button><button class="hmn" data-act="logout"><span class="hmi">' + I.out + '</span><b>Salir</b><small>' + esc(sess.u) + '</small></button></div>';
   }
   const PK = [
     {n: 'Premium', p: '$150', c: '#d97706', it: ['Aplicación de recibo', 'Inventario', 'Alta de cliente'], k: ['rec', 'inv', 'alta']},
