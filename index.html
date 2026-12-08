@@ -189,6 +189,7 @@ button,input{font:inherit}
 .cta{display:flex;align-items:center;gap:14px;margin-bottom:16px}.av.big{width:58px;height:58px;font-size:20px;flex:none}.cta small{color:#64748b;font-size:13.5px}
 .ctd{background:#f4f6fa;border-radius:14px;padding:10px 14px;margin-bottom:10px}.ctd div{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14.5px;color:#334155}.ctd i{display:flex;color:#94a3b8}.ctd svg{width:18px;height:18px}
 .btn.rojo{margin-top:14px;background:#fef2f2;color:#dc2626;box-shadow:none;border:1.5px solid #fecaca}.btn.rojo:hover{background:#fee2e2}
+body.yendo #raiz{visibility:hidden}body.yendo{background:#071229 url(ms-logo.png) center/96px no-repeat}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -332,7 +333,7 @@ function render(){const r=$('#raiz');r.innerHTML=(VISTA==='acceso'?vAcceso():VIS
  if(HOJA==='cod'){const b=document.querySelector('#codb input');if(b)setTimeout(()=>b.focus(),60)}}
 
 /* ---------- Acciones ---------- */
-async function cargar(){try{YO=await rpc('ms_yo');VISTA='agencias';HOJA='';render();const vu=new URLSearchParams(location.search).get('volver');if(vu){const g=YO.agencias.find(x=>x.slug===vu);if(g){location.href=urlAg(g);return}history.replaceState(null,'',location.pathname)}const q=new URLSearchParams(location.search).get('equipo');if(q){history.replaceState(null,'',location.pathname);const g=YO.agencias.find(x=>x.slug===q&&x.rol==='G');if(g){AG=g;verEquipo()}}}catch(e){await db.auth.signOut({scope:'local'});VISTA='acceso';render();const l=$('#le');if(l)l.textContent=err(e)}}
+async function cargar(){try{YO=await rpc('ms_yo');const vu=new URLSearchParams(location.search).get('volver');if(vu){const g=YO.agencias.find(x=>x.slug===vu);if(g){document.body.classList.add('yendo');location.replace(urlAg(g));return}history.replaceState(null,'',location.pathname)}VISTA='agencias';HOJA='';render();const q=new URLSearchParams(location.search).get('equipo');if(q){history.replaceState(null,'',location.pathname);const g=YO.agencias.find(x=>x.slug===q&&x.rol==='G');if(g){AG=g;verEquipo()}}}catch(e){await db.auth.signOut({scope:'local'});VISTA='acceso';render();const l=$('#le');if(l)l.textContent=err(e)}}
 async function entrar(ev){ev.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value,b=$('#lb');$('#le').textContent='';
  if(!u||!p){$('#le').textContent='Escribe tu usuario y contraseña.';return}b.disabled=true;b.textContent='ENTRANDO…';
  const {error}=await db.auth.signInWithPassword({email:u+DOM,password:p});if(error){b.disabled=false;b.textContent='ENTRAR';$('#le').textContent=err(error);return}
