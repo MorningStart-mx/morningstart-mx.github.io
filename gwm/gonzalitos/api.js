@@ -283,6 +283,8 @@
       if (!q || q.state !== 'ok') throw new Error('Ese QR ya no es válido. Escanea el QR de hoy en recepción.');
       return rpc('api_asistencia', { p_scan: q.scan });
     },
+    /* Morning Start: mis agencias (para el botón de la estrella) */
+    apiMsYo: () => rpc('ms_yo'),
     /* Volver a entrar con Face ID: usa la sesión que ya estaba guardada en este teléfono. */
     async apiReentrar(uid) {
       let s = null; try { const { data } = await db.auth.getSession(); s = data.session; } catch (e) {}
