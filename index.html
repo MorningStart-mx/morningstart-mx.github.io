@@ -186,6 +186,9 @@ button,input{font:inherit}
 .dos2{display:flex;justify-content:space-between}.dos2 .olv{margin:14px 0 0}
 .cod input{background:#fbfcfe}
 .mi .x.cod1{color:#f5a524}.mi .x.cod1:hover{background:rgba(245,165,36,.15);color:#ffcf6b}
+.cta{display:flex;align-items:center;gap:14px;margin-bottom:16px}.av.big{width:58px;height:58px;font-size:20px;flex:none}.cta small{color:#64748b;font-size:13.5px}
+.ctd{background:#f4f6fa;border-radius:14px;padding:10px 14px;margin-bottom:10px}.ctd div{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14.5px;color:#334155}.ctd i{display:flex;color:#94a3b8}.ctd svg{width:18px;height:18px}
+.btn.rojo{margin-top:14px;background:#fef2f2;color:#dc2626;box-shadow:none;border:1.5px solid #fecaca}.btn.rojo:hover{background:#fee2e2}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -222,7 +225,9 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 async function rpc(fn,args){const {data,error}=await db.rpc(fn,args||{});if(error)throw new Error(error.message);return data}
 const urlAg=a=>a.url||(a.slug+'/');
 
-/* ---------- Face ID (candado local con la sesión guardada) ---------- */
+/* ---------- Face ID / Touch ID / Windows Hello (candado local con la sesión guardada) ---------- */
+const BIO=(()=>{const u=navigator.userAgent;if(/iPhone|iPad|iPod/.test(u))return 'Face ID';if(/Macintosh/.test(u))return navigator.maxTouchPoints>1?'Face ID':'Touch ID';if(/Windows/.test(u))return 'Windows Hello';if(/Android/.test(u))return 'tu huella';return 'tu huella o rostro'})();
+let PUEDE=false;(async()=>{try{PUEDE=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){}if(PUEDE&&HOJA==='cuenta')render()})();
 const FID=(()=>{const K='ms_fid',get=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}};
  const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),rnd=()=>crypto.getRandomValues(new Uint8Array(32));
  const puede=async()=>{try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}};
@@ -231,10 +236,10 @@ const FID=(()=>{const K='ms_fid',get=()=>{try{return JSON.parse(localStorage.get
     const {data}=await db.auth.getSession();if(!data.session||data.session.user.id!==f.uid){$('#le').textContent='Tu sesión venció. Entra una vez con tu contraseña.';$('#lu').value=f.u;return}await cargar()}
    catch(x){if(!/NotAllowed|abort/i.test(x&&x.name||''))$('#le').textContent=err(x)}},
   async ofrecer(){const f=get(),u=(await db.auth.getSession()).data.session;if(!u||(f&&f.uid===u.user.id)||!(await puede()))return;
-   if(!confirm('¿Quieres entrar con Face ID la próxima vez?'))return;
+   if(!confirm('¿Quieres entrar con '+BIO+' la próxima vez?'))return;
    try{const c=await navigator.credentials.create({publicKey:{rp:{name:'Morning Start',id:location.hostname},user:{id:new TextEncoder().encode(u.user.id),name:YO.usuario,displayName:YO.nombre},challenge:rnd(),
      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
-    localStorage.setItem(K,JSON.stringify({id:b64(c.rawId),u:YO.usuario,uid:u.user.id}));toast('Listo. La próxima vez entra con Face ID.')}catch(x){}}}})();
+    localStorage.setItem(K,JSON.stringify({id:b64(c.rawId),u:YO.usuario,uid:u.user.id}));toast('Listo. La próxima vez entra con '+BIO+'.')}catch(x){}}}})();
 
 const cajas=id=>`<div class="cod" id="${id}">${[0,1,2,3,4,5].map(i=>`<input maxlength="1" inputmode="numeric" autocomplete="one-time-code" data-i="${i}">`).join('')}</div>`;
 const leerCajas=id=>[...document.querySelectorAll('#'+id+' input')].map(i=>i.value).join('');
@@ -252,7 +257,7 @@ function vAcceso(){const f=FID.get();return `<div class="app"><section class="ma
    <div class="f">${IC.lock}<input id="lp" type="password" placeholder="Contraseña" autocomplete="current-password"></div>
    <div class="err" id="le"></div>
    <button class="btn osc" id="lb" type="submit">ENTRAR</button>
-   ${f?`<button class="fid" type="button" data-a="fid">${IC.fid}<span>Entrar como <b>${esc(f.u)}</b></span></button>`:''}
+   ${f?`<button class="fid" type="button" data-a="fid">${IC.fid}<span>Entrar como <b>${esc(f.u)}</b> con ${BIO}</span></button>`:''}
    <button type="button" class="olv" data-a="olvido">¿Olvidaste tu contraseña?</button></form>`
   :`<form id="fc"><h2>Crea tu cuenta</h2><p class="sub">Después tu gerente te conecta a su agencia con un código.</p>
    <div class="f">${IC.user}<input id="cn" placeholder="Nombre completo" autocomplete="name" maxlength="60"></div>
@@ -279,7 +284,7 @@ function vRecuperar(){return REC.paso==='dato'?`<form id="fr"><h2>Recupera tu ac
  <div class="err" id="re"></div><button class="btn osc" id="rb" type="submit">GUARDAR Y ENTRAR</button>
  <div class="dos2"><button type="button" class="olv" data-a="rreenviar" id="rre">Reenviar código</button><button type="button" class="olv" data-a="regresar">Regresar</button></div></form>`}
 function cabeza(){return `<div class="agh"><div class="top"><img src="ms-logo.png" alt=""><span class="wm">MORNING <b>START</b></span></div>
- <div class="yo"><div><b>${esc(YO.nombre)}</b><small>@${esc(YO.usuario)}</small></div><button class="salir" data-a="salir" title="Salir"><span class="av">${esc(iniciales(YO.nombre))}</span></button></div></div>`}
+ <div class="yo"><div><b>${esc(YO.nombre)}</b><small>@${esc(YO.usuario)}</small></div><button class="salir" data-a="cuenta" title="Mi cuenta"><span class="av">${esc(iniciales(YO.nombre))}</span></button></div></div>`}
 function vAgencias(){const L=YO.agencias||[];return `<div class="ag">${cabeza()}<div class="agb">
  <h1>${L.length?'Mis agencias':'¡Listo, '+esc(YO.nombre.split(' ')[0])+'!'}</h1><p>${L.length?'Toca una agencia para entrar.':'Aún no estás en ninguna agencia. Pídele a tu gerente tu código.'}</p>
  <div class="grid">${L.map(a=>`<div class="tile" data-a="abrir" data-id="${a.id}"><div class="ico"><button class="mas" data-a="opc" data-id="${a.id}" aria-label="Opciones">${IC.mas}</button><img src="${esc(a.logo)}" alt="" onerror="this.src='ms-logo.png'"></div>
@@ -307,6 +312,12 @@ function vHoja(){if(!HOJA)return '';let h='';
  if(HOJA==='inicio'){const a=AG,ios=/iPhone|iPad|iPod/.test(navigator.userAgent);h=`<button class="x2" data-a="cerrar">×</button><h3>Agregar a inicio</h3><p>Así queda "${esc(a.nombre)}" como app en tu teléfono, con su propio ícono:</p>
   <ol class="pasos">${ios?'<li>Toca <b>Abrir agencia</b> (abajo).</li><li>Toca el botón de compartir <b>⬆︎</b> de Safari.</li><li>Elige <b>Agregar a pantalla de inicio</b> y deja activado <b>Abrir como app web</b>.</li>':'<li>Toca <b>Abrir agencia</b> (abajo).</li><li>En el menú <b>⋮</b> de Chrome elige <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.</li>'}</ol>
   <button class="btn osc" data-a="abrir" data-id="${a.id}" style="margin-top:14px">ABRIR AGENCIA</button>`}
+ if(HOJA==='cuenta'){const f=FID.get(),tap=c=>{if(!c)return '';const [x,d]=c.split('@');return x.slice(0,2)+'•••@'+d};h=`<button class="x2" data-a="cerrar">×</button>
+  <div class="cta"><span class="av big">${esc(iniciales(YO.nombre))}</span><div><h3>${esc(YO.nombre)}</h3><small>@${esc(YO.usuario)}</small></div></div>
+  <div class="ctd">${YO.telefono?`<div><i>${IC.tel}</i>${esc(YO.telefono.replace(/(\d{3})(\d{3})(\d{4})/,'$1 $2 $3'))}</div>`:''}${YO.correo?`<div><i>${IC.correo}</i>${esc(tap(YO.correo))}</div>`:''}</div>
+  ${f&&f.u===YO.usuario?`<div class="op" data-a="fidoff"><i>${IC.fid}</i><div><b>${BIO} activado</b><small>Toca para desactivarlo en este dispositivo</small></div></div>`:PUEDE?`<div class="op" data-a="fidon"><i>${IC.fid}</i><div><b>Entrar con ${BIO}</b><small>Activarlo en este dispositivo</small></div></div>`:''}
+  <button class="btn rojo" data-a="salir">${IC.salir}CERRAR SESIÓN</button>
+  ${f&&f.u===YO.usuario?'<p class="leg">Con '+BIO+' activado tu sesión se queda guardada en este dispositivo para volver a entrar.</p>':''}`}
  if(HOJA==='inv'){const e=EQ,k=INV.cod;h=`<button class="x2" data-a="cerrar">×</button><h3>Invitar a tu equipo</h3>`+(k?`<p>Listo. Este código solo sirve una vez y vence en 48 horas.</p>
   <div class="cgen"><small>Código para ${esc(k.perfil||k.rolTxt)}</small><div class="c">${esc(k.codigo)}</div><p>Que lo escriba en morningstart.mx → Unirme a una agencia</p></div>
   <div class="dos"><button class="wa" data-a="wa">${IC.wa}WhatsApp</button><button class="cp" data-a="copcod">${IC.copiar}Copiar</button></div>`
@@ -391,7 +402,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  if(a==='borcod'){try{await rpc('ms_codigo_borrar',{p_codigo:t.dataset.v});EQ=await rpc('ms_equipo',{p_ag:AG.id});render();toast('Código cancelado')}catch(x){toast(err(x))}return}
  if(a==='quitar'){if(!confirm('¿Desconectar a '+t.dataset.n+' de '+AG.nombre+'? Ya no podrá entrar a la agencia. Su historial se conserva.'))return;
   try{await rpc('ms_quitar',{p_ag:AG.id,p_cuenta:t.dataset.v});EQ=await rpc('ms_equipo',{p_ag:AG.id});render();toast('Desconectado')}catch(x){toast(err(x))}return}
- if(a==='salir'){if(!confirm('¿Cerrar sesión en Morning Start?'))return;if(!FID.get())await db.auth.signOut();YO=null;VISTA='acceso';TAB='entrar';render();return}
+ if(a==='cuenta'){HOJA='cuenta';render();return}
+ if(a==='fidon'){HOJA='';render();localStorage.removeItem('ms_fid');FID.ofrecer();return}
+ if(a==='fidoff'){localStorage.removeItem('ms_fid');toast(BIO+' desactivado en este dispositivo');render();return}
+ if(a==='salir'){if(!FID.get())await db.auth.signOut();YO=null;HOJA='';VISTA='acceso';TAB='entrar';render();return}
  if(e.target.closest('.tile[data-a="abrir"]')){}
 });
 (async()=>{render();try{const {data}=await db.auth.getSession();if(data.session&&!FID.get())await cargar()}catch(e){}})();
