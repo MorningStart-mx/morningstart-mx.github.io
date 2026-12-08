@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="GWM">
 <title>GWM Gonzalitos · Registro de Clientes</title>
 <link rel="manifest" href="manifest.webmanifest">
+<script>try{if(/\/gwm\//.test(location.pathname)&&!sessionStorage.getItem('gwm_s')&&!localStorage.getItem('gwm_fid')&&(localStorage.getItem('sim_uid')||Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))))document.documentElement.classList.add('ms-cargando')}catch(e){}</script>
+<style>html.ms-cargando body>*{visibility:hidden!important}html.ms-cargando,html.ms-cargando body{background:#0b1422!important}html.ms-cargando:after{content:'';position:fixed;inset:0;background:url(icono.png) center/110px no-repeat;z-index:99999}</style>
 <style>
 :root{box-sizing:border-box;--navy:#0f1b2d;--ink:#111827;--mut:#64748b;--line:#d9e0ea;--acc:#1d4ed8;--bg:#fff;--soft:#eef4fd}
 *{box-sizing:inherit}
@@ -1603,7 +1605,8 @@ var FID=(()=>{
    catch(x){if(!/NotAllowed|abort/i.test(x&&x.name||''))toast('No se pudo activar Face ID.')}},900)}
  return {btn,entrar,ofrecer,mio:()=>{const f=get();return !!(f&&f.uid&&f.uid===GWM_NOTIF.uid())},quitar:()=>{try{localStorage.removeItem(K)}catch(e){}}}})();
 /* ---------- Morning Start: si ya entraste en morningstart.mx, la agencia abre directo sin volver a pedir contraseña ---------- */
-(async function msAuto(n){if(sess||!/\/gwm\//.test(location.pathname))return;try{if(localStorage.getItem('gwm_fid'))return;const out=await api('apiReentrar');if(out&&!sess)entro(out)}catch(e){window.__msErr=String(e&&e.message||e);if(n<5)setTimeout(()=>msAuto(n+1),400)}})(0);
+const msListo=()=>document.documentElement.classList.remove('ms-cargando');setTimeout(msListo,6000);
+(async function msAuto(n){if(sess||!/\/gwm\//.test(location.pathname))return msListo();try{if(localStorage.getItem('gwm_fid'))return msListo();const out=await api('apiReentrar');if(out&&!sess)entro(out);msListo()}catch(e){window.__msErr=String(e&&e.message||e);if(n<5)setTimeout(()=>msAuto(n+1),400);else msListo()}})(0);
 /* ---------- Asistencia con la cámara, dentro de la app ---------- */
 var QRS=(()=>{
  let st=null,raf=0,det=null,cv=null,vivo=false;
