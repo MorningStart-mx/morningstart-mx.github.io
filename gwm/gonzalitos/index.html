@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GWM">
 <title>GWM Gonzalitos · Registro de Clientes</title>
+<link rel="manifest" href="manifest.webmanifest">
 <script>try{if(/\/gwm\//.test(location.pathname)&&!sessionStorage.getItem('gwm_s')&&!localStorage.getItem('gwm_fid')&&(Object.keys(sessionStorage).some(k=>/-auth-token$/.test(k))||(!sessionStorage.getItem('ms_aparte')&&Object.keys(localStorage).some(k=>/-auth-token$/.test(k)))))document.documentElement.classList.add('ms-cargando')}catch(e){}</script>
 <style>html.ms-cargando body>*{visibility:hidden!important}html.ms-cargando,html.ms-cargando body{background:#0b1422!important}html.ms-cargando:after{content:'';position:fixed;inset:0;background:url(icono.png) center/110px no-repeat;z-index:99999}.snmw{padding:0!important;background:none!important;border:0!important}
 .snm{display:flex;gap:12px;align-items:flex-start;background:#fef2f2;border:1.5px solid #ef4444;border-left:6px solid #dc2626;border-radius:12px;padding:14px 16px;color:#7f1d1d;margin:8px 0}
@@ -1316,6 +1317,7 @@ body.vdk .wrap{overflow-x:clip}
 </style></head>
 <body>
 <div class="wrap"><div id="app"><p style="color:#94a3b8;padding:16px">Cargando…</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=20261211r"></script>
 <script src="api.js?v=20261211r"></script>
 <script src="ine-editor.js?v=20261211r"></script>
