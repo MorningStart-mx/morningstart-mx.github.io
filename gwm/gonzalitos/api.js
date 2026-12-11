@@ -654,8 +654,10 @@
   /* Arranque: listas, fecha, rol de hoy y, si se abrió desde el QR, el escaneo. */
   window.GWM_BOOT = (async function () {
     const a = new URLSearchParams(location.search).get('a') || '';
+    /* Si en esta pestaña había quedado otro usuario, se olvida y se arranca limpio (sale el inicio de sesión) en vez de quedarse en error */
+    const arranque = () => rpc('api_boot').catch(e => { if (!/sesión venció/i.test(e.message)) throw e; try { sessionStorage.removeItem('gwm_uid'); sessionStorage.removeItem('gwm_s'); } catch (z) {} return rpc('api_boot'); });
     const [boot, qr] = await Promise.all([
-      rpc('api_boot'),
+      arranque(),
       a ? rpc('qr_escanear', { a: a }).catch(() => ({ state: 'bad', scan: '' })) : Promise.resolve({ state: '', scan: '' })
     ]);
     return { boot: boot, qrState: qr.state || '', scan: qr.scan || '' };
