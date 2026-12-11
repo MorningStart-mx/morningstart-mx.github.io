@@ -197,7 +197,14 @@ body.yendo #raiz{visibility:hidden}body.yendo{background:#071229 url(ms-logo.png
 <div id="raiz"></div>
 <script>
 const SUPABASE_URL='https://ufkwvitajxoqfwjfzidf.supabase.co',SUPABASE_KEY='sb_publishable_B5YnEjZvDwQEjMpTkQ0MNQ_vUFJ_ynk',DOM='@morningstart.mx';
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{lock:async(n,e,fn)=>await fn()}});
+/* Sesión por pestaña: cada pestaña puede tener su propia cuenta (ej. Alejandro en una, Ivan en otra).
+   Una pestaña nueva arranca con la última cuenta usada; las pestañas de la misma cuenta se mantienen sincronizadas. */
+const ALM=(()=>{const es=k=>/-auth-token$/.test(k),uid=v=>{try{return JSON.parse(v).user.id}catch(e){return ''}};
+ try{addEventListener('storage',e=>{if(!e.key||!es(e.key)||!e.newValue)return;const m=uid(sessionStorage.getItem(e.key));if(m&&uid(e.newValue)===m)sessionStorage.setItem(e.key,e.newValue)})}catch(e){}
+ return {getItem:k=>{try{const s=sessionStorage.getItem(k);if(s!=null||!es(k))return s;if(sessionStorage.getItem('ms_aparte'))return null;const l=localStorage.getItem(k);if(l!=null)sessionStorage.setItem(k,l);return l}catch(e){return null}},
+  setItem:(k,v)=>{try{sessionStorage.setItem(k,v);localStorage.setItem(k,v)}catch(e){}},
+  removeItem:k=>{try{const s=sessionStorage.getItem(k);sessionStorage.removeItem(k);const l=localStorage.getItem(k);if(l!=null&&(!s||uid(l)===uid(s)))localStorage.removeItem(k)}catch(e){}}}})();
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{lock:async(n,e,fn)=>await fn(),storage:ALM}});
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const I=p=>'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const IC={user:I('<circle cx="10" cy="7" r="3.3"/><path d="M3.5 17a6.5 6.5 0 0113 0"/>'),lock:I('<rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 016 0V9"/>'),
@@ -317,8 +324,12 @@ function vHoja(){if(!HOJA)return '';let h='';
   <div class="cta"><span class="av big">${esc(iniciales(YO.nombre))}</span><div><h3>${esc(YO.nombre)}</h3><small>@${esc(YO.usuario)}</small></div></div>
   <div class="ctd">${YO.telefono?`<div><i>${IC.tel}</i>${esc(YO.telefono.replace(/(\d{3})(\d{3})(\d{4})/,'$1 $2 $3'))}</div>`:''}${YO.correo?`<div><i>${IC.correo}</i>${esc(tap(YO.correo))}</div>`:''}</div>
   ${f&&f.u===YO.usuario?`<div class="op" data-a="fidoff"><i>${IC.fid}</i><div><b>${BIO} activado</b><small>Toca para desactivarlo en este dispositivo</small></div></div>`:PUEDE?`<div class="op" data-a="fidon"><i>${IC.fid}</i><div><b>Entrar con ${BIO}</b><small>Activarlo en este dispositivo</small></div></div>`:''}
+  <div class="op" data-a="minom"><i>${IC.user}</i><div><b>Mi nombre completo</b><small>Es el que sale en expedientes, facturas y recibos</small></div></div>
+  <div class="op" data-a="otra"><i>${IC.equipo}</i><div><b>Usar otra cuenta en esta pestaña</b><small>Tu sesión sigue abierta en las demás pestañas</small></div></div>
   <button class="btn rojo" data-a="salir">${IC.salir}CERRAR SESIÓN</button>
   ${f&&f.u===YO.usuario?'<p class="leg">Con '+BIO+' activado tu sesión se queda guardada en este dispositivo para volver a entrar.</p>':''}`}
+ if(HOJA==='nombre'){const m=window.MINOM;h=`<button class="x2" data-a="cerrar">×</button><h3>Mi nombre completo</h3>`+(!m?'<p>Cargando…</p>':m.sol?`<p>Pediste cambiarlo a <b>${esc(m.sol.nuevo)}</b>. Tu gerente lo tiene que aprobar.</p>`:
+  `<p>${m.libre?'Puedes corregirlo tú una vez en tu primera semana.':'Tu gerente revisa y aprueba la corrección.'}</p><div class="f">${IC.user}<input id="mn-n" value="${esc(m.nombre)}" maxlength="80"></div><div class="f">${IC.correo}<input id="mn-m" placeholder="¿Qué está mal? Ej. me faltaba el segundo apellido" maxlength="150"></div><button class="btn" data-a="minomok">${m.libre?'Guardar mi nombre':'Mandar a mi gerente'}</button>`)+(m&&m.hist&&m.hist.length?'<p class="leg">'+m.hist.map(x=>esc(x.de)+' → <b>'+esc(x.a)+'</b>').join('<br>')+'</p>':'')}
  if(HOJA==='inv'){const e=EQ,k=INV.cod;h=`<button class="x2" data-a="cerrar">×</button><h3>Invitar a tu equipo</h3>`+(k?`<p>Listo. Este código solo sirve una vez y vence en 48 horas.</p>
   <div class="cgen"><small>Código para ${esc(k.perfil||k.rolTxt)}</small><div class="c">${esc(k.codigo)}</div><p>Que lo escriba en morningstart.mx → Unirme a una agencia</p></div>
   <div class="dos"><button class="wa" data-a="wa">${IC.wa}WhatsApp</button><button class="cp" data-a="copcod">${IC.copiar}Copiar</button></div>`
@@ -390,7 +401,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  if(a==='abrir'){const g=YO.agencias.find(x=>x.id===+t.dataset.id);if(g)location.href=urlAg(g);return}
  if(a==='inicio'){HOJA='inicio';render();return}
  if(a==='copiar'){try{await navigator.clipboard.writeText(location.origin+'/'+AG.slug+'/');toast('Enlace copiado')}catch(x){toast(location.origin+'/'+AG.slug+'/')}HOJA='';render();return}
- if(a==='equipo'){verEquipo();return}
+ if(a==='equipo'){location.href='equipo.html?ag='+AG.id;return}
  if(a==='volver'){VISTA='agencias';render();return}
  if(a==='invitar'){INV={rol:'V',modo:'nuevo',perfil:'',cod:null};HOJA='inv';render();return}
  if(a==='modo'){INV.modo=t.dataset.v;render();return}
@@ -404,6 +415,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  if(a==='quitar'){if(!confirm('¿Desconectar a '+t.dataset.n+' de '+AG.nombre+'? Ya no podrá entrar a la agencia. Su historial se conserva.'))return;
   try{await rpc('ms_quitar',{p_ag:AG.id,p_cuenta:t.dataset.v});EQ=await rpc('ms_equipo',{p_ag:AG.id});render();toast('Desconectado')}catch(x){toast(err(x))}return}
  if(a==='cuenta'){HOJA='cuenta';render();return}
+ if(a==='minom'){HOJA='nombre';window.MINOM=null;render();rpc('ms_mi_cuenta').then(m=>{window.MINOM=m;render()}).catch(e=>toast(err(e)));return}
+ if(a==='minomok'){const n=($('#mn-n').value||'').trim(),mo=($('#mn-m').value||'').trim();if(!window.MINOM.libre&&!mo)return toast('Cuéntale a tu gerente qué está mal.');rpc('ms_mi_nombre',{p_nombre:n,p_motivo:mo}).then(r=>{toast(r.directo?'Listo, tu nombre quedó corregido.':'Se lo mandamos a tu gerente para que lo apruebe.');if(r.directo&&YO)YO.nombre=r.nombre;HOJA='';render()}).catch(e=>toast(err(e)));return}
+ if(a==='otra'){try{sessionStorage.setItem('ms_aparte','1');Object.keys(sessionStorage).filter(k=>/-auth-token$/.test(k)).forEach(k=>sessionStorage.removeItem(k))}catch(x){}location.href=location.pathname;return}
  if(a==='fidon'){HOJA='';render();localStorage.removeItem('ms_fid');FID.ofrecer();return}
  if(a==='fidoff'){localStorage.removeItem('ms_fid');toast(BIO+' desactivado en este dispositivo');render();return}
  if(a==='salir'){if(!FID.get())await db.auth.signOut({scope:'local'});YO=null;HOJA='';VISTA='acceso';TAB='entrar';render();return}
