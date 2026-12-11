@@ -6,7 +6,15 @@
   /* Safari (iPad/iPhone) a veces se queda esperando el candado de la sesión cuando hay varias pestañas
      abiertas o la pestaña estuvo dormida, y las consultas no salen. Usamos un candado solo de esta pestaña. */
   const candado = async (nombre, espera, fn) => await fn();
-  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { lock: candado } });
+  /* Sesión por pestaña: cada pestaña puede tener su propia cuenta (ej. Alejandro en una, Ivan en otra).
+     Una pestaña nueva arranca con la última cuenta usada; las pestañas de la misma cuenta se mantienen sincronizadas. */
+  const ALM=(()=>{const es=k=>/-auth-token$/.test(k),uid=v=>{try{return JSON.parse(v).user.id}catch(e){return ''}};
+   try{addEventListener('storage',e=>{if(!e.key||!es(e.key)||!e.newValue)return;const m=uid(sessionStorage.getItem(e.key));if(m&&uid(e.newValue)===m)sessionStorage.setItem(e.key,e.newValue)})}catch(e){}
+   return {getItem:k=>{try{const s=sessionStorage.getItem(k);if(s!=null||!es(k))return s;if(sessionStorage.getItem('ms_aparte'))return null;const l=localStorage.getItem(k);if(l!=null)sessionStorage.setItem(k,l);return l}catch(e){return null}},
+    setItem:(k,v)=>{try{sessionStorage.setItem(k,v);localStorage.setItem(k,v)}catch(e){}},
+    removeItem:k=>{try{const s=sessionStorage.getItem(k);sessionStorage.removeItem(k);const l=localStorage.getItem(k);if(l!=null&&(!s||uid(l)===uid(s)))localStorage.removeItem(k)}catch(e){}}}})();
+  
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { lock: candado, storage: ALM } });
 
   /* Avisos al instante entre teléfonos (Supabase Realtime, canal de difusión).
      Quien hace algo que genera un aviso manda una señal; los demás refrescan su campanita al momento. */
@@ -159,6 +167,11 @@
   const FAC = () => db.storage.from('facturador');
   const PLANT = { amdaPF: 'AMDA_PF.pdf', amdaPM: 'AMDA_PM.pdf', pedido: 'PED_COT_Y_SOL.pdf', bono: 'BONO.pdf' };
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
+  /* Cotización del seguro: se sube junto con el recibo y se liga al seguro que se registró solo */
+  async function segCot(pref, id) {
+    const f = window.SEG_COT_FILE; if (!f) return; window.SEG_COT_FILE = null;
+    try { const nm = limpiaNom(f.name || 'cotizacion'), ruta = pref + (pref.endsWith('/') ? '' : id + '-') + nm; await subirF(ruta, f, true); await rpc('api_seg_cot', { p_abono: id, p_ruta: ruta, p_nombre: f.name || nm }); } catch (e) { console.warn('cotización del seguro', e); }
+  }
   async function subirF(ruta, blob, reemplazar) {
     await checa();
     const { error } = await FAC().upload(ruta, blob, { contentType: blob.type || 'application/octet-stream', upsert: !!reemplazar });
@@ -211,7 +224,7 @@
         else if (ch === '\n') { f.push(c); R.push(f); f = []; c = ''; }
         else c += ch; }
       f.push(c); R.push(f); return R; };
-    const filas = tsv(texto).map(l => l.map(x => String(x).replace(/\s+/g, ' ').trim())).filter(c => c.some(x => x));
+    const filas = (Array.isArray(texto) ? texto : tsv(texto)).map(l => l.map(x => String(x).replace(/\s+/g, ' ').trim())).filter(c => c.some(x => x));
     if (!filas.length) throw new Error('No hay nada que importar.');
     let hi = -1, H = [], col;
     for (let i = 0; i < Math.min(filas.length, 15); i++) { const h = filas[i].map(N); if (h.some(x => /^inv(entario)?\.?$|^no\.? ?inv/.test(x)) && h.some(x => /^serie|^vin/.test(x))) { hi = i; H = h; break; } }
@@ -227,12 +240,13 @@
     filas.slice(hi >= 0 ? hi + 1 : 0).forEach(c => {
       const inv = cel(c, 'inv').replace(/\D/g, '') || cel(c, 'inv'), serie = cel(c, 'serie').toUpperCase().replace(/\s/g, '');
       if (!inv || serie.length < 10) { ign++; return; }
-      let uni = cel(c, 'unidad'); if (!uni) { const m = cel(c, 'modelo'), v = cel(c, 'version'); uni = v && m.toUpperCase().indexOf(v.toUpperCase()) < 0 ? m + ' ' + v : (m || v); }
+      let uni = cel(c, 'unidad'); if (!uni) { const m = cel(c, 'modelo'), v = cel(c, 'version'); uni = v && m.split(' ').length < 3 && m.toUpperCase().indexOf(v.toUpperCase()) < 0 ? m + ' ' + v : (m || v); }
       let clase = cel(c, 'clase').toUpperCase(); if (/^NUEV/.test(clase)) clase = 'NU'; else if (/^DEM/.test(clase)) clase = 'DEMO';
-      const dias = cel(c, 'dias').replace(/\D/g, '');
       const fila = [inv, uni.toUpperCase(), serie, cel(c, 'color').toUpperCase(), cel(c, 'anio').replace(/\D/g, '').slice(0, 4), clase, cel(c, 'interior').toUpperCase(),
-        cel(c, 'vendedor').toUpperCase(), cel(c, 'gerente').toUpperCase(), cel(c, 'fsep'), dias === '0' ? '' : dias, cel(c, 'diasInv').replace(/\D/g, ''), cel(c, 'ubic').toUpperCase()];
-      if (vistos[inv] !== undefined) out[vistos[inv]] = fila; else { vistos[inv] = out.length; out.push(fila); }
+        /* Las separaciones del sistema de planta no cuentan (a veces solo marcan las de sala): solo valen las de la app. */
+        '', '', '', '', cel(c, 'diasInv').replace(/\D/g, ''), cel(c, 'ubic').toUpperCase()];
+      /* Una unidad = una serie. El mismo número puede existir en NU y en DEMO (NU-27-4 y DEMO-27-4). */
+      if (vistos[serie] !== undefined) out[vistos[serie]] = fila; else { vistos[serie] = out.length; out.push(fila); }
     });
     return { filas: out, ign: ign, enc: hi >= 0 };
   }
@@ -363,6 +377,17 @@
     apiBitEstado: (t, fecha) => rpc('api_bit_estado', { p_fecha: String(fecha || '') }),
     apiBitSolicitar: (t, d) => rpc('api_bit_solicitar', { d: d || {} }),
     apiBitAgregar: (t, d) => rpc('api_bit_agregar', { d: d || {} }),
+    apiBitSerieMal: (t, id, serie) => rpc('api_bit_serie_mal', { p_id: String(id), p_serie: String(serie || '') }),
+    apiBitAccItem: (t, id, item, si, total) => rpc('api_bit_acc_item', { p_id: String(id), p_item: String(item), p_si: !!si, p_total: +total || 0 }),
+    apiBitAcc: (t, id, si) => rpc('api_bit_acc', { p_id: String(id), p_si: !!si }),
+    apiBitLlego: (t, id, si) => rpc('api_bit_llego', { p_id: String(id), p_si: !!si }),
+    apiSrvUnidades: () => rpc('api_srv_unidades', {}),
+    apiSrvContacto: (t, id, tel, correo) => rpc('api_srv_contacto', { p_id: String(id), p_tel: String(tel || ''), p_correo: String(correo || '') }),
+    apiSrvAgregar: (t, d) => rpc('api_srv_agregar', { d: d || {} }),
+    apiSrvBaja: (t, id, si) => rpc('api_srv_baja', { p_id: String(id), p_si: !!si }),
+    apiSrvMant: (t, id, hecho, fecha) => rpc('api_srv_mant', { p_id: String(id), p_hecho: !!hecho, p_fecha: String(fecha || '') }),
+    apiSegLista: () => rpc('api_seg_lista', {}),
+    apiSegMarcar: (t, id, ok) => rpc('api_seg_marcar', { p_id: String(id), p_ok: !!ok }),
     apiBitDecidir: (t, id, ok) => rpc('api_bit_decidir', { p_id: String(id), p_ok: !!ok }),
     apiBitGuardar: (t, id, d) => rpc('api_bit_guardar', { p_id: String(id), d: d || {} }),
     apiBitBorrar: (t, id) => rpc('api_bit_borrar', { p_id: String(id) }),
@@ -467,13 +492,15 @@
     apiFactCuenta: (t, folio) => rpc('api_fact_cuenta', { p_folio: String(folio) }),
     async apiFactAbonar(t, folio, ab, pdf64) {
       const id = uuid(), arch = await subirRecibo('f/' + folio + '/RECIBOS/', id, ab, pdf64);
-      try { return await rpc('api_fact_abonar', { p_folio: String(folio), ab: sinImgs(ab), p_id: id, archivos: arch }); }
+      let r; try { r = await rpc('api_fact_abonar', { p_folio: String(folio), ab: sinImgs(ab), p_id: id, archivos: arch }); }
       catch (e) { borrarF(Object.values(arch)); throw e; }
+      await segCot('f/' + folio + '/SEGURO/', id); return r;
     },
     async apiFactReciboSuelto(t, ab, pdf64) {
       const id = uuid(), arch = await subirRecibo('sueltos/', id, ab, pdf64);
-      try { return await rpc('api_fact_recibo_suelto', { ab: sinImgs(ab), p_id: id, archivos: arch }); }
+      let r; try { r = await rpc('api_fact_recibo_suelto', { ab: sinImgs(ab), p_id: id, archivos: arch }); }
       catch (e) { borrarF(Object.values(arch)); throw e; }
+      await segCot('sueltos/SEGURO-', id); return r;
     },
     async apiFactAbono(t, folio, id) {
       const r = await rpc('api_fact_abono', { p_folio: String(folio), p_id: id });
@@ -497,16 +524,23 @@
       const r = await rpc('api_fact_abono_borrar', { p_folio: String(folio), p_id: id });
       borrarF(r.__viejos || []); delete r.__viejos; return r;
     },
-    async apiFactCfdiSubir(t, folio, nombre, b64, det) {
+    async apiFactCfdiSubir(t, folio, nombre, b64, det, dp) {
       if (String(b64 || '').length > 14e6) throw new Error('El archivo es muy pesado.');
       const blob = blobDe(b64, 'application/pdf');
       if (blob.size < 1000 || atob(String(b64).slice(0, 8)).slice(0, 4) !== '%PDF') throw new Error('Ese archivo no es un PDF.');
       const ruta = 'f/' + folio + '/' + limpiaNom('FACTURA ' + (String(det || '').trim().toUpperCase() || folio) + '.pdf');
       await subirF(ruta, blob, true);
-      const r = await rpc('api_fact_cfdi_set', { p_folio: String(folio), ruta: ruta, det: String(det || '') });
+      const r = await rpc('api_fact_cfdi_set', { p_folio: String(folio), ruta: ruta, det: String(det || ''), p_fecha: String(dp && dp.fecha || ''), p_serie: String(dp && dp.serie || '') });
       if (r.__viejo) borrarF([r.__viejo]); delete r.__viejo;
       return r;
     },
+    async apiBitFactura(t, serie, nombre, b64) {
+      if (String(b64 || '').length > 14e6) throw new Error('El archivo es muy pesado.');
+      if (atob(String(b64).slice(0, 8)).slice(0, 4) !== '%PDF') throw new Error('La factura debe ser el PDF.');
+      const ruta = 'b/' + limpiaNom(String(serie || 'sin-serie').toUpperCase()) + '/' + limpiaNom(nombre || 'FACTURA.pdf');
+      await subirF(ruta, blobDe(b64, 'application/pdf'), true); return ruta;
+    },
+    async apiArchivo(t, ruta) { const f = await bajarF(String(ruta || '')); return { name: f.name, b64: f.b64 }; },
     async apiFactCfdiArchivo(t, folio) {
       const f = await bajarF(await rpc('api_fact_cfdi_ruta', { p_folio: String(folio) }));
       return { name: f.name, b64: f.b64 };
@@ -514,11 +548,13 @@
 
     /* ---------- inventario y apartados ---------- */
     apiInvVer: () => rpc('api_inv_ver'),
-    async apiInvPegar(t, texto, reemplazar) {
-      const x = invParse(texto);
+    apiBitUbicacion: (t, serie) => rpc('api_bit_ubicacion', { p_serie: String(serie || '') }),
+    apiInvUbicacion: (t, inv, ub, serie) => rpc('api_inv_ubicacion', { p_inv: String(inv), p_ub: String(ub || ''), p_serie: String(serie || '') }),
+    async apiInvPegar(t, texto, reemplazar, pre) {
+      const x = pre && Array.isArray(pre.filas) ? { filas: pre.filas, ign: pre.ign || 0, enc: true } : invParse(texto);
       return rpc('api_inv_guardar', { filas: x.filas, reemplazar: !!reemplazar, ign: x.ign, encabezados: x.enc });
     },
-    apiInvBorrar: (t, inv) => rpc('api_inv_borrar', { p_inv: String(inv) }),
+    apiInvBorrar: (t, inv, serie) => rpc('api_inv_borrar', { p_inv: String(inv), p_serie: String(serie || '') }),
     async apiInvApartar(t, inv, cliente, mime, b64, asesor) {
       b64 = String(b64 || ''); mime = String(mime || 'image/jpeg');
       if (String(cliente || '').trim().length < 3) throw new Error('Escribe el nombre del cliente.');
@@ -608,6 +644,7 @@
   };
 
   /* Lo que la página usa en lugar de google.script.run */
+  window.GWM_INVPARSE = invParse;
   window.GWM_CALL = function (name, args) {
     const f = API[name];
     if (!f) return Promise.reject(new Error('Esta sección todavía no está conectada al servidor nuevo.'));
