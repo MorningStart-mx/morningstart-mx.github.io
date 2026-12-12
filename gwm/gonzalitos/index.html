@@ -1318,9 +1318,11 @@ body.vdk .wrap{overflow-x:clip}
 <body>
 <div class="wrap"><div id="app"><p style="color:#94a3b8;padding:16px">Cargando…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="config.js?v=20261211r"></script>
-<script src="api.js?v=20261211r"></script>
-<script src="ine-editor.js?v=20261211r"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"><\/script>')</script>
+<script src="config.js?v=20261212c"></script>
+<script src="api.js?v=20261212c"></script>
+<script>window.GWM_BOOT||document.write('<script src="api.js?v=20261212c&r='+Date.now()+'"><\/script>')</script>
+<script src="ine-editor.js?v=20261212c"></script>
 <script>
 
 (function(){var log=[];window.__booted=0;
@@ -1339,7 +1341,7 @@ const BOOT=window.__GWM_B.boot, QR_STATE=window.__GWM_B.qrState, SCAN=window.__G
 const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const TEMPS=['Rechazado','Frío','Tibio','Caliente','Vendido'];
 const TS={Rechazado:['#374151','#fff','✕'],'Frío':['#dbeafe','#1d4ed8','❄️'],Tibio:['#ffedd5','#c2410c','🌡️'],Caliente:['#fecaca','#b91c1c','🔥'],Vendido:['#bbf7d0','#15803d','✅']};
-const SEC=['ptr','rech','altasr','cont','facs','alta','asis','rol','reg','mia','rolv','sol','rec','fact','inv','acc','plc','bit','pv','kpi','kdia','srv','mant','seg'];
+const SEC=['tram','ptr','rech','altasr','cont','facs','alta','asis','rol','reg','mia','rolv','sol','rec','fact','inv','acc','plc','bit','pv','kpi','kdia','srv','mant','seg'];
 const PERSONAL='Redes personales';
 const DIAS_ROJO=2,LIM=300;
 const dayK=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1543,8 +1545,9 @@ function intHTML(){const r=sess.r,G=r==='G';
 if(r!=='P'&&r!=='L'&&r!=='F'&&r!=='S'&&(r!=='V'||sess.inv)){const i=TB.findIndex(x=>x[0]==='fact');TB.splice(i<0?TB.length:i+1,0,['inv','Inventario'])}
  if(sess.pv){const i=TB.findIndex(x=>x[0]==='inv'),j=TB.findIndex(x=>x[0]==='fact');TB.splice(i>=0?i+1:j>=0?j+1:TB.length,0,['pv','Post-venta'])}
  if(G&&!TB.some(x=>x[0]==='altasr')){const i=TB.findIndex(x=>x[0]==='bit');TB.splice(i<0?TB.length:i+1,0,['altasr','Altas de clientes'])}
+ if(sess.fact&&(r==='V'||G||r==='A')&&!TB.some(x=>x[0]==='tram'))TB.push(['tram','Trámite de placas']);
  if(sess.owner)TB.push(['acc','Accesos de asesores']);
- HOME.nav(G?TB.filter(x=>x[0]!=='asesor'):TB);if(tab==='home')return HOME.page();const SECD=r==='V'?['mia','rolv','plc','acc']:G?['asis','rol','plc','cfg']:[];
+ HOME.nav(G?TB.filter(x=>x[0]!=='asesor'):TB);if(tab==='home')return HOME.page();const SECD=r==='V'?['mia','rolv','plc','tram','acc']:G?['asis','rol','plc','tram','cfg']:[];
  const MODK=['alta','fact','inv','pv','rec','facs'],MODI={alta:IC.alta,fact:IC.doc,inv:IC.car,pv:IC.pv,rec:IC.rcpt,facs:IC.facs};
  const prim=TB.filter(x=>!MODK.includes(x[0])&&(!SECD.includes(x[0])||x[0]===tab)),sec=TB.filter(x=>SECD.includes(x[0])&&x[0]!==tab),mods=MODK.map(k=>TB.find(x=>x[0]===k)).filter(Boolean);
  const tabsH=r?'':`<div class="tabsw"><div class="tabs">${prim.map(x=>`<button data-act="tab" data-v="${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</button>`).join('')}${mods.length?`<span class="tdiv" title="Módulos"></span>`+mods.map(x=>`<button data-act="tab" data-v="${x[0]}" class="tmod${tab===x[0]?' on':''}" title="Módulo: ${x[1]}">${MODI[x[0]]}<span>${x[1]}</span>${x[0]==='pv'?'<em class="pvb" id="pvb"></em>':''}</button>`).join(''):''}${sec.length?`<div class="dd tmore"><button type="button" data-act="mt" title="Más secciones" aria-label="Más secciones">${IC.dots}</button></div>`:''}</div>${sec.length?`<div class="ddm" id="tmm">${sec.map(x=>`<div class="ddo" data-act="tab" data-v="${x[0]}">${x[1]}</div>`).join('')}</div>`:''}</div>`;
@@ -1616,7 +1619,7 @@ function miaSec(){const k=hoy(),z=asis.find(x=>x.f===k&&x.a===sess.a);if(!(k in 
  const c=(t,v)=>`<div class="info" style="flex:1;min-width:180px;margin:0"><b style="display:block;font-size:12px;text-transform:uppercase;color:var(--mut)">${t}</b><span style="font-size:20px;font-weight:700">${v}</span></div>`;
  return `<h3 style="margin:0 0 4px">${esc(sess.a)}</h3><p class="sub">${fIso(k)}</p><div style="display:flex;gap:10px;flex-wrap:wrap">${c('Hora de llegada',z?z.h.slice(0,5):'Sin registrar')}${c('Hora de comida',it?esc(it.h):'—')}${c('¿Tiene piso?',d&&d.length?(it?'Sí':'No'):'Rol aún no publicado')}</div>${z?'':'<button class="qrs-go" data-act="qrscan">'+SV('<path d="M3 7V5a2 2 0 012-2h2M13 3h2a2 2 0 012 2v2M17 13v2a2 2 0 01-2 2h-2M7 17H5a2 2 0 01-2-2v-2"/><rect x="6.5" y="6.5" width="7" height="7" rx="1"/>',20)+'<span>Escanear QR de asistencia</span></button>'}`}
 const rolViewSec=()=>`<label style="max-width:220px">Fecha<input type="date" data-g="rd" value="${rdate()}"></label><div style="margin-top:12px">${rolTbl(rdate())}</div>`;
-function renderSec(){if(view!=='int')return;const e=$('#sec');if(!e)return;e.innerHTML=tab==='sol'?solSec():tab==='asis'?asisSec():tab==='rol'?rolSec():tab==='reg'?formCard():tab==='mia'?miaSec():tab==='rec'?'<div id="rbapp"></div>':tab==='fact'?'<div id="fxapp"></div>':tab==='inv'?'<div id="invapp"></div>':tab==='acc'?'<div id="accapp"></div>':tab==='plc'?'<div id="plapp"></div>':tab==='bit'?'<div id="bitapp"></div>':tab==='alta'?'<div id="altaapp"></div>':tab==='altasr'?'<div id="arapp"></div>':tab==='rech'?'<div id="rcapp"></div>':tab==='facs'?'<div id="facsapp"></div>':tab==='kpi'?'<div id="kpiapp"></div>':tab==='kdia'?'<div id="kdapp"></div>':tab==='cont'?'<div id="contapp"></div>':tab==='ptr'?'<div id="ptrapp"></div>':tab==='pv'?'<div id="pvapp"></div>':(window.XTRA&&XTRA.has(tab))?'<div id="xapp"></div>':rolViewSec();if(window.XTRA&&XTRA.has(tab))XTRA.mount(tab,$('#xapp'));if(tab==='reg')fillForm();if(tab==='rol')renumber();if(tab==='rec'&&sess.rec)RB.mount($('#rbapp'));if(tab==='fact'&&sess.fact)FX.mount($('#fxapp'));if(tab==='inv'&&(sess.r!=='V'||sess.inv))INVV.mount($('#invapp'));if(tab==='acc'&&sess.owner)ACC.mount($('#accapp'));if(tab==='plc')PL.mount($('#plapp'));if(tab==='bit')BIT.mount($('#bitapp'));if(tab==='pv')PV.mount($('#pvapp'));if(tab==='kpi')KPI.mount($('#kpiapp'));if(tab==='ptr'&&(sess.r==='G'||FIN()))PTR.mount($('#ptrapp'));if(tab==='cont'&&(sess.r==='F'||sess.r==='G'))CONT.mount($('#contapp'));if(tab==='alta'&&sess.alta)ALTA.mount($('#altaapp'));if(tab==='altasr'&&(sess.r==='A'||sess.r==='G'))ALTR.mount($('#arapp'));if(tab==='rech'&&'VNLG'.indexOf(sess.r)>=0)RECH.mount($('#rcapp'));if(tab==='facs'&&(sess.fact||sess.r==='N'))FAC.mount($('#facsapp'));if(tab==='kdia')KDIA.mount($('#kdapp'))}
+function renderSec(){if(view!=='int')return;const e=$('#sec');if(!e)return;e.innerHTML=tab==='sol'?solSec():tab==='asis'?asisSec():tab==='rol'?rolSec():tab==='reg'?formCard():tab==='mia'?miaSec():tab==='rec'?'<div id="rbapp"></div>':tab==='fact'?'<div id="fxapp"></div>':tab==='tram'?'<div id="trapp"></div>':tab==='inv'?'<div id="invapp"></div>':tab==='acc'?'<div id="accapp"></div>':tab==='plc'?'<div id="plapp"></div>':tab==='bit'?'<div id="bitapp"></div>':tab==='alta'?'<div id="altaapp"></div>':tab==='altasr'?'<div id="arapp"></div>':tab==='rech'?'<div id="rcapp"></div>':tab==='facs'?'<div id="facsapp"></div>':tab==='kpi'?'<div id="kpiapp"></div>':tab==='kdia'?'<div id="kdapp"></div>':tab==='cont'?'<div id="contapp"></div>':tab==='ptr'?'<div id="ptrapp"></div>':tab==='pv'?'<div id="pvapp"></div>':(window.XTRA&&XTRA.has(tab))?'<div id="xapp"></div>':rolViewSec();if(window.XTRA&&XTRA.has(tab))XTRA.mount(tab,$('#xapp'));if(tab==='reg')fillForm();if(tab==='rol')renumber();if(tab==='rec'&&sess.rec)RB.mount($('#rbapp'));if(tab==='fact'&&sess.fact){FX.solo=false;FX.mount($('#fxapp'))}if(tab==='tram'&&sess.fact)TRAM.mount($('#trapp'));if(tab==='inv'&&(sess.r!=='V'||sess.inv))INVV.mount($('#invapp'));if(tab==='acc'&&sess.owner)ACC.mount($('#accapp'));if(tab==='plc')PL.mount($('#plapp'));if(tab==='bit')BIT.mount($('#bitapp'));if(tab==='pv')PV.mount($('#pvapp'));if(tab==='kpi')KPI.mount($('#kpiapp'));if(tab==='ptr'&&(sess.r==='G'||FIN()))PTR.mount($('#ptrapp'));if(tab==='cont'&&(sess.r==='F'||sess.r==='G'))CONT.mount($('#contapp'));if(tab==='alta'&&sess.alta)ALTA.mount($('#altaapp'));if(tab==='altasr'&&(sess.r==='A'||sess.r==='G'))ALTR.mount($('#arapp'));if(tab==='rech'&&'VNLG'.indexOf(sess.r)>=0)RECH.mount($('#rcapp'));if(tab==='facs'&&(sess.fact||sess.r==='N'))FAC.mount($('#facsapp'));if(tab==='kdia')KDIA.mount($('#kdapp'))}
 
 
 function snapModal(m){const o=m.querySelector('.ov'),a=document.activeElement,k={sc:o?o.scrollTop:0,ct:'',vals:{},focus:null,pos:0},t=m.querySelector('#ct');
@@ -2059,6 +2062,8 @@ const ACC_K={'KIT DE SEGURIDAD 1':['BIRLOS','CANDADOS DE ESPEJOS','POLARIZADO','
 const accItems=a=>{const out=[];String(a||'').split(/\s*[,;]\s*|\s+y\s+/i).map(z=>z.trim().toUpperCase()).filter(Boolean).forEach(z=>{const k=Object.keys(ACC_K).find(n=>z.replace(/\s+/g,' ').indexOf(n)===0);(k?ACC_K[k]:[z]).forEach(i=>{if(!out.includes(i))out.push(i)})});return out};
 /* Unidad y versión oficiales a partir de la descripción larga del inventario */
 const UNIDADES_GWM=['JOLION ACTIVE ICE','JOLION ICE','JOLION HEV','H6 ICE','H6 HEV','H6 PHEV','H7 HEV','H7 PHEV','TANK 300 HEV','TANK 500 MHEV','POER PASAJEROS','POER COMERCIAL','P300 PASAJEROS','P300 COMERCIAL','P300 PHEV','ORA 5 ICE','ORA 5 HEV','ORA 5 EV','POER 500 PHEV','P500 PHEV'];
+/* Quita palabras repetidas seguidas: "LUXURY LUXURY 2027 2027" → "LUXURY 2027" */
+function sinRep(t){return String(t||'').split(/\s+/).filter((w,i,a)=>w&&w!==a[i-1]).join(' ')}
 function UNI_GWM(full){const t=' '+String(full||'').toUpperCase().replace(/[,;]/g,' ').replace(/\s+/g,' ').trim()+' ',h=r=>r.test(t);let u='';
  if(h(/JOLION/))u=h(/ACTIVE/)?'JOLION ACTIVE ICE':h(/\bHEV\b|HIBRIDO/)?'JOLION HEV':'JOLION ICE';
  else if(h(/\bH6/))u=h(/PHEV/)?'H6 PHEV':h(/\bHEV\b/)?'H6 HEV':'H6 ICE';
@@ -2166,7 +2171,7 @@ async function leerXlsx(file){
     if(hi>=0)rows[hi].forEach((h,k)=>{if(!/fecha/i.test(h))return;for(let i=hi+1;i<rows.length;i++){const v=rows[i][k];if(/^\d{5}(\.\d+)?$/.test(v)){const d=new Date(Math.round((+v-25569)*864e5));rows[i][k]=String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear()}}});
     hojas.push({name:sh.getAttribute('name'),rows})}
   return hojas}
-async function datosPdf(file){const R={serie:'',fecha:'',unidad:'',color:'',cliente:''};try{const pj=await loadPdfJs(),d=await pj.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let t='',IT=[];for(let i=1;i<=Math.min(d.numPages,3);i++){const c=await(await d.getPage(i)).getTextContent();c.items.forEach(x=>{if(x.str&&x.str.trim()&&i===1)IT.push({s:x.str.trim(),x:x.transform[4],y:x.transform[5]})});t+=c.items.map(x=>x.str).join(' ')+' '}
+async function datosPdf(file){const R={serie:'',fecha:'',unidad:'',color:'',cliente:'',tipo:''};try{const pj=await loadPdfJs(),d=await pj.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let t='',IT=[];for(let i=1;i<=Math.min(d.numPages,3);i++){const c=await(await d.getPage(i)).getTextContent();c.items.forEach(x=>{if(x.str&&x.str.trim()&&i===1)IT.push({s:x.str.trim(),x:x.transform[4],y:x.transform[5]})});t+=c.items.map(x=>x.str).join(' ')+' '}
 const m=/SERIE\s*:?\s*([A-HJ-NPR-Z0-9]{17})(?![A-Z0-9])/i.exec(t);if(m)R.serie=m[1].toUpperCase();else{const z=t.toUpperCase().replace(/\s+/g,''),n=/LGW[A-HJ-NPR-Z0-9]{14}/.exec(z);R.serie=n?n[0]:''}
 const re=/(20\d\d-\d\d-\d\d)T(\d\d:\d\d)(:\d\d)?/g;let x;while((x=re.exec(t))){if(/certificaci[oó]n\s*:?\s*$/i.test(t.slice(Math.max(0,x.index-30),x.index))||t[x.index-1]==='|')continue;R.fecha=x[1];break}
 /* valor debajo de una etiqueta: misma columna, un renglón abajo */
@@ -2175,7 +2180,7 @@ R.unidad=bajo(/^l[ií]nea$/i).replace(/\s+(DHT|AT|MT|4X[24])\s*$/i,'').trim();
 if(!R.unidad){const u=/IMPORTADO\s+(.+?)\s+(HIBRIDO|H[IÍ]BRIDO|GASOLINA|DIESEL|EL[EÉ]CTRICO|\d\.\d)/i.exec(t);if(u)R.unidad=u[1].trim()}
 R.unidad=R.unidad.replace(/^(GWM|HAVAL|GREAT WALL)\s+/i,'').toUpperCase();
 let col=bajo(/^color$/i);if(!col){const k=/COLOR\s+([A-Z][A-Z ]+?)\s+(XVN|\d)/.exec(t);col=k?k[1]:''}R.color=col.split('/')[0].trim().toUpperCase();
-R.cliente=bajo(/^cliente:?$/i).toUpperCase();if(!R.cliente){const k=/NO\.?\s*FACTURA\s+([A-ZÁÉÍÓÚÑ ]{6,}?)\s{2,}/.exec(t);R.cliente=k?k[1].trim():''}
+R.tipo=bajo(/^tipo$/i).toUpperCase().trim();R.cliente=bajo(/^cliente:?$/i).toUpperCase();if(!R.cliente){const k=/NO\.?\s*FACTURA\s+([A-ZÁÉÍÓÚÑ ]{6,}?)\s{2,}/.exec(t);R.cliente=k?k[1].trim():''}
 return R}catch(e){return R}}
 async function seriePdf(file){return (await datosPdf(file)).serie}
 function serieMal(box,pdf,reg,f){if(!box)return;box.className='rb-msg er snmw';box.innerHTML='<div class="snm"><div class="snmi">!</div><div><b>La factura no coincide con la serie de la unidad</b><div class="snmr"><span>Serie en el PDF</span><code>'+esc(pdf.slice(0,-6))+'<em>'+esc(pdf.slice(-6))+'</em></code></div><div class="snmr"><span>Serie de esta cuenta'+(f&&f.inv?' (INV '+esc(f.inv)+')':'')+'</span><code>'+esc(reg.slice(0,-6))+'<em>'+esc(reg.slice(-6))+'</em></code></div><small>No se guardó. Revisa que sea la factura de este cliente; si la que está mal es la unidad de la cuenta, corrígela con el lápiz.</small></div></div>'}
@@ -2948,6 +2953,7 @@ const FXFONTS = {"r":{"w":[0,529,529,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
         [(v.firma || 'IVAN PEREZ AGUILAR') + ' ', 'b', 1], [', quien representa a ', 'r', 0], ['CAR ONE MOTORS', 'b', 1], [' para realizar el trámite de alta vehicular a nuestro favor, respecto al vehiculo que a continuacion se detalla:', 'r', 0]],
         { x0: 84.47, y0: 123.7, paso: 7.56, ancho: 442.6, size: 9, justificar: true });
       const S = 11, campos = [[170, 190.1, 330, 203.0, 199.55, v.unidad, 172.03], [170, 218.2, 330, 231.1, 228.0, v.anio, 172.03], [170, 232.3, 330, 245.2, 242.03, v.serie, 172.03], [170, 246.5, 330, 259.2, 256.11, v.factura ? (/^GW/i.test(v.factura) ? v.factura : 'GW' + v.factura) : 'GW', 172.03], [170, 260.4, 330, 273.3, 270.12, v.fechaFactura, 172.03], [170, 274.5, 330, 287.5, 284.06, v.correo, 173.82]];
+      if (v.tipo) campos.push([170, 204.2, 330, 217.1, 213.8, v.tipo, 172.03]);  // Tipo: el mismo de la factura original (PASAJEROS, HYBRIDO…)
       campos.forEach(c => { blanco(page, c[0], c[1], c[2], c[3]); textoC(page, F.r, c[5] || '', c[6], c[4], S); });
       blanco(page, 83, 698.5, 200, 710); textoC(page, F.r, v.nombre || '', 84.47, 706.64, 9);
       blanco(page, 420, 746, 540, 759); textoC(page, F.i, 'Monterrey, N.L. a ' + (v.fechaDoc || ''), 422.96, 754.36, 9);
@@ -2997,12 +3003,13 @@ const FX = (() => {
   const campos = ['asesor', 'noCliente', 'qid', 'nombreCompleto', 'nombres', 'paterno', 'materno', 'telefono', 'correo', 'curp', 'rfc', 'ine', 'regimen', 'actividad', 'fechaConst', 'repCompleto', 'repNombres', 'repPaterno', 'repMaterno', 'repCurp', 'repRfc', 'calle', 'numero', 'colonia', 'ciudad', 'cp', 'inv', 'unidad', 'version', 'color', 'interior', 'anio', 'serie', 'precio', 'bono', 'bonoA'];
 
   function mount(el) {
-    el.innerHTML = '<div class="rb fx"><h2>Facturador</h2><p class="rb-sub">Captura al cliente y la unidad. Se genera el expediente completo en un solo PDF y queda guardado en su folio.</p><div class="rb-seg fx-nav" id="fx-nav"></div><div id="fx-body"><p class="rb-sub">Cargando…</p></div></div>';
+    el.innerHTML = FX.solo ? '<div class="rb fx fxsolo"><div class="rb-seg fx-nav" id="fx-nav" hidden></div><div id="fx-body"><p class="rb-sub">Cargando…</p></div></div>'
+      : '<div class="rb fx"><h2>Facturador</h2><p class="rb-sub">Captura al cliente y la unidad. Se genera el expediente completo en un solo PDF y queda guardado en su folio.</p><div class="rb-seg fx-nav" id="fx-nav"></div><div id="fx-body"><p class="rb-sub">Cargando…</p></div></div>';
     const $$ = s => el.querySelector(s);
-    Promise.all([api('apiFactBoot', sess.token), api('apiFactCatalogos', sess.token)]).then(r => { boot = r[0]; cats = r[1]; nav(); ir('form'); if (FX.go) { const g0 = FX.go; FX.go = null; if (g0.k === 'pl') { ir('pl'); cargarPl(g0.f); } else { cargar(g0.f); } } plantilla('pedido').catch(() => {}); plantilla('amdaPF').catch(() => {}); }).catch(e => { $$('#fx-body').innerHTML = '<div class="rb-msg er">' + esc(e.message) + '</div>'; });
+    Promise.all([api('apiFactBoot', sess.token), api('apiFactCatalogos', sess.token)]).then(r => { boot = r[0]; cats = r[1]; nav(); ir(FX.solo ? 'pl' : 'form'); if (FX.go) { const g0 = FX.go; FX.go = null; if (g0.k === 'pl') { ir('pl'); cargarPl(g0.f); } else { cargar(g0.f); } } plantilla('pedido').catch(() => {}); plantilla('amdaPF').catch(() => {}); }).catch(e => { $$('#fx-body').innerHTML = '<div class="rb-msg er">' + esc(e.message) + '</div>'; });
     loadPdf().catch(() => {});
     function nav() {
-      const b = [['form', 'Nueva / corregir'], ['pl', 'Trámite de placas']]; if (boot.admin) b.push(['set', '']);
+      const b = FX.solo ? [] : [['form', 'Nueva / corregir']]; if (boot.admin && !FX.solo) b.push(['set', '']);
       $$('#fx-nav').innerHTML = b.map(x => x[0] === 'set' ? '<button type="button" class="fxg" data-v="set" title="Ajustes" aria-label="Ajustes">' + IC.gear + '</button>' : '<button type="button" data-v="' + x[0] + '">' + x[1] + '</button>').join('');
       $$('#fx-nav').onclick = e => { const t = e.target.closest('button'); if (t) ir(t.dataset.v); };
     }
@@ -3398,7 +3405,7 @@ ${sec(5, `${fzHTML()}
       $$('#fl-body').onclick = async e => {
         const t = e.target.closest('[data-ed]'); if (t) { ir('form'); cargar(t.dataset.ed); return; }
         const rc = e.target.closest('tr[data-ec]'); if (rc && !e.target.closest('input,a,button')) { vCuenta(rc.dataset.ec); return; }
-        const pb = e.target.closest('[data-pl]'); if (pb) { ir('pl'); cargarPl(pb.dataset.pl); return; }
+        const pb = e.target.closest('[data-pl]'); if (pb) { FX.go = { k: 'pl', f: pb.dataset.pl }; tab = 'tram'; render(); return; }
         const d = e.target.closest('[data-del]'); if (!d) return;
         if (d.dataset.ok !== '1') { d.dataset.ok = '1'; d.classList.add('ia-red'); d.style.width = 'auto'; d.style.padding = '0 10px'; d.textContent = '¿Seguro? Se borra también su carpeta'; return; }
         try { await api('apiFactBorrar', sess.token, d.dataset.del); lista = lista.filter(x => x.folio !== d.dataset.del); pinta(); } catch (er) { if ($$('#fl-msg')) { $$('#fl-msg').textContent = er.message; $$('#fl-msg').className = 'rb-msg er'; } }
@@ -3448,6 +3455,9 @@ ${plSec(4, 'INE y licencia', '#7c3aed', '#ede9fe', `<p class="rb-sub" style="mar
       ['pf-mes', 'pf-ases'].forEach(i => { $$('#' + i).onchange = pinta; }); let tq = 0; $$('#pf-q').oninput = () => { clearTimeout(tq); tq = setTimeout(pinta, 150); }; pinta();
       $$('#pf-body').onclick = e => { const t = e.target.closest('[data-pl]'); if (t) cargarPl(t.dataset.pl); };
     }
+    /* Tipo de vehículo para la hoja de trámite: el mismo que la factura original */
+    let plTipoP = Promise.resolve('');
+    const leerTipo = folio => api('apiFactCfdiArchivo', sess.token, folio).then(x => datosPdf(new Blob([b64u8(x.b64)], { type: 'application/pdf' }))).then(dp => String(dp.tipo || '').toUpperCase().trim()).catch(() => '');
     function pmsg(t, er) { const m = $$('#pl-msg'); if (m) { m.textContent = t || ''; m.className = 'rb-msg' + (er ? ' er' : ''); } }
     async function cargarPl(ref) {
       if (!$$('#pl-msg')) return; pmsg('Buscando…'); $$('#pl-out').innerHTML = '';
@@ -3460,6 +3470,7 @@ ${plSec(4, 'INE y licencia', '#7c3aed', '#ede9fe', `<p class="rb-sub" style="mar
         $$('#pl-nf').value = d.noFactura || ''; $$('#pl-ff').value = isoDeMx(d.pFechaFactura) || hoyIso();
         ['calle', 'numero', 'colonia', 'ciudad', 'cp'].forEach(k => { $$('#pl-' + k).value = v(k); });
         $$('#pl-s2').classList.add('on'); $$('#pl-s3').classList.add('on'); $$('#pl-s4').classList.add('on'); PK = {}; pkPaint();
+        plTipoP = leerTipo(r.item.folio);  // el Tipo se lee solo del PDF de la factura original
         setTimeout(() => window.scrollTo({ top: $$('#pl-s2').getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }), 80);
       } catch (e) { pmsg(e.message, 1); }
     }
@@ -3468,14 +3479,14 @@ ${plSec(4, 'INE y licencia', '#7c3aed', '#ede9fe', `<p class="rb-sub" style="mar
       const val = id => ($$('#pl-' + id).value || '').trim(), d = pl.datos, folio = pl.item.folio;
       try {
         await loadPdf(); if (!eng) eng = FXENGINE(PDFLib, FXFONTS);
-        const p = { calle: val('calle').toUpperCase(), numero: val('numero').toUpperCase(), colonia: val('colonia').toUpperCase(), ciudad: val('ciudad').toUpperCase(), cp: val('cp'), fechaFactura: fechaDeInput(val('ff')) }, nf = val('nf').toUpperCase();
+        const p = { calle: val('calle').toUpperCase(), numero: val('numero').toUpperCase(), colonia: val('colonia').toUpperCase(), ciudad: val('ciudad').toUpperCase(), cp: val('cp'), fechaFactura: fechaDeInput(val('ff')), tipo: await plTipoP }, nf = val('nf').toUpperCase();
         const falta = PKS.filter(k => !PK[k] && !plYa(k));
         if (falta.length) throw new Error('Falta: ' + falta.map(k => PKT[k]).join(', ') + '.');
         if (!!PK.licF !== !!PK.licR) throw new Error('Toma las dos caras de la licencia.');
         const [tp, , firma] = await Promise.all([plantilla('pedido'), api('apiFactPlacasGuardar', sess.token, folio, nf, p), api('apiPlacasFirma', sess.token).catch(() => 'IVAN PEREZ AGUILAR')]);
         d.noFactura = nf; Object.keys(p).forEach(k => { d['p' + k.charAt(0).toUpperCase() + k.slice(1)] = p[k]; });
         const li = lista && lista.find(x => x.folio === folio); if (li) li.noFactura = nf;
-        const doc = await eng.placas(tp, { firma: firma, nombre: d.nombreCompleto, calle: p.calle, numero: p.numero, colonia: p.colonia, cp: p.cp, ciudad: p.ciudad, unidad: d.unidad, anio: d.anio, serie: d.serie, factura: nf, fechaFactura: p.fechaFactura, correo: (d.correo || '').toLowerCase(), fechaDoc: eng.hoyMx() });
+        const doc = await eng.placas(tp, { firma: firma, nombre: d.nombreCompleto, calle: p.calle, numero: p.numero, colonia: p.colonia, cp: p.cp, ciudad: p.ciudad, unidad: d.unidad, anio: d.anio, serie: d.serie, tipo: p.tipo, factura: nf, fechaFactura: p.fechaFactura, correo: (d.correo || '').toLowerCase(), fechaDoc: eng.hoyMx() });
         const bytes = await doc.save(), nombre = 'PLACAS ' + (pl.item.noCliente || '') + ' ' + folio + '.pdf';
         let fac = null; try { const x = await api('apiFactCfdiArchivo', sess.token, folio); fac = b64u8(x.b64); } catch (e) { }
         const docs = []; if (fac) { try { docs.push(await PDFLib.PDFDocument.load(fac, { ignoreEncryption: true })); } catch (e) { fac = null; } } docs.push(await PDFLib.PDFDocument.load(bytes));
@@ -3490,8 +3501,8 @@ ${plSec(4, 'INE y licencia', '#7c3aed', '#ede9fe', `<p class="rb-sub" style="mar
           subir.push(PK.ineR ? up('INE_REVERSO.jpg', 'image/jpeg', PK.ineR.bytes) : Promise.resolve(plYa('ineR')));
           subir.push(PK.licF ? IMGP.inePdf(PK.licF, PK.licR).then(b => up('LICENCIA.pdf', 'application/pdf', b64u8(b))) : Promise.resolve(plYa('licF')));
           const [nT, nIF, nIR, nL] = await Promise.all(subir);
-          await api('apiPtrEnviar', sess.token, folio, { nombre: d.nombreCompleto, unidad: [d.unidad, d.version, d.anio].filter(Boolean).join(' '), serie: d.serie || '', noFactura: nf, archivos: { tram: nT, ine: [nIF, nIR], lic: nL } });
-          AV('ptr'); PK = {}; pkPaint();
+          await api('apiPtrEnviar', sess.token, folio, { nombre: d.nombreCompleto, unidad: sinRep([UNI_GWM(d.unidad + ' ' + (d.version || '')).nom || d.unidad, d.anio].filter(Boolean).join(' ')), serie: d.serie || '', noFactura: nf, tipo: p.tipo, archivos: { tram: nT, ine: [nIF, nIR], lic: nL } });
+          AV('ptr'); PK = {}; pkPaint(); if (typeof TRAM !== 'undefined') TRAM.ref();
           const st = $$('#pl-sub'); if (st) st.innerHTML = '✔ Guardado en su folio y enviado a Financiamiento';
         } catch (e) { const st = $$('#pl-sub'); if (st) st.textContent = 'No se pudo mandar: ' + e.message; }
       } catch (e) { pmsg('No se pudo generar: ' + (e && e.message || e), 1); }
@@ -4569,10 +4580,43 @@ function FIRMA_BIND(root, p) {
   root.querySelector('#' + p + '-go').onclick = async () => { try { n.value = await api('apiPlacasFirmaSet', sess.token, n.value); m.textContent = '✔ Guardado. Las siguientes hojas salen con este nombre.'; m.className = 'rb-msg'; } catch (e) { m.textContent = e.message; m.className = 'rb-msg er'; } };
 }
 /* ===== Trámites de placas: bandeja de Financiamiento ===== */
+/* Trámite de placas del asesor: genera la hoja, la manda a Financiamiento y ve cómo va (y corrige si se la regresan) */
+const TRAM = (() => {
+  let root = null, L = [];
+  const live = () => root && document.body.contains(root);
+  const EST = {pend: ['Enviado', 'env'], ok: ['Enviado', 'env'], apr: ['Aprobado', 'apr'], rec: ['Placas recibidas', 'rec'], rech: ['Regresado para corregir', 'rech']};
+  async function lista() {
+    const b = root.querySelector('#tr-l');
+    try { L = await api('apiPtrMios', sess.token) || []; } catch (e) { b.innerHTML = '<div class="rb-msg er">' + esc(e.message) + '</div>'; return; }
+    if (!live()) return;
+    b.innerHTML = L.length ? L.map(t => { const s0 = EST[t.estado] || ['—', ''];
+      return '<div class="trc ' + s0[1] + '"><div class="trm"><b>' + esc(t.nombre) + '</b><small>' + esc(sinRep(t.unidad || '')) + (t.noFactura ? ' · ' + esc(t.noFactura) : '') + ' · ' + esc(t.fecha) + '</small>' +
+        (t.estado === 'rech' && t.nota ? '<div class="trn"><b>Motivo:</b> ' + esc(t.nota) + '</div>' : '') + '</div>' +
+        '<div class="tra"><span class="trs ' + s0[1] + '">' + s0[0] + '</span>' + (t.estado === 'rech' ? '<button type="button" class="rb-btn sm" data-tr="fix" data-f="' + esc(t.folio) + '">Corregir</button>' : '') + '</div></div>'; }).join('')
+      : '<p class="mut">Todavía no has mandado trámites de placas.</p>';
+  }
+  function gen(folio) {
+    const w = root.querySelector('#tr-gen'); w.hidden = false; FX.solo = true; FX.go = folio ? { k: 'pl', f: folio } : null; FX.mount(w.querySelector('#trfx'));
+    setTimeout(() => w.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
+  }
+  function mount(e) {
+    root = e;
+    e.innerHTML = '<div class="rb tram"><div class="trh"><div><h2>Trámite de placas</h2><p class="rb-sub">Genera la hoja de trámite y manda INE y licencia a Financiamiento. Aquí ves cómo va cada uno; si te lo regresan, lo corriges y se vuelve a mandar.</p></div>' +
+      '<button type="button" class="rb-btn" data-tr="nuevo">' + IC.plus + '<span>Nuevo trámite</span></button></div>' +
+      '<h4 class="trt">Mis trámites</h4><div id="tr-l"><p class="mut">Cargando…</p></div><div id="tr-gen" hidden><h4 class="trt">Generar trámite</h4><div id="trfx"></div></div></div>';
+    lista();
+    if (FX.go && FX.go.k === 'pl') { const g = FX.go.f; FX.go = null; gen(g); }
+  }
+  document.addEventListener('click', ev => {
+    if (!live() || !ev.target.closest) return; const b = ev.target.closest('[data-tr]'); if (!b || !root.contains(b)) return;
+    if (b.dataset.tr === 'nuevo') gen(''); else if (b.dataset.tr === 'fix') gen(b.dataset.f);
+  });
+  return { mount, ref: () => { if (live()) lista(); } };
+})();
 const PTR = (() => {
   try { window.GWM_AVISO && GWM_AVISO.on(p => { if (p.t === 'ptr' && live()) cargar(1); }); } catch (e) {}
   const b64u8 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
-  const EST = [['pend', 'Nuevos'], ['apr', 'Aprobados'], ['rec', 'Recibidas']];
+  const EST = [['pend', 'Nuevos'], ['apr', 'Aprobados'], ['rec', 'Placas recibidas'], ['rech', 'Regresados']];
   const K = {ok: SV('<path d="M4 10.5l4 4 8-9"/>', 20), back: SV('<path d="M8 5L4 9l4 4"/><path d="M4 9h8a4 4 0 0 1 0 8h-2"/>', 19)};
   let root = null, est = 'pend', L = [], N = {}, cfgOn = false, tmr = 0;
   const live = () => root && document.body.contains(root);
@@ -4582,17 +4626,30 @@ const PTR = (() => {
     if (live()) pinta();
   }
   const chip = (k, ic, t, ok) => ok ? '<button type="button" data-pt="' + k + '" title="Ver ' + t + '">' + ic + '<span>' + t + '</span></button>' : '';
+  const ESTN = {pend: 'Nuevo', ok: 'Nuevo', apr: 'Aprobado', rec: 'Placas recibidas', rech: 'Regresado al asesor'};
+  const campo = (k, v, mono) => '<div class="p2c"><small>' + k + '</small><b' + (mono ? ' class="mono"' : '') + '>' + (v ? esc(v) : '<i>Sin dato</i>') + '</b></div>';
   function pinta() {
     root.querySelector('#pt-seg').innerHTML = EST.map(x => '<button type="button" data-pt="est" data-v="' + x[0] + '" class="' + (x[0] === est ? 'on' : '') + '">' + x[1] + (N[x[0]] ? ' <b>' + N[x[0]] + '</b>' : '') + '</button>').join('');
-    root.querySelector('#pt-l').innerHTML = L.length ? L.map(t => { const a = t.archivos || {};
-      return '<div class="arc ptc ' + t.estado + '" data-id="' + t.id + '"><div class="arh"><div><b>' + esc(t.nombre) + '</b><small>' + esc(eqNm(t.asesor || '')) + ' · ' + esc(t.fecha) + (t.estado === 'ok' && t.revPor ? ' · revisó ' + esc(t.revPor) : '') + '</small></div>' +
-        '<span class="arhr">' + (t.estado === 'apr' || t.estado === 'rec' ? '<button type="button" class="ptb" data-pt="' + (t.estado === 'rec' ? 'apr' : 'pend') + '" title="Regresar" aria-label="Regresar">' + K.back + '</button>' : '') + '</span></div>' +
-        '<div class="ard"><span>' + IC.car + esc(t.unidad || '') + '</span>' + (t.serie ? '<span>Serie ' + esc(t.serie) + '</span>' : '') + (t.noFactura ? '<span>' + esc(t.noFactura) + '</span>' : '') + '<span>' + esc(t.folio) + '</span></div>' +
-        '<div class="arf">' + chip('ine', IC.id, 'INE', (a.ine || []).some(Boolean)) + chip('fac', IC.doc, 'Factura', 1) + chip('tram', IC.plate, 'Trámite', a.tram) + chip('lic', IC.car, 'Licencia', a.lic) +
-        '<button type="button" class="ine" data-pt="print" title="Imprimir factura y trámite">' + IC.print + '<span>Factura + trámite</span></button></div>' +
-        (t.estado !== 'rec' ? '<div class="ptx">' + (t.estado !== 'apr' ? '<button type="button" class="pte apr" data-pt="apr">' + K.ok + 'Aprobado</button>' : '') + '<button type="button" class="pte rec" data-pt="rec">' + IC.plate + 'Recibidas</button></div>' : '') +
+    const box = root.querySelector('#pt-l');
+    const html = L.length ? L.map(t => { const a = t.archivos || {}, e0 = t.estado === 'ok' ? 'pend' : t.estado;
+      return '<div class="ptc p2 ' + e0 + '" data-id="' + esc(t.id) + '">' +
+        '<div class="p2h"><div class="p2n"><b>' + esc(t.nombre) + '</b><small>' + esc(eqNm(t.asesor || '')) + ' · ' + esc(t.fecha) + (t.revPor && e0 !== 'pend' ? ' · revisó ' + esc(t.revPor) : '') + '</small></div><span class="p2st ' + e0 + '">' + (ESTN[e0] || '') + '</span></div>' +
+        (e0 === 'rech' && t.nota ? '<div class="p2mot"><b>Motivo:</b> ' + esc(t.nota) + '</div>' : '') +
+        '<div class="p2d">' + campo('Unidad', sinRep(t.unidad || '')) + campo('Serie', t.serie, 1) + campo('Tipo', t.tipo) + campo('No. de factura', t.noFactura, 1) + campo('Folio', t.folio, 1) + '</div>' +
+        '<div class="arf p2f">' + chip('ine', IC.id, 'INE', (a.ine || []).some(Boolean)) + chip('fac', IC.doc, 'Factura', 1) + chip('tram', IC.plate, 'Trámite', a.tram) + chip('lic', IC.car, 'Licencia', a.lic) +
+          '<button type="button" class="ine" data-pt="print" title="Imprimir factura y trámite">' + IC.print + '<span>Factura + trámite</span></button></div>' +
+        '<div class="p2a">' +
+          (e0 === 'pend' ? '<button type="button" class="pte rch" data-pt="rech">' + K.back + 'Regresar al asesor</button><button type="button" class="pte apr" data-pt="apr">' + K.ok + 'Aprobar</button><button type="button" class="pte rec" data-pt="rec">' + IC.plate + 'Placas recibidas</button>'
+          : e0 === 'apr' ? '<button type="button" class="pte gr" data-pt="pend">' + K.back + 'Pasar a Nuevos</button><button type="button" class="pte rec" data-pt="rec">' + IC.plate + 'Placas recibidas</button>'
+          : e0 === 'rec' ? '<button type="button" class="pte gr" data-pt="apr">' + K.back + 'Pasar a Aprobados</button>'
+          : '<button type="button" class="pte gr" data-pt="pend">' + K.back + 'Pasar a Nuevos</button>') +
+        '</div>' +
+        '<div class="p2r" hidden><label>¿Qué tiene que corregir el asesor?</label><textarea rows="2" maxlength="300" placeholder="Ej. La licencia está borrosa · el tipo no coincide con la factura"></textarea><div class="p2rb"><button type="button" class="pte gr" data-pt="rechno">Cancelar</button><button type="button" class="pte rch" data-pt="rechok">Regresar al asesor</button></div></div>' +
         '<div class="rb-msg"></div></div>'; }).join('')
-      : '<p class="mut rcem">' + (est === 'pend' ? 'No hay trámites nuevos. 🎉' : est === 'apr' ? 'No hay trámites aprobados esperando placas.' : 'Todavía no hay placas recibidas.') + '</p>';
+      : '<p class="mut rcem">' + (est === 'pend' ? 'No hay trámites nuevos. 🎉' : est === 'apr' ? 'No hay trámites aprobados esperando placas.' : est === 'rec' ? 'Todavía no hay placas recibidas.' : 'No hay trámites regresados.') + '</p>';
+    const abiertos = [...box.querySelectorAll('.p2r:not([hidden])')].map(x => [x.closest('.ptc').dataset.id, x.querySelector('textarea').value]);
+    const put = () => { box.innerHTML = html; abiertos.forEach(([id, v]) => { const c = box.querySelector('.ptc[data-id="' + CSS.escape(id) + '"] .p2r'); if (c) { c.hidden = false; c.querySelector('textarea').value = v; } }); };
+    if (typeof sinSalto === 'function') sinSalto(box, put); else put();
   }
   function mount(e) {
     root = e; est = 'pend'; cfgOn = false; clearInterval(tmr);
@@ -4618,6 +4675,10 @@ const PTR = (() => {
     if (a === 'cfg') { const c = root.querySelector('#pt-cfg'); cfgOn = !cfgOn; c.hidden = !cfgOn; b.classList.toggle('on', cfgOn); if (cfgOn && !c.innerHTML) { c.innerHTML = FIRMA_HTML('pf'); FIRMA_BIND(c, 'pf'); } return; }
     const c = b.closest('.ptc'), t = c && L.find(x => x.id === c.dataset.id), m = c && c.querySelector('.rb-msg'); if (!t) return;
     const say = (x, bad) => { if (m) { m.textContent = x || ''; m.className = 'rb-msg' + (bad ? ' er' : '') } };
+    if (a === 'rech') { const r0 = c.querySelector('.p2r'); r0.hidden = !r0.hidden; if (!r0.hidden) r0.querySelector('textarea').focus(); return; }
+    if (a === 'rechno') { c.querySelector('.p2r').hidden = true; return; }
+    if (a === 'rechok') { const nota = c.querySelector('.p2r textarea').value.trim(); if (nota.length < 4) { say('Escribe qué tiene que corregir.', 1); return; }
+      c.classList.add('fuera'); try { await api('apiPtrMarcar', sess.token, t.id, 'rech', nota); AV('ptr'); toast('Regresado · se le avisó al asesor.'); setTimeout(() => cargar(1), 200); } catch (er) { c.classList.remove('fuera'); say(er.message, 1); } return; }
     if (a === 'apr' || a === 'rec' || a === 'pend') {
       c.classList.add('fuera'); try { await api('apiPtrMarcar', sess.token, t.id, a, ''); AV('ptr'); toast(a === 'apr' ? 'Aprobado · se le avisó al asesor.' : a === 'rec' ? 'Placas recibidas · se le avisó al asesor.' : 'Regresado.'); setTimeout(() => cargar(1), 200); } catch (er) { c.classList.remove('fuera'); say(er.message, 1); } return;
     }
@@ -4989,8 +5050,8 @@ const HOME = (() => {
     form: SV('<path d="M4 3.5h8l4 4v9H4zM12 3.5v4h4M7 11h6M7 13.8h4"/>', 18)
   };
   let NV = [];
-  const ICN = {ptr: IC.plate, rech: SV('<circle cx="8" cy="7" r="3"/><path d="M2.5 17a5.5 5.5 0 0 1 11 0M13.5 8.5l4 4M17.5 8.5l-4 4"/>', 20), altasr: IC.alta, asesor: IC.users, datos: IC.doc2, reg: IC.doc, sol: IC.doc2, bit: IC.book, kpi: IC.mega, kdia: IC.doc2, cont: IC.goal, mia: IC.clock, asis: IC.clock, rol: IC.cal, rolv: IC.cal, plc: IC.plate, cfg: IC.gear, acc: IC.key, srv: IC.car, mant: SV('<path d="M13.5 3.5a3.5 3.5 0 00-4.4 4.4L3.8 13.2a1.6 1.6 0 002.3 2.3l5.3-5.3a3.5 3.5 0 004.4-4.4l-2 2-1.9-.4-.4-1.9z"/>', 20), seg: SV('<path d="M10 2.5l6 2.3v4.6c0 3.9-2.6 6.6-6 8.1-3.4-1.5-6-4.2-6-8.1V4.8z"/><path d="M7.3 10l2 2 3.6-3.8"/>', 20)};
-  const MK = ['alta', 'fact', 'inv', 'pv', 'rec', 'facs'], SCK = ['asis', 'rol', 'mia', 'rolv', 'plc', 'rech', 'cfg', 'acc'];
+  const ICN = {tram: IC.plate, ptr: IC.plate, rech: SV('<circle cx="8" cy="7" r="3"/><path d="M2.5 17a5.5 5.5 0 0 1 11 0M13.5 8.5l4 4M17.5 8.5l-4 4"/>', 20), altasr: IC.alta, asesor: IC.users, datos: IC.doc2, reg: IC.doc, sol: IC.doc2, bit: IC.book, kpi: IC.mega, kdia: IC.doc2, cont: IC.goal, mia: IC.clock, asis: IC.clock, rol: IC.cal, rolv: IC.cal, plc: IC.plate, cfg: IC.gear, acc: IC.key, srv: IC.car, mant: SV('<path d="M13.5 3.5a3.5 3.5 0 00-4.4 4.4L3.8 13.2a1.6 1.6 0 002.3 2.3l5.3-5.3a3.5 3.5 0 004.4-4.4l-2 2-1.9-.4-.4-1.9z"/>', 20), seg: SV('<path d="M10 2.5l6 2.3v4.6c0 3.9-2.6 6.6-6 8.1-3.4-1.5-6-4.2-6-8.1V4.8z"/><path d="M7.3 10l2 2 3.6-3.8"/>', 20)};
+  const MK = ['alta', 'fact', 'inv', 'pv', 'rec', 'facs'], SCK = ['asis', 'rol', 'mia', 'rolv', 'plc', 'tram', 'rech', 'cfg', 'acc'];
   window.HOME_IC = k => ICN[k] || IC.doc;
   const mk = x => [x[0], sess.r === 'V' && x[0] === 'asesor' ? 'Clientes de piso' : x[1], ICN[x[0]] || IC.doc, ''];
   const T1 = () => NV.filter(x => !MK.includes(x[0]) && !SCK.includes(x[0])).map(mk);
@@ -5023,7 +5084,7 @@ const HOME = (() => {
   /* ===== Bandeja de notificaciones (llegan al instante por Realtime) ===== */
   let NT = {nl: 0, lista: [], u: ''}, ntT = 0;
   const NTIC = {lead: () => IC.users, resp: () => IC.doc2, solnueva: () => IC.doc2, solok: () => IC.doc2, solno: () => IC.doc2, solst: () => IC.doc2, contrato: () => IC.doc2,
-    alta: () => IC.alta, altaok: () => IC.alta, altadev: () => IC.alta, rech: () => IC.users, rechok: () => IC.users, ptr: () => IC.plate, ptrapr: () => IC.plate, ptrrec: () => IC.plate, bit: () => IC.doc, bitok: () => IC.doc, bitno: () => IC.doc};
+    alta: () => IC.alta, altaok: () => IC.alta, altadev: () => IC.alta, rech: () => IC.users, rechok: () => IC.users, ptr: () => IC.plate, ptrapr: () => IC.plate, ptrrec: () => IC.plate, ptrno: () => IC.plate, bit: () => IC.doc, bitok: () => IC.doc, bitno: () => IC.doc};
   const NTC = t => /ok$|apr$|contrato/.test(t) ? 'pv' : /no$|dev$/.test(t) ? '' : /rec$/.test(t) ? 'pb' : 'pn';
   async function ntLoad() {
     if (!sess || typeof api !== 'function') return; const k = sess.u + '|' + sess.r;
@@ -5219,6 +5280,7 @@ const HOME = (() => {
     if (k === 'rolv') return d.rol ? 'Comida ' + hr(d.rol) : 'Hoy no te toca';
     if (k === 'plc') return d.plu ? pl(d.plu, 'placa prestada', 'placas prestadas') : pl(d.pl || 0, 'placa libre', 'placas libres');
     if (k === 'acc') return 'Tus accesos y claves';
+    if (k === 'tram') return d.ptrx ? '<em>' + pl(d.ptrx, 'regresado', 'regresados') + '</em>' : 'Genera y sigue tus trámites';
     if (k === 'cfg') return 'Listas, equipos y usuarios';
     if (k === 'ptr') return d.ptr ? pl(d.ptr, 'trámite nuevo', 'trámites nuevos') : 'Al día';
     if (k === 'rech') return d.rech ? pl(d.rech, 'pendiente', 'pendientes') : 'Manda links a Redes';
@@ -5717,7 +5779,7 @@ const ALTA = (() => {
     MIAS = l; const hoja = a => (a.archivos || []).indexOf('HOJA_ALTA.pdf') >= 0, edi = a => (a.estado === 'pend' || a.estado === 'dev') && (a.archivos || []).length;
     b.innerHTML = '<h3 class="fx-h">Mis altas</h3><div class="alm">' + l.slice(0, 15).map(a => { const e = EST[a.estado] || EST.viejo;
       return '<div class="almr ' + a.estado + '"><div><b>' + esc(a.nombre) + '</b><small>' + esc(a.fecha) + (a.revPor ? ' · revisó ' + esc(a.revPor) : '') + '</small>' + (a.estado === 'dev' && a.nota ? '<em>' + esc(a.nota) + '</em>' : '') + (a.estado === 'dev' && edi(a) ? '<button type="button" class="almod" data-ale="' + a.id + '">' + SV('<path d="M4 14.5V16h1.5L14 7.5 12.5 6zM12.5 6l1.5-1.5 1.5 1.5L14 7.5"/>', 16) + 'Modificar y volver a enviar</button>' : '') + '</div>' +
-        (a.estado === 'ok' ? '<span class="alst v">No. ' + esc(a.noCliente) + '</span>' : e[1] && a.estado !== 'viejo' ? '<span class="alst ' + e[2] + '">' + e[0] + ' ' + e[1] + '</span>' : '') +
+        (a.estado === 'ok' ? '<span class="alst v">No. ' + esc(a.noCliente) + '</span>' : e[1] && a.estado !== 'viejo' ? '<span class="alst ' + e[2] + '">' + e[0] + ' ' + e[1] + '</span>' : '<span></span>') +
         '<span class="albs">' + (hoja(a) ? '<button type="button" class="albr v" data-alv="' + a.id + '" title="Ver la hoja enviada" aria-label="Ver la hoja enviada">' + IC.eye + '</button>' : '') +
         (edi(a) ? '<button type="button" class="albr e" data-ale="' + a.id + '" title="Modificar" aria-label="Modificar alta">' + SV('<path d="M4 14.5V16h1.5L14 7.5 12.5 6zM12.5 6l1.5-1.5 1.5 1.5L14 7.5"/>', 17) + '</button>' : '') +
         '<button type="button" class="albr" data-alb="' + a.id + '" title="Borrar" aria-label="Borrar alta">' + SV('<path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/>', 17) + '</button></span></div>'; }).join('') + '</div>';
@@ -6088,10 +6150,10 @@ const BIT = (() => {
 try{setHomeImgs();render();window.__booted=2;if(sess)loadBundle(true)}catch(e){window.__showErr(e.message||e)}
 </script>
 <script>
-GWM_BOOT.then(function(b){window.__GWM_B=b;var s=document.createElement('script');s.text=document.getElementById('gwm-main').textContent;document.body.appendChild(s)})
-.catch(function(e){document.getElementById('app').innerHTML='<p style="color:#cbd5e1;padding:24px;text-align:center">No se pudo conectar con el servidor. Revisa tu internet y vuelve a abrir la app.<br><small style="color:#64748b">'+String(e&&e.message||e).replace(/</g,'&lt;')+'</small></p>'});
+(window.GWM_BOOT||Promise.reject(new Error('No cargó la conexión (internet lento o bloqueado).'))).then(function(b){try{sessionStorage.removeItem('gwm_rl')}catch(x){}window.__GWM_B=b;var s=document.createElement('script');s.text=document.getElementById('gwm-main').textContent;document.body.appendChild(s)})
+.catch(function(e){try{if(!sessionStorage.getItem('gwm_rl')){sessionStorage.setItem('gwm_rl','1');setTimeout(function(){location.reload()},1500);document.getElementById('app').innerHTML='<p style="color:#cbd5e1;padding:24px;text-align:center">Reconectando…</p>';return}sessionStorage.removeItem('gwm_rl')}catch(x){}document.getElementById('app').innerHTML='<p style="color:#cbd5e1;padding:24px;text-align:center">No se pudo conectar con el servidor. Revisa tu internet y vuelve a abrir la app.<br><small style="color:#64748b">'+String(e&&e.message||e).replace(/</g,'&lt;')+'</small></p>'});
 </script>
-<style>.rb-segc{grid-column:1/-1;margin:4px 0 10px 34px;padding:10px 12px;border:1px dashed #a5b4fc;border-radius:10px;background:#eef2ff;display:flex;flex-direction:column;gap:4px;font-size:13px}.rb-segc small{color:#64748b}</style><script src="extra.js?v=20261211r"></script><style>.capb{border:0;background:#0f1b2d;color:#fff;border-radius:9px;padding:8px 12px;font:600 13px inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center;margin:4px 0}.capb svg{width:16px;height:16px}</style><style>.bkq{opacity:.85;border-style:dashed!important}.undb{border:0;background:#0f1b2d;color:#fff;border-radius:9px;padding:7px 12px;font:600 13px inherit;cursor:pointer;margin:4px 0}</style><style>.bgrp{margin:22px 2px 10px;display:flex;align-items:baseline;gap:10px;color:#0f1b2d;border-bottom:2px solid #e2e8f0;padding-bottom:6px}.bgrp b{font-size:19px;font-weight:800}.bgrp span{font-weight:700;font-size:13px;color:#475569}.bgrp small{margin-left:auto;background:#f1f5f9;color:#334155;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}.bgrp.hoy span,.bgrp.pas span{color:#b91c1c}.bgrp.man span{color:#c2410c}
+<style>.rb-segc{grid-column:1/-1;margin:4px 0 10px 34px;padding:10px 12px;border:1px dashed #a5b4fc;border-radius:10px;background:#eef2ff;display:flex;flex-direction:column;gap:4px;font-size:13px}.rb-segc small{color:#64748b}</style><script src="extra.js?v=20261212c"></script><style>.capb{border:0;background:#0f1b2d;color:#fff;border-radius:9px;padding:8px 12px;font:600 13px inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center;margin:4px 0}.capb svg{width:16px;height:16px}</style><style>.bkq{opacity:.85;border-style:dashed!important}.undb{border:0;background:#0f1b2d;color:#fff;border-radius:9px;padding:7px 12px;font:600 13px inherit;cursor:pointer;margin:4px 0}</style><style>.bgrp{margin:22px 2px 10px;display:flex;align-items:baseline;gap:10px;color:#0f1b2d;border-bottom:2px solid #e2e8f0;padding-bottom:6px}.bgrp b{font-size:19px;font-weight:800}.bgrp span{font-weight:700;font-size:13px;color:#475569}.bgrp small{margin-left:auto;background:#f1f5f9;color:#334155;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}.bgrp.hoy span,.bgrp.pas span{color:#b91c1c}.bgrp.man span{color:#c2410c}
 .brs.brs2{display:grid!important;grid-template-columns:78px 160px minmax(0,1fr) auto!important;grid-template-rows:auto!important;gap:16px!important;align-items:center!important;padding:12px 14px!important;min-height:0!important;height:auto!important;grid-auto-rows:min-content!important;grid-template-areas:none!important;align-content:center!important;text-align:left!important}.brs2>.b2d{grid-column:1!important;grid-row:1!important}.brs2>.b2p{grid-column:2!important;grid-row:1!important}.brs2>.b2m{grid-column:3!important;grid-row:1!important;text-align:left!important}.brs2>.bac{grid-column:4!important;grid-row:1!important;align-self:center!important}
 .b2d{border-radius:14px;background:#eef2ff;color:#1e3a8a;text-align:center;padding:7px 4px 6px;line-height:1.05;display:flex;flex-direction:column;align-items:center}.b2d small{font-size:11px;font-weight:800;letter-spacing:.06em}.b2d b{font-size:30px;font-weight:800;margin:2px 0}.b2d em{font-style:normal;font-size:10.5px;font-weight:700;margin-top:3px;background:#fff8;border-radius:99px;padding:1px 6px}
 .b2d.hoy,.b2d.pas{background:#dc2626;color:#fff}.b2d.man{background:#f97316;color:#fff}.b2d.pro{background:#fde68a;color:#78350f}.b2d.hoy em,.b2d.pas em,.b2d.man em{background:#fff3}
@@ -6152,4 +6214,42 @@ GWM_BOOT.then(function(b){window.__GWM_B=b;var s=document.createElement('script'
 
 /* Bitácora: sin renglón de títulos (las tarjetas ya dicen todo) */
 .bsec .brh,.brh{display:none!important}
+
+/* Trámites de placas · tarjetas nuevas (Financiamiento) */
+.ptr .p2{display:grid;gap:12px;padding:16px 18px;border:1px solid var(--line,#e2e8f0);border-left:5px solid #f59e0b;border-radius:14px;background:#fff;margin:0 0 12px}
+.ptr .p2.apr{border-left-color:#16a34a}.ptr .p2.rec{border-left-color:#2563eb}.ptr .p2.rech{border-left-color:#dc2626}
+.ptr .p2.fuera{opacity:.45;pointer-events:none}
+.p2h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.p2n b{display:block;font-size:16px;text-transform:uppercase}.p2n small{color:#64748b;font-size:12.5px}
+.p2st{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#fef3c7;color:#92400e}.p2st.apr{background:#dcfce7;color:#166534}.p2st.rec{background:#dbeafe;color:#1e40af}.p2st.rech{background:#fee2e2;color:#991b1b}
+.p2mot{background:#fef2f2;color:#991b1b;border-radius:10px;padding:8px 12px;font-size:13.5px}
+.p2d{display:grid;grid-template-columns:2fr 1.6fr 1fr 1.1fr 1fr;gap:8px 14px;background:#f8fafc;border-radius:10px;padding:10px 12px}
+.p2c small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#64748b;font-weight:700}.p2c b{font-size:13.5px;word-break:break-word}.p2c b.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.p2c i{color:#b91c1c;font-style:normal;font-weight:600}
+.p2f{display:flex;flex-wrap:wrap;gap:8px}
+.p2a{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;border-top:1px solid #eef2f7;padding-top:12px}
+.ptr .p2a .pte,.ptr .p2r .pte{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:10px;font:700 14px inherit;border:0;cursor:pointer;margin:0}
+.ptr .pte.apr{background:#16a34a;color:#fff}.ptr .pte.rec{background:#2563eb;color:#fff}.ptr .pte.rch{background:#fff;color:#b91c1c;border:1.5px solid #fca5a5}.ptr .pte.gr{background:#f1f5f9;color:#0f172a}
+.ptr .p2r.pte.rch{background:#dc2626}.p2r .pte.rch{background:#dc2626!important;color:#fff!important;border:0!important}
+.p2r{display:grid;gap:8px;background:#fff7ed;border-radius:10px;padding:12px}.p2r label{font-weight:700;font-size:13px}.p2r textarea{width:100%;border:1px solid #fdba74;border-radius:10px;padding:8px 10px;font:14px inherit;resize:vertical}.p2rb{display:flex;justify-content:flex-end;gap:8px}
+@media(max-width:760px){.p2d{grid-template-columns:1fr 1fr}.p2a{justify-content:stretch}.p2a .pte{flex:1 1 auto;justify-content:center}}
+/* Trámite de placas del asesor */
+.tram .trh{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}.tram .trh .rb-btn{display:inline-flex;align-items:center;gap:8px}.tram .trh .rb-btn svg{width:18px;height:18px}
+.tram .trt{margin:18px 0 8px;font-size:15px}
+.trc{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line,#e2e8f0);border-left:4px solid #f59e0b;border-radius:12px;background:#fff;margin-bottom:8px}
+.trc.apr{border-left-color:#16a34a}.trc.rec{border-left-color:#2563eb}.trc.rech{border-left-color:#dc2626;background:#fffafa}
+.trm b{display:block;text-transform:uppercase}.trm small{color:#64748b;font-size:12.5px}.trn{margin-top:6px;color:#991b1b;font-size:13.5px}
+.tra{display:flex;align-items:center;gap:8px;flex:none}.trs{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#fef3c7;color:#92400e}.trs.apr{background:#dcfce7;color:#166534}.trs.rec{background:#dbeafe;color:#1e40af}.trs.rech{background:#fee2e2;color:#991b1b}
+@media(max-width:640px){.trc{flex-direction:column;align-items:stretch}.tra{justify-content:space-between}}
+.fxsolo #fx-nav{display:none}
+.pltipo{max-width:360px;margin-bottom:12px}.pltipo select{width:100%}.pltipo small{display:block;color:#7c3aed;font-size:12px;margin-top:4px}
+
+/* Mis altas: nombre · estado · botones siempre en la misma columna */
+.almr{display:grid!important;grid-template-columns:minmax(0,1fr) 170px 124px;align-items:center}
+.almr>.alst,.almr>span:nth-child(2){justify-self:start}.almr .albs{justify-self:end;display:flex;gap:6px}
+@media(max-width:640px){.almr{grid-template-columns:minmax(0,1fr) auto}.almr>.alst,.almr>span:nth-child(2){grid-column:1;grid-row:2}.almr .albs{grid-column:2;grid-row:1/3}}
+
+.ptr .p2{min-height:0!important;height:auto!important}.ptr .p2 .rb-msg:empty{display:none}.ptr .p2 .arf{margin:0}.ptr .p2 .pte{text-transform:none!important;letter-spacing:0!important;width:auto!important}
+.p2r[hidden],#tr-gen[hidden]{display:none!important}
+.trn b{display:inline!important;text-transform:none!important}
+@media(max-width:700px){.ptr #pt-seg{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible}.ptr #pt-seg button{min-width:0;padding:9px 4px!important;font-size:12px!important;line-height:1.2;white-space:normal;letter-spacing:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px}.ptr #pt-seg button b{margin:0!important}.ptr .p2a .pte{flex:1}}
+@media(max-width:700px){.ptr .p2d .p2c:nth-child(-n+2){grid-column:1/-1}.ptr .p2d .p2c b.mono{word-break:keep-all;overflow-wrap:normal}.ptr .p2a .pte{white-space:nowrap;font-size:13px!important}}
 </style></body></html>

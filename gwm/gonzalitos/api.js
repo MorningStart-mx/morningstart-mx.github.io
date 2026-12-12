@@ -475,6 +475,7 @@
     apiPlacasFirmaSet: (t, n) => rpc('api_placas_firma_set', { p_nombre: String(n || '') }),
     apiPtrEnviar: (t, folio, d) => rpc('api_ptr_enviar', { p_folio: String(folio), d: d || {} }),
     apiPtrLista: (t, est) => rpc('api_ptr_lista', { p_est: String(est || '') }),
+    apiPtrMios: () => rpc('api_ptr_mios'),
     apiPtrMarcar: (t, id, est, nota) => rpc('api_ptr_marcar', { p_id: String(id), p_est: String(est || ''), p_nota: String(nota || '') }),
     async apiPtrFactura(t, folio) { const f = await bajarF(await rpc('api_ptr_fac', { p_folio: String(folio) })); return { mime: f.mime, b64: f.b64, name: f.name }; },
     apiFactMapa: (t, mp) => rpc('api_fact_mapa', { mp: mp || {} }),
