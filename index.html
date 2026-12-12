@@ -191,7 +191,7 @@ button,input{font:inherit}
 .btn.rojo{margin-top:14px;background:#fef2f2;color:#dc2626;box-shadow:none;border:1.5px solid #fecaca}.btn.rojo:hover{background:#fee2e2}
 body.yendo #raiz{visibility:hidden}body.yendo{background:#071229 url(ms-logo.png) center/96px no-repeat}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 </head>
 <body>
 <div id="raiz"></div>
@@ -230,7 +230,7 @@ const err=e=>{const m=String(e&&e.message||e||'');
  if(/Password should be/i.test(m))return 'La contraseña debe tener al menos 6 caracteres.';
  if(/fetch|network/i.test(m))return 'Sin conexión. Revisa tu internet.';return m};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
-async function rpc(fn,args){const {data,error}=await db.rpc(fn,args||{});if(error)throw new Error(error.message);return data}
+async function rpc(fn,args){const {data,error}=await db.rpc(fn,args||{});if(error)throw new Error(error.message);if(data&&typeof data==='object'&&data.__error)throw new Error(data.__error);return data}
 const urlAg=a=>a.url||(a.slug+'/');
 
 /* ---------- Face ID / Touch ID / Windows Hello (candado local con la sesión guardada) ---------- */
