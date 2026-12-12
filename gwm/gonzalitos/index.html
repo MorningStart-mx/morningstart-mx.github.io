@@ -1317,7 +1317,7 @@ body.vdk .wrap{overflow-x:clip}
 </style></head>
 <body>
 <div class="wrap"><div id="app"><p style="color:#94a3b8;padding:16px">Cargando…</p></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="config.js?v=20261211r"></script>
 <script src="api.js?v=20261211r"></script>
 <script src="ine-editor.js?v=20261211r"></script>
@@ -1361,6 +1361,8 @@ IC.alta=SV('<circle cx="8" cy="7" r="3"/><path d="M2.5 16c.5-3 2.7-4.5 5.5-4.5S1
 IC.facs=SV('<path d="M5 2.5h7l4 4v11H5zM12 2.5v4h4M8 11h5M8 14h5"/>');
 IC.pv=SV('<path d="M10 2.5l6.5 3.5v8L10 17.5 3.5 14V6z"/><path d="M3.5 6L10 9.5 16.5 6M10 9.5v8"/>');
 IC.gear=SV('<path d="M16.24 8.56 L18.52 8.80 L18.52 11.20 L16.24 11.44 L15.43 13.39 L16.87 15.18 L15.18 16.87 L13.39 15.43 L11.44 16.24 L11.20 18.52 L8.80 18.52 L8.56 16.24 L6.61 15.43 L4.82 16.87 L3.13 15.18 L4.57 13.39 L3.76 11.44 L1.48 11.20 L1.48 8.80 L3.76 8.56 L4.57 6.61 L3.13 4.82 L4.82 3.13 L6.61 4.57 L8.56 3.76 L8.80 1.48 L11.20 1.48 L11.44 3.76 L13.39 4.57 L15.18 3.13 L16.87 4.82 L15.43 6.61Z"/><circle cx="10" cy="10" r="2.7"/>');
+/* Solo ligas http(s): una liga "javascript:" guardada en los datos no se puede ejecutar */
+const urlOk=u=>{u=String(u==null?'':u).trim();return /^https?:\/\//i.test(u)?u:''};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=n=>String(n).padStart(2,'0');
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate())};
@@ -3257,7 +3259,7 @@ ${sec(5, `${fzHTML()}
     function estado() {
       const e = $$('#fx-estado'); if (!e) return;
       if (!cur) { e.innerHTML = ''; return; }
-      e.innerHTML = 'Editando <b>' + esc(cur.folio) + '</b>' + (cur.url ? ' · <a href="' + esc(cur.url) + '" target="_blank" rel="noopener">carpeta</a>' : '') + ' <button type="button" class="rb-lnk" id="fx-nueva">Guardar como NUEVA factura (otra unidad)</button> <button type="button" class="rb-lnk" id="fx-pl">Hoja de Placas</button>';
+      e.innerHTML = 'Editando <b>' + esc(cur.folio) + '</b>' + (cur.url ? ' · <a href="' + esc(urlOk(cur.url)) + '" target="_blank" rel="noopener">carpeta</a>' : '') + ' <button type="button" class="rb-lnk" id="fx-nueva">Guardar como NUEVA factura (otra unidad)</button> <button type="button" class="rb-lnk" id="fx-pl">Hoja de Placas</button>';
       const pb = $$('#fx-pl'); if (pb) pb.onclick = () => { ir('pl'); cargarPl(cur.folio); };
       const n = $$('#fx-nueva'); if (n) n.onclick = () => { cur.folio = ''; cur.nueva = true; ['inv', 'unidad', 'version', 'color', 'interior', 'anio', 'serie', 'precio', 'bono', 'bonoA'].forEach(k => { const x = $$('#fx-' + k); if (x) x.value = ''; }); const fl = $$('#fx-invmsg'); if (fl) fl.textContent = ''; e.innerHTML = 'Nueva factura para este cliente: captura la unidad y genera.'; };
     }
@@ -3383,7 +3385,7 @@ ${sec(5, `${fzHTML()}
         const m = $$('#fl-mes').value, a = $$('#fl-ases').value, q = $$('#fl-q').value.toUpperCase().trim();
         const l = lista.filter(x => !(x.precioC && x.saldoC <= 0) && (!m || x.mes === m) && (!a || x.asesor === a) && (!q || [x.folio, x.asesor, x.nombre, x.noCliente, x.noFactura].join(' ').toUpperCase().indexOf(q) >= 0)).slice(0, 200);
         const saldoH = x => (!x.precioC ? '<span class="mut">—</span>' : x.saldoC <= 0 ? '<span class="sal0">' + ICOK + ' Pagada</span>' : '<span class="sal1">$' + RB.fmt(x.saldoC) + '</span>');
-        $$('#fl-body').innerHTML = l.map(x => '<tr class="pr" data-ec="' + esc(x.folio) + '"><td data-l="FOLIO">' + esc(x.folio) + '</td><td data-l="FECHA">' + esc(x.ts.slice(0, 10)) + '</td><td data-l="ASESOR">' + esc(x.asesor) + '</td><td data-l="No. CLIENTE">' + esc(x.noCliente) + '</td><td data-l="CLIENTE"><b class="nm">' + esc(x.nombre) + '</b>' + (x.pend ? '<span class="pendchip" title="Hay recibos de este cliente sin factura (anticipo o enganche) para agregar a su cuenta">' + x.pend + ' por agregar</span>' : '') + '</td><td data-l="No. FACTURA"><input class="fx-in" data-f="' + esc(x.folio) + '" data-k="nf" value="' + esc(x.noFactura) + '"></td><td data-l="SALDO">' + saldoH(x) + '</td><td class="acts"><button type="button" class="ia" data-ed="' + esc(x.folio) + '" title="Editar factura" aria-label="Editar factura">' + ICEDIT + '</button><button type="button" class="ia" data-pl="' + esc(x.folio) + '" title="Hoja de trámite de placas (alta vehicular)" aria-label="Hoja de trámite de placas">' + ICPLATE + '</button>' + (x.url ? '<a class="ia" href="' + esc(x.url) + '" target="_blank" rel="noopener" title="Abrir su carpeta en Drive" aria-label="Abrir su carpeta en Drive">' + ICFOLD + '</a>' : '') + (boot.admin ? '<button type="button" class="ia" data-del="' + esc(x.folio) + '" title="Borrar factura" aria-label="Borrar factura">' + ICTRASH + '</button>' : '') + '</td></tr>').join('') || '<tr><td colspan="8" style="color:var(--mut)">' + (boot.admin || boot.miAsesor ? 'Sin facturas.' : 'Tu usuario aún no está vinculado a un asesor del Facturador: pide al gerente que lo vincule en Ajustes.') + '</td></tr>';
+        $$('#fl-body').innerHTML = l.map(x => '<tr class="pr" data-ec="' + esc(x.folio) + '"><td data-l="FOLIO">' + esc(x.folio) + '</td><td data-l="FECHA">' + esc(x.ts.slice(0, 10)) + '</td><td data-l="ASESOR">' + esc(x.asesor) + '</td><td data-l="No. CLIENTE">' + esc(x.noCliente) + '</td><td data-l="CLIENTE"><b class="nm">' + esc(x.nombre) + '</b>' + (x.pend ? '<span class="pendchip" title="Hay recibos de este cliente sin factura (anticipo o enganche) para agregar a su cuenta">' + x.pend + ' por agregar</span>' : '') + '</td><td data-l="No. FACTURA"><input class="fx-in" data-f="' + esc(x.folio) + '" data-k="nf" value="' + esc(x.noFactura) + '"></td><td data-l="SALDO">' + saldoH(x) + '</td><td class="acts"><button type="button" class="ia" data-ed="' + esc(x.folio) + '" title="Editar factura" aria-label="Editar factura">' + ICEDIT + '</button><button type="button" class="ia" data-pl="' + esc(x.folio) + '" title="Hoja de trámite de placas (alta vehicular)" aria-label="Hoja de trámite de placas">' + ICPLATE + '</button>' + (x.url ? '<a class="ia" href="' + esc(urlOk(x.url)) + '" target="_blank" rel="noopener" title="Abrir su carpeta en Drive" aria-label="Abrir su carpeta en Drive">' + ICFOLD + '</a>' : '') + (boot.admin ? '<button type="button" class="ia" data-del="' + esc(x.folio) + '" title="Borrar factura" aria-label="Borrar factura">' + ICTRASH + '</button>' : '') + '</td></tr>').join('') || '<tr><td colspan="8" style="color:var(--mut)">' + (boot.admin || boot.miAsesor ? 'Sin facturas.' : 'Tu usuario aún no está vinculado a un asesor del Facturador: pide al gerente que lo vincule en Ajustes.') + '</td></tr>';
       };
       ['fl-mes', 'fl-ases'].forEach(i => { $$('#' + i).onchange = pinta; }); let tq = 0; $$('#fl-q').oninput = () => { clearTimeout(tq); tq = setTimeout(pinta, 150); }; pinta();
       $$('#fl-body').onchange = async e => {
@@ -4157,7 +4159,7 @@ const PV = (() => {
     const L = docsOf(it), n = nDocs(it), can = sess.r === 'G' || sess.r === 'A';
     return '<div class="pvdocs"><div class="pvdocs-h"><div><h4>Documentos para comisiones</h4><small class="mut">' + n + ' de ' + nReq(it) + ' · PDF; el INE, el tarjetón, el contrato y el PLD también se aceptan como fotos</small></div><div class="pvdocs-r"><div class="pvseg2" role="tablist"><button class="' + (it.tipo !== 'M' ? 'on' : '') + '" data-pv="tipo" data-t="F"' + (can ? '' : ' disabled') + '>Persona física</button><button class="' + (it.tipo === 'M' ? 'on' : '') + '" data-pv="tipo" data-t="M"' + (can ? '' : ' disabled') + '>Persona moral</button></div><button class="pvbtn" data-pv="dlall"' + (n ? '' : ' disabled') + ' title="Descargar todos los PDF" aria-label="Descargar todos">' + PI.all + ' Descargar todos (' + n + ')</button></div></div><div class="pvbarp big"><i style="width:' + Math.round(n * 100 / nReq(it)) + '%"' + (n >= nReq(it) ? ' class="full"' : '') + '></i></div><div class="pvsl">' + L.map(x => slotHTML(it, x[0], x[1])).join('') + '</div></div>';
   }
-  const folBtn = it => it.carpeta ? '<a class="pvic fol" href="' + esc(it.carpeta) + '" target="_blank" rel="noopener" title="Carpeta del cliente" aria-label="Carpeta del cliente">' + PI.fol + '</a>' : '';
+  const folBtn = it => it.carpeta ? '<a class="pvic fol" href="' + esc(urlOk(it.carpeta)) + '" target="_blank" rel="noopener" title="Carpeta del cliente" aria-label="Carpeta del cliente">' + PI.fol + '</a>' : '';
   const mc = c => (c < 0 ? '−$' : '$') + (Math.abs(c) / 100).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const recBtn = it => '<button class="pvic' + (recOpen === it.folio ? ' on' : '') + '" data-pv="rec" title="Recibos de la factura" aria-label="Recibos de la factura">' + PI.rec + '</button>';
   function recPanel(it) {
@@ -4519,7 +4521,7 @@ const RECH = (() => {
     const b = root.querySelector('#rc-l'), n = root.querySelector('#rc-n');
     if (n) n.textContent = L.length ? L.length + (L.length === 1 ? ' pendiente' : ' pendientes') : '';
     b.innerHTML = L.length ? L.map(r => '<div class="rcr" data-id="' + r.id + '"><div class="rci"><b>' + (redes() ? esc(eqNm(r.asesor || '')) + ' · ' : '') + '<span>' + hace(r.ts) + (r.editado ? ' · editado' : '') + '</span></b>' +
-        (r.nota ? '<p>' + esc(r.nota) + '</p>' : '') + '<a href="' + esc(r.link) + '" target="_blank" rel="noopener" class="rcl" data-rc="abre">' + K.link + '<span>' + esc(corto(r.link)) + '</span></a></div>' +
+        (r.nota ? '<p>' + esc(r.nota) + '</p>' : '') + '<a href="' + esc(urlOk(r.link)) + '" target="_blank" rel="noopener" class="rcl" data-rc="abre">' + K.link + '<span>' + esc(corto(r.link)) + '</span></a></div>' +
         '<div class="rcx">' + (redes() ? '<button type="button" class="rcok" data-rc="ok" title="Ya lo rechacé" aria-label="Ya lo rechacé">' + K.ok + '</button>' :
           '<button type="button" class="rcb" data-rc="ed" title="Editar" aria-label="Editar">' + K.pen + '</button><button type="button" class="rcb rd" data-rc="del" title="Quitar" aria-label="Quitar">' + K.trash + '</button>') + '</div></div>').join('')
       : '<p class="mut rcem">' + (redes() ? 'No hay leads por rechazar. 🎉' : 'No tienes rechazos pendientes.') + '</p>';

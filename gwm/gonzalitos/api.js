@@ -111,7 +111,8 @@
     let n = limpiaNom(nombre);
     if (!/\.[a-z0-9]{2,5}$/i.test(n)) n += mime === 'application/pdf' ? '.pdf' : mime === 'image/png' ? '.png' : '.jpg';
     await checa();
-    const blob = blobDe(b64, mime);
+    let blob = blobDe(b64, mime);
+    ({ blob, ruta: n } = await asegura(blob, n)); mime = blob.type;
     for (let k = 1; k < 30; k++) {
       const nm = k === 1 ? n : n.replace(/(\.[^.]+)$/, ' (' + k + ')$1');
       const { error } = await EXP().upload(id + '/' + nm, blob, { contentType: mime, upsert: !!reemplazar });
@@ -170,11 +171,28 @@
   /* Cotización del seguro: se sube junto con el recibo y se liga al seguro que se registró solo */
   async function segCot(pref, id) {
     const f = window.SEG_COT_FILE; if (!f) return; window.SEG_COT_FILE = null;
-    try { const nm = limpiaNom(f.name || 'cotizacion'), ruta = pref + (pref.endsWith('/') ? '' : id + '-') + nm; await subirF(ruta, f, true); await rpc('api_seg_cot', { p_abono: id, p_ruta: ruta, p_nombre: f.name || nm }); } catch (e) { console.warn('cotización del seguro', e); }
+    try { const nm = limpiaNom(f.name || 'cotizacion'), ruta = await subirF(pref + (pref.endsWith('/') ? '' : id + '-') + nm, f, true); await rpc('api_seg_cot', { p_abono: id, p_ruta: ruta, p_nombre: f.name || nm }); } catch (e) { console.warn('cotización del seguro', e); }
+  }
+  /* Solo se guardan PDF, PNG y JPG. Otras fotos (WEBP, HEIC, GIF…) se pasan a JPG; cualquier otro archivo se rechaza. */
+  async function asegura(blob, ruta) {
+    const cab = new Uint8Array(await blob.slice(0, 1024).arrayBuffer()), h = (...b) => b.every((x, i) => cab[i] === x);
+    const esPdf = String.fromCharCode.apply(null, Array.from(cab)).indexOf('%PDF-') >= 0;
+    const real = esPdf ? 'application/pdf' : h(0x89, 0x50, 0x4E, 0x47) ? 'image/png' : h(0xFF, 0xD8, 0xFF) ? 'image/jpeg' : '';
+    const ext = { 'application/pdf': '.pdf', 'image/png': '.png', 'image/jpeg': '.jpg' };
+    const vale = { '.pdf': /\.pdf$/i, '.png': /\.png$/i, '.jpg': /\.jpe?g$/i };
+    const pon = (r, e) => vale[e].test(r) ? r : /\.[a-z0-9]{2,5}$/i.test(r) ? r.replace(/\.[a-z0-9]{2,5}$/i, e) : r + e;
+    if (real) return { blob: blob.type === real ? blob : new Blob([blob], { type: real }), ruta: pon(ruta, ext[real]) };
+    if (!/^image\//.test(blob.type || '')) throw new Error('Solo se pueden subir archivos PDF, JPG o PNG.');
+    let img; try { img = await createImageBitmap(blob); } catch (e) { throw new Error('Esa foto no se puede abrir. Súbela como JPG, PNG o PDF.'); }
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+    const jpg = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.9));
+    if (!jpg) throw new Error('Esa foto no se puede abrir. Súbela como JPG, PNG o PDF.');
+    return { blob: jpg, ruta: pon(ruta, '.jpg') };
   }
   async function subirF(ruta, blob, reemplazar) {
     await checa();
-    const { error } = await FAC().upload(ruta, blob, { contentType: blob.type || 'application/octet-stream', upsert: !!reemplazar });
+    ({ blob, ruta } = await asegura(blob, ruta));
+    const { error } = await FAC().upload(ruta, blob, { contentType: blob.type, upsert: !!reemplazar });
     if (error) throw new Error(/row-level|policy|403|Unauthorized/i.test(error.message + (error.statusCode || '')) ? 'No tienes permiso para guardar ese archivo.' : 'No se pudo guardar el archivo: ' + error.message);
     return ruta;
   }
@@ -429,8 +447,7 @@
     apiFactGuardar: (t, d) => rpc('api_fact_guardar', { d: d || {} }),
     async apiFactSubir(t, folio, nombre, mime, b64) {
       if (String(b64).length > 14e6) throw new Error('Archivo muy pesado.');
-      const nm = limpiaNom(nombre), ruta = 'f/' + folio + '/' + nm, blob = blobDe(b64, mime || 'application/octet-stream');
-      await subirF(ruta, blob, true);
+      const blob = blobDe(b64, mime || 'application/octet-stream'), ruta = await subirF('f/' + folio + '/' + limpiaNom(nombre), blob, true), nm = ruta.split('/').pop();
       await rpc('api_fact_subido', { p_folio: String(folio), nombre: nm, ruta: ruta, tam: blob.size });
       return { id: ruta, url: '' };
     },
@@ -562,8 +579,8 @@
       if (b64.length > 12e6) throw new Error('La foto pesa demasiado.');
       if (!/^image\/(jpeg|png|webp)$/.test(mime)) throw new Error('El recibo debe ser una foto.');
       const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
-      const ruta = 'apartados/' + limpiaNom('APARTADO ' + inv + ' ' + new Date().toISOString().slice(0, 10) + ' ' + String(cliente).slice(0, 40) + ' ' + uuid().slice(0, 6)) + '.' + ext;
-      await subirF(ruta, blobDe(b64, mime), false);
+      const ruta = await subirF('apartados/' + limpiaNom('APARTADO ' + inv + ' ' + new Date().toISOString().slice(0, 10) + ' ' + String(cliente).slice(0, 40) + ' ' + uuid().slice(0, 6)) + '.' + ext, blobDe(b64, mime), false);
+      mime = /\.png$/i.test(ruta) ? 'image/png' : 'image/jpeg';
       try { return await rpc('api_inv_apartar', { p_inv: String(inv), cliente: String(cliente), ruta: ruta, mime: mime, p_asesor: String(asesor || '') }); }
       catch (e) { borrarF([ruta]); throw e; }
     },
@@ -624,7 +641,7 @@
     async apiAltaGuardar(t, d, archivos) {
       const r = await rpc('api_alta_guardar', { d: d }), id = r.id, ok = [];
       try {
-        for (const f of (archivos || [])) { await subirF('altas/' + id + '/' + f.name, blobDe(f.b64, f.mime), true); ok.push(f.name); }
+        for (const f of (archivos || [])) { const r2 = await subirF('altas/' + id + '/' + f.name, blobDe(f.b64, f.mime), true); ok.push(r2.split('/').pop()); }
       } finally { await rpc('api_alta_archivos', { p_id: id, lista: ok }); }
       return { id: id, archivos: ok };
     },
