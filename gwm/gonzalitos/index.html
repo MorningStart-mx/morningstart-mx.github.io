@@ -1319,10 +1319,10 @@ body.vdk .wrap{overflow-x:clip}
 <div class="wrap"><div id="app"><p style="color:#94a3b8;padding:16px">Cargando…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="config.js?v=20261212c"></script>
-<script src="api.js?v=20261212c"></script>
-<script>window.GWM_BOOT||document.write('<script src="api.js?v=20261212c&r='+Date.now()+'"><\/script>')</script>
-<script src="ine-editor.js?v=20261212c"></script>
+<script src="config.js?v=20261212d"></script>
+<script src="api.js?v=20261212d"></script>
+<script>window.GWM_BOOT||document.write('<script src="api.js?v=20261212d&r='+Date.now()+'"><\/script>')</script>
+<script src="ine-editor.js?v=20261212d"></script>
 <script>
 
 (function(){var log=[];window.__booted=0;
@@ -1545,7 +1545,7 @@ function intHTML(){const r=sess.r,G=r==='G';
 if(r!=='P'&&r!=='L'&&r!=='F'&&r!=='S'&&(r!=='V'||sess.inv)){const i=TB.findIndex(x=>x[0]==='fact');TB.splice(i<0?TB.length:i+1,0,['inv','Inventario'])}
  if(sess.pv){const i=TB.findIndex(x=>x[0]==='inv'),j=TB.findIndex(x=>x[0]==='fact');TB.splice(i>=0?i+1:j>=0?j+1:TB.length,0,['pv','Post-venta'])}
  if(G&&!TB.some(x=>x[0]==='altasr')){const i=TB.findIndex(x=>x[0]==='bit');TB.splice(i<0?TB.length:i+1,0,['altasr','Altas de clientes'])}
- if(sess.fact&&(r==='V'||G||r==='A')&&!TB.some(x=>x[0]==='tram'))TB.push(['tram','Trámite de placas']);
+ if(sess.fact&&(r==='V'||G||r==='A')&&!TB.some(x=>x[0]==='tram'||x[0]==='ptr'))TB.push(['tram','Trámite de placas']);
  if(sess.owner)TB.push(['acc','Accesos de asesores']);
  HOME.nav(G?TB.filter(x=>x[0]!=='asesor'):TB);if(tab==='home')return HOME.page();const SECD=r==='V'?['mia','rolv','plc','tram','acc']:G?['asis','rol','plc','tram','cfg']:[];
  const MODK=['alta','fact','inv','pv','rec','facs'],MODI={alta:IC.alta,fact:IC.doc,inv:IC.car,pv:IC.pv,rec:IC.rcpt,facs:IC.facs};
@@ -4653,7 +4653,7 @@ const PTR = (() => {
   }
   function mount(e) {
     root = e; est = 'pend'; cfgOn = false; clearInterval(tmr);
-    e.innerHTML = '<div class="rb fx altr ptr"><div class="pth"><h2>Trámites de placas</h2><button type="button" class="ptb" data-pt="cfg" title="Ajustes" aria-label="Ajustes">' + IC.gear + '</button></div><p class="rb-sub">Lo que mandan los asesores al generar la hoja de trámite: INE, factura, hoja de trámite y licencia.</p><div id="pt-cfg" hidden></div><div class="rb-seg" id="pt-seg"></div><div id="pt-l"></div></div>';
+    e.innerHTML = '<div class="rb fx altr ptr"><div class="pth"><h2>Trámites de placas</h2><span style="display:flex;gap:8px">' + (sess.fact ? '<button type="button" class="ptb" data-pt="nuevo" title="Generar trámite" aria-label="Generar trámite">' + IC.plus + '</button>' : '') + '<button type="button" class="ptb" data-pt="cfg" title="Ajustes" aria-label="Ajustes">' + IC.gear + '</button></span></div><p class="rb-sub">Lo que mandan los asesores al generar la hoja de trámite: INE, factura, hoja de trámite y licencia.</p><div id="pt-cfg" hidden></div><div class="rb-seg" id="pt-seg"></div><div id="pt-l"></div></div>';
     cargar(); tmr = setInterval(() => { if (!live()) return clearInterval(tmr); if (!document.hidden) cargar(1); }, 30000);
   }
   async function pdfDe(t, k) {
@@ -4672,6 +4672,7 @@ const PTR = (() => {
     if (!live() || !ev.target.closest) return; const b = ev.target.closest('[data-pt]'); if (!b || !root.contains(b)) return;
     const a = b.dataset.pt;
     if (a === 'est') { est = b.dataset.v; cargar(); return; }
+    if (a === 'nuevo') { tab = 'tram'; render(); return; }
     if (a === 'cfg') { const c = root.querySelector('#pt-cfg'); cfgOn = !cfgOn; c.hidden = !cfgOn; b.classList.toggle('on', cfgOn); if (cfgOn && !c.innerHTML) { c.innerHTML = FIRMA_HTML('pf'); FIRMA_BIND(c, 'pf'); } return; }
     const c = b.closest('.ptc'), t = c && L.find(x => x.id === c.dataset.id), m = c && c.querySelector('.rb-msg'); if (!t) return;
     const say = (x, bad) => { if (m) { m.textContent = x || ''; m.className = 'rb-msg' + (bad ? ' er' : '') } };
@@ -6153,7 +6154,7 @@ try{setHomeImgs();render();window.__booted=2;if(sess)loadBundle(true)}catch(e){w
 (window.GWM_BOOT||Promise.reject(new Error('No cargó la conexión (internet lento o bloqueado).'))).then(function(b){try{sessionStorage.removeItem('gwm_rl')}catch(x){}window.__GWM_B=b;var s=document.createElement('script');s.text=document.getElementById('gwm-main').textContent;document.body.appendChild(s)})
 .catch(function(e){try{if(!sessionStorage.getItem('gwm_rl')){sessionStorage.setItem('gwm_rl','1');setTimeout(function(){location.reload()},1500);document.getElementById('app').innerHTML='<p style="color:#cbd5e1;padding:24px;text-align:center">Reconectando…</p>';return}sessionStorage.removeItem('gwm_rl')}catch(x){}document.getElementById('app').innerHTML='<p style="color:#cbd5e1;padding:24px;text-align:center">No se pudo conectar con el servidor. Revisa tu internet y vuelve a abrir la app.<br><small style="color:#64748b">'+String(e&&e.message||e).replace(/</g,'&lt;')+'</small></p>'});
 </script>
-<style>.rb-segc{grid-column:1/-1;margin:4px 0 10px 34px;padding:10px 12px;border:1px dashed #a5b4fc;border-radius:10px;background:#eef2ff;display:flex;flex-direction:column;gap:4px;font-size:13px}.rb-segc small{color:#64748b}</style><script src="extra.js?v=20261212c"></script><style>.capb{border:0;background:#0f1b2d;color:#fff;border-radius:9px;padding:8px 12px;font:600 13px inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center;margin:4px 0}.capb svg{width:16px;height:16px}</style><style>.bkq{opacity:.85;border-style:dashed!important}.undb{border:0;background:#0f1b2d;color:#fff;border-radius:9px;padding:7px 12px;font:600 13px inherit;cursor:pointer;margin:4px 0}</style><style>.bgrp{margin:22px 2px 10px;display:flex;align-items:baseline;gap:10px;color:#0f1b2d;border-bottom:2px solid #e2e8f0;padding-bottom:6px}.bgrp b{font-size:19px;font-weight:800}.bgrp span{font-weight:700;font-size:13px;color:#475569}.bgrp small{margin-left:auto;background:#f1f5f9;color:#334155;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}.bgrp.hoy span,.bgrp.pas span{color:#b91c1c}.bgrp.man span{color:#c2410c}
+<style>.rb-segc{grid-column:1/-1;margin:4px 0 10px 34px;padding:10px 12px;border:1px dashed #a5b4fc;border-radius:10px;background:#eef2ff;display:flex;flex-direction:column;gap:4px;font-size:13px}.rb-segc small{color:#64748b}</style><script src="extra.js?v=20261212d"></script><style>.capb{border:0;background:#0f1b2d;color:#fff;border-radius:9px;padding:8px 12px;font:600 13px inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center;margin:4px 0}.capb svg{width:16px;height:16px}</style><style>.bkq{opacity:.85;border-style:dashed!important}.undb{border:0;background:#0f1b2d;color:#fff;border-radius:9px;padding:7px 12px;font:600 13px inherit;cursor:pointer;margin:4px 0}</style><style>.bgrp{margin:22px 2px 10px;display:flex;align-items:baseline;gap:10px;color:#0f1b2d;border-bottom:2px solid #e2e8f0;padding-bottom:6px}.bgrp b{font-size:19px;font-weight:800}.bgrp span{font-weight:700;font-size:13px;color:#475569}.bgrp small{margin-left:auto;background:#f1f5f9;color:#334155;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}.bgrp.hoy span,.bgrp.pas span{color:#b91c1c}.bgrp.man span{color:#c2410c}
 .brs.brs2{display:grid!important;grid-template-columns:78px 160px minmax(0,1fr) auto!important;grid-template-rows:auto!important;gap:16px!important;align-items:center!important;padding:12px 14px!important;min-height:0!important;height:auto!important;grid-auto-rows:min-content!important;grid-template-areas:none!important;align-content:center!important;text-align:left!important}.brs2>.b2d{grid-column:1!important;grid-row:1!important}.brs2>.b2p{grid-column:2!important;grid-row:1!important}.brs2>.b2m{grid-column:3!important;grid-row:1!important;text-align:left!important}.brs2>.bac{grid-column:4!important;grid-row:1!important;align-self:center!important}
 .b2d{border-radius:14px;background:#eef2ff;color:#1e3a8a;text-align:center;padding:7px 4px 6px;line-height:1.05;display:flex;flex-direction:column;align-items:center}.b2d small{font-size:11px;font-weight:800;letter-spacing:.06em}.b2d b{font-size:30px;font-weight:800;margin:2px 0}.b2d em{font-style:normal;font-size:10.5px;font-weight:700;margin-top:3px;background:#fff8;border-radius:99px;padding:1px 6px}
 .b2d.hoy,.b2d.pas{background:#dc2626;color:#fff}.b2d.man{background:#f97316;color:#fff}.b2d.pro{background:#fde68a;color:#78350f}.b2d.hoy em,.b2d.pas em,.b2d.man em{background:#fff3}
