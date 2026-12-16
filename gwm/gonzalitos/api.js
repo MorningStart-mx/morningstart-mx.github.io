@@ -166,7 +166,8 @@
   /* ---------- archivos del Facturador (Supabase Storage) ----------
    * plantillas/ · f/<folio>/ (RECIBOS/, POST-VENTA/) · sueltos/ · apartados/ */
   const FAC = () => db.storage.from('facturador');
-  const PLANT = { amdaPF: 'AMDA_PF.pdf', amdaPM: 'AMDA_PM.pdf', pedido: 'PED_COT_Y_SOL.pdf', bono: 'BONO.pdf' };
+  const PLANT = { amdaPF: 'AMDA_PF.pdf', amdaPM: 'AMDA_PM.pdf', pedido: 'PED_COT_Y_SOL.pdf', bono: 'BONO.pdf', placas: 'PLACAS.pdf' };
+  const plNom = c => PLANT[c] || (/^x[a-z0-9]{4,16}$/.test(String(c)) ? 'TPL_' + c + '.pdf' : '');
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
   /* Cotización del seguro: se sube junto con el recibo y se liga al seguro que se registró solo */
   async function segCot(pref, id) {
@@ -349,7 +350,7 @@
     apiSolReasignar: (t, id, n) => rpc('api_sol_reasignar', { p_id: id, nuevo: String(n || '') }),
     async apiSolBorrar(t, id) {
       const r = await rpc('api_sol_borrar', { p_id: id });
-      try { const l = await listar(id); if (l.length) await EXP().remove(l.map(f => f.id)); } catch (e) {}
+      try { const l = await listar(id); await EXP().remove(l.map(f => f.id).concat([id + '/ine/INE_FRENTE.jpg', id + '/ine/INE_REVERSO.jpg'])); } catch (e) {}
       return r;
     },
     async apiSolDetail(t, id) {
@@ -365,6 +366,27 @@
       const { data, error } = await EXP().download(fid);
       if (error) throw new Error('No se pudo abrir el archivo.');
       return { name: fid.split('/').pop(), mime: data.type || mimeDe(fid), b64: await b64De(data) };
+    },
+    async apiSolFileBorrar(t, id, fid) {
+      await checa();
+      if (String(fid).indexOf(String(id) + '/') !== 0) throw new Error('Ese archivo no es de esta solicitud.');
+      const { error } = await EXP().remove([fid]);
+      if (error) throw new Error('No se pudo borrar el archivo: ' + error.message);
+      return { ok: true };
+    },
+    /* Guarda aparte las dos fotos recortadas de la INE (carpeta ine/, no salen en la lista) para pasarlas al alta */
+    async apiSolIneFotos(t, id, f, r) {
+      await checa();
+      for (const [n, o] of [['INE_FRENTE.jpg', f], ['INE_REVERSO.jpg', r]]) {
+        if (!o || !o.bytes) continue;
+        await EXP().upload(id + '/ine/' + n, new Blob([o.bytes], { type: 'image/jpeg' }), { contentType: 'image/jpeg', upsert: true });
+      }
+      return { ok: true };
+    },
+    async apiSolIneGet(t, id) {
+      await checa(); const o = {};
+      for (const n of ['INE_FRENTE.jpg', 'INE_REVERSO.jpg']) { const { data } = await EXP().download(id + '/ine/' + n); if (data) o[n] = await b64De(data); }
+      return o;
     },
     async apiSolUpload(t, id, nombre, mime, b64) {
       if (!/^(image\/|application\/pdf)/.test(String(mime))) throw new Error('Solo imágenes o PDF.');
@@ -446,7 +468,7 @@
     },
     apiFactGuardar: (t, d) => rpc('api_fact_guardar', { d: d || {} }),
     async apiFactSubir(t, folio, nombre, mime, b64) {
-      if (String(b64).length > 14e6) throw new Error('Archivo muy pesado.');
+      if (String(b64).length > 20.9e6) throw new Error('El expediente pesa más de 15 MB, que es lo máximo que se puede guardar.');
       const blob = blobDe(b64, mime || 'application/octet-stream'), ruta = await subirF('f/' + folio + '/' + limpiaNom(nombre), blob, true), nm = ruta.split('/').pop();
       await rpc('api_fact_subido', { p_folio: String(folio), nombre: nm, ruta: ruta, tam: blob.size });
       return { id: ruta, url: '' };
@@ -474,25 +496,28 @@
     apiPlacasFirma: () => rpc('api_placas_firma'),
     apiPlacasFirmaSet: (t, n) => rpc('api_placas_firma_set', { p_nombre: String(n || '') }),
     apiPtrEnviar: (t, folio, d) => rpc('api_ptr_enviar', { p_folio: String(folio), d: d || {} }),
-    apiPtrLista: (t, est) => rpc('api_ptr_lista', { p_est: String(est || '') }),
     apiPtrMios: () => rpc('api_ptr_mios'),
+    apiPtrBorrar: (t, id) => rpc('api_ptr_borrar', { p_id: String(id) }),
+    apiPtrLista: (t, est) => rpc('api_ptr_lista', { p_est: String(est || '') }),
     apiPtrMarcar: (t, id, est, nota) => rpc('api_ptr_marcar', { p_id: String(id), p_est: String(est || ''), p_nota: String(nota || '') }),
     async apiPtrFactura(t, folio) { const f = await bajarF(await rpc('api_ptr_fac', { p_folio: String(folio) })); return { mime: f.mime, b64: f.b64, name: f.name }; },
+    apiTplCfg: () => rpc('api_tpl_cfg'),
+    apiTplCfgSet: (t, cfg) => rpc('api_tpl_cfg_set', { p_cfg: cfg || {} }),
     apiFactMapa: (t, mp) => rpc('api_fact_mapa', { mp: mp || {} }),
     apiFactAsesores: (t, l) => rpc('api_fact_asesores', { lista: l || [] }),
     async apiFactPlantilla(t, clave) {
-      const nm = PLANT[clave]; if (!nm) throw new Error('Plantilla desconocida.');
+      const nm = plNom(clave); if (!nm) throw new Error('Plantilla desconocida.');
       const f = await bajarF('plantillas/' + nm, true);
       if (!f) throw new Error('Falta subir una plantilla (' + clave + '): entra a Facturador > Ajustes y súbela.');
       return { nombre: nm, b64: f.b64 };
     },
-    async apiFactPlantillasEstado() {
+    async apiFactPlantillasEstado(t, extra) {
       const l = await listarF('plantillas'), o = {};
-      Object.keys(PLANT).forEach(k => { o[k] = l.some(x => x.name === PLANT[k]) ? PLANT[k] : ''; });
+      Object.keys(PLANT).concat(Array.isArray(extra) ? extra : []).forEach(k => { const nm = plNom(k); o[k] = nm && l.some(x => x.name === nm) ? nm : ''; });
       return o;
     },
     async apiFactPlantillaSubir(t, clave, b64) {
-      const nm = PLANT[clave]; if (!nm) throw new Error('Plantilla desconocida.');
+      const nm = plNom(clave); if (!nm) throw new Error('Plantilla desconocida.');
       if (String(b64).length > 14e6) throw new Error('El archivo es muy pesado.');
       const blob = blobDe(b64, 'application/pdf');
       if (blob.size < 1000 || atob(String(b64).slice(0, 8)).slice(0, 4) !== '%PDF') throw new Error('Ese archivo no es un PDF.');
