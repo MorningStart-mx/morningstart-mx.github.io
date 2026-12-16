@@ -18,6 +18,18 @@ body{margin:0;background:radial-gradient(900px 500px at 85% -10%,rgba(245,165,36
 button,input,select{font:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(245,165,36,.55);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.swl{border:1.5px solid var(--ln2);border-radius:14px;overflow:hidden;background:#fff}
+.swr{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:9px 14px;border:0;border-top:1px solid #eef1f5;background:none;color:var(--tx);text-align:left;cursor:pointer;font:inherit}
+.swr:first-child{border-top:0}.swr:hover{background:#f8fafc}div.swr{cursor:default}div.swr:hover{background:none}
+.swr span{flex:1;display:flex;flex-direction:column}.swr b{font-size:14.5px;font-weight:700}.swr small{font-size:12.5px;color:var(--m2);line-height:1.35}
+.swh{background:#f8fafc}.swh .chv{display:flex;color:var(--m2);transition:transform .15s}.swh.ab .chv{transform:rotate(90deg)}
+.sw{width:40px;height:24px;border-radius:999px;background:#cbd5e1;position:relative;flex:none;transition:background .15s}.sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:transform .15s}
+.sw.on{background:var(--verde)}.sw.on:after{transform:translateX(16px)}
+.swmas{color:#b45309}.swmas b{color:#b45309}.swp{width:26px;height:26px;border-radius:50%;background:#fff3dc;color:#b45309;display:flex;align-items:center;justify-content:center;font:800 18px/1 Inter,system-ui;font-style:normal;flex:none}
+.swpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px 10px 12px;background:#fffbf3;border-top:1px solid #f3e6cc}
+.swpick button{border:1px solid #f0dfbd;background:#fff;border-radius:10px;padding:8px 10px;text-align:left;cursor:pointer;font:inherit;color:var(--tx);display:flex;flex-direction:column}.swpick button:hover{border-color:var(--oro)}.swpick b{font-size:13.5px}.swpick small{font-size:11.5px;color:var(--m2);line-height:1.3}
+.swq{width:32px;height:32px;border:0;border-radius:50%;background:#f1f5f9;color:var(--m2);font-size:18px;cursor:pointer;flex:none}.swq:hover{background:#fee2e2;color:#b91c1c}
+.pwq{border:1px solid #fde68a;background:#fffbeb;border-radius:14px;padding:12px 14px;margin-top:10px}.pwq p{margin:0 0 10px;font-size:14px;color:#78350f}.pwq .dos{margin:0}.pwin{position:relative;margin-bottom:10px}.pwin .fs{margin:0;padding-right:46px}.pwojo{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:#64748b;width:36px;height:36px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}.pwojo.on{color:#0f172a;background:#f1f5f9}.pwb{display:flex;align-items:center;justify-content:center;gap:8px}
 </style>
 </head>
 <body>
@@ -207,8 +219,24 @@ async function recarga(){try{await cargar()}catch(e){toast(e.message)}pinta()}
 async function hacer(fn,args,ok){try{const r=await rpc(fn,args);if(ok)toast(ok);await recarga();return r||true}catch(e){toast(e.message);return null}}
 const finTxt=p=>!p.fin||!p.fin.length?'':p.fin.length>=D.bancos.length?'Todas las financieras':p.fin.length>3?p.fin.length+' financieras':p.fin.join(', ');
 const SECC=[['cont','Contratos'],['placas','Trámites de placas'],['seg','Seguros']];
-function finBox(rol){const f=window.__fin||[],todas=f.length>=D.bancos.length;return `<label class="fl">${rol==='J'?'Financieras que ve':'Financiera(s)'} <em>· solo ve las solicitudes y contratos de estas</em></label><div class="perf" id="finbox">${rol==='J'?`<button data-a="tfinall" class="${todas?'on':''}">Todas</button>`:''}${D.bancos.map(n=>`<button data-a="tfin" data-v="${esc(n)}" class="${f.includes(n)?'on':''}">${f.includes(n)?'✓ ':''}${esc(n)}</button>`).join('')}</div>${f.length?'':'<p class="ok" style="color:#b91c1c">Elige al menos una financiera.</p>'}`+
- (rol==='J'?`<label class="fl">Secciones <em>· además de Solicitudes</em></label><div class="perf" id="secbox">${SECC.map(x=>`<button data-a="tsec" data-v="${x[0]}" class="${(window.__secc||{})[x[0]]?'on':''}">${(window.__secc||{})[x[0]]?'✓ ':''}${x[1]}</button>`).join('')}</div>`:'')}
+const FX={asesor:['Mis clientes','Su cartera de clientes'],reg:['Registro','Registrar clientes que llegan'],sol:['Solicitudes','Solicitudes de crédito'],cont:['Contratos','Contratos de adhesión'],placas:['Trámites de placas','Placas y tarjeta de circulación'],seg:['Seguros','Pólizas y cotizaciones'],rec:['Aplicación de recibo','Aplicar pagos a recibos'],bit:['Bitácora','Entregas de unidades'],mant:['Mantenimientos','Citas de servicio'],asis:['Asistencia','Checar entrada'],rol:['Rol de piso','Turnos del piso'],plc:['Prueba de manejo','Pruebas de manejo'],rech:['Rechazos de leads','Leads que no proceden'],kpi:['Redes','Números de redes sociales'],kdia:['Leads, citas y visitas','Captura diaria de redes'],datos:['DATOS','Base de clientes'],alta:['Alta de cliente','Alta para facturar'],fact:['Facturador','Hacer facturas'],facs:['Facturas','Ver facturas'],inv:['Inventario','Unidades en piso'],altasr:['Altas de clientes','Revisar altas']};
+const FXD={V:['asesor','reg','sol','bit','asis','rol','plc','rech'],N:['kdia','asis','rol'],L:['kpi','kdia','rech'],J:['sol','cont'],F:['sol','cont'],C:['sol'],R:['datos','bit','asis','rol','plc'],A:['altasr','fact','facs'],P:['bit'],S:['bit','mant'],G:Object.keys(FX)};
+const fxOn=(rol,k)=>{const s=window.__secc||{};return k in s?!!s[k]:FXD[rol].includes(k)};
+const SW=on=>`<i class="sw${on?' on':''}" aria-hidden="true"></i>`;
+const CHV='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 5l5 5-5 5"/></svg>';
+function finBox(rol){let h='';const fr=['F','J','C'].includes(rol);
+ if(fr){const f=window.__fin||[],n=f.length,tot=D.bancos.length,ab=window.__finab||!n;
+  h+=`<label class="fl">Financieras <em>· solo ve las solicitudes y contratos de estas</em></label><div class="swl"><button class="swr swh${ab?' ab':''}" data-a="finab"><span><b>${n?n>=tot?'Todas las financieras':n===1?esc(f[0]):n+' de '+tot+' financieras':'Ninguna todavía'}</b>${n&&n<tot&&n>1?`<small>${esc(f.slice(0,3).join(', '))}${n>3?'…':''}</small>`:''}</span><i class="chv">${CHV}</i></button>
+  ${ab?`${rol==='J'?`<button class="swr" data-a="tfinall" role="switch" aria-checked="${n>=tot}"><span><b>Todas</b></span>${SW(n>=tot)}</button>`:''}${D.bancos.map(b=>`<button class="swr" data-a="tfin" data-v="${esc(b)}" role="switch" aria-checked="${f.includes(b)}"><span><b>${esc(b)}</b></span>${SW(f.includes(b))}</button>`).join('')}`:''}</div>${n?'':'<p class="ok" style="color:#b91c1c">Elige al menos una financiera.</p>'}`}
+ if(rol==='G')return h+`<label class="fl">Funciones</label><div class="swl"><div class="swr"><span><b>Todas las funciones</b><small>El perfil de Gerente tiene control total de la agencia</small></span></div></div>`;
+ const base=FXD[rol],otras=Object.keys(FX).filter(k=>!base.includes(k)),extra=otras.filter(k=>fxOn(rol,k)),libres=otras.filter(k=>!fxOn(rol,k));
+ const row=(k,ex)=>{const on=fxOn(rol,k);return ex?`<div class="swr"><span><b>${FX[k][0]}</b><small>Extra · ${FX[k][1]}</small></span><button class="swq" data-a="tfx" data-v="${k}" aria-label="Quitar ${FX[k][0]}">×</button></div>`:`<button class="swr" data-a="tfx" data-v="${k}" role="switch" aria-checked="${on}"><span><b>${FX[k][0]}</b><small>${FX[k][1]}</small></span>${SW(on)}</button>`};
+ const act=base.filter(k=>fxOn(rol,k)).concat(extra),fab=!!(window.__fxab||window.__fxmas);
+ h+=`<label class="fl">Funciones <em>· lo que puede usar en la app</em></label><div class="swl"><button class="swr swh${fab?' ab':''}" data-a="fxab" aria-expanded="${fab}"><span><b>${act.length?act.length+(act.length===1?' función activa':' funciones activas'):'Ninguna función activa'}</b>${act.length?`<small>${esc(act.slice(0,3).map(k=>FX[k][0]).join(', '))}${act.length>3?'…':''}</small>`:''}</span><i class="chv">${CHV}</i></button>${fab?`${base.map(k=>row(k)).join('')}${extra.map(k=>row(k,1)).join('')}
+  ${libres.length?`<button class="swr swmas${window.__fxmas?' ab':''}" data-a="fxmas"><i class="swp">+</i><span><b>Agregar función</b></span></button>${window.__fxmas?`<div class="swpick">${libres.map(k=>`<button data-a="fxadd" data-v="${k}"><b>${FX[k][0]}</b><small>${FX[k][1]}</small></button>`).join('')}</div>`:''}`:''}`:''}</div>`;
+ return h}
+function pwBox(p){return window.__pwq?`<div class="pwq"><p>Escribe la contraseña nueva de <b>@${esc(p.usuario)}</b> y pásasela para que pueda entrar.</p><div class="pwin"><input class="fs" id="f-pw" type="password" autocomplete="new-password" placeholder="Contraseña nueva (mínimo 6)" minlength="6"><button type="button" class="pwojo" data-a="pwojo" aria-label="Mostrar contraseña"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1.5 10S4.5 4 10 4s8.5 6 8.5 6-3 6-8.5 6S1.5 10 1.5 10z"/><circle cx="10" cy="10" r="2.5"/></svg></button></div><div class="dos"><button class="btn cp" data-a="pwno">Cancelar</button><button class="btn osc" data-a="pwsi" data-v="${p.id}">Guardar contraseña</button></div></div>`:`<button class="btn cp pwb" data-a="pw" data-v="${p.id}"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg>Restablecer contraseña</button>`}
+function pwRe(){const b=document.getElementById('pwwrap');if(b&&window.__p)b.innerHTML=pwBox(window.__p)}
 function finRe(){const b=document.getElementById('finwrap');if(b)b.innerHTML=finBox(b.dataset.rol)}
 let ab={},q='',vista='equipo',INV=null,abc='';
 const ini=n=>n.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
@@ -241,7 +269,7 @@ function pintaEquipo(){
 }
 function optRol(r){return ROLES.map(o=>`<option value="${o[0]}"${o[0]===r?' selected':''}>${o[1]}</option>`).join('')}
 function hist(p){return p.hist.length?`<label class="fl">Historial del nombre</label><div class="hist">${p.hist.map(h=>`<div><b>${esc(h.a)}</b><small>antes: ${esc(h.de)} · ${esc(h.por)} · @${esc(h.quien)} · ${fec(h.cuando)}</small></div>`).join('')}</div>`:''}
-function ficha(p,k,rolTmp){const rol=rolTmp||p.rol,puede=gerOk(p);if(!rolTmp||!window.__fin){window.__fin=(p.fin||[]).slice();window.__secc=Object.assign({},p.secc||{})}if(rolTmp==='J'&&!window.__fin.length)window.__fin=D.bancos.slice();
+function ficha(p,k,rolTmp){const rol=rolTmp||p.rol,puede=gerOk(p);if(!rolTmp){window.__finab=false;window.__fxmas=false;window.__fxab=false;window.__pwq=false}if(!rolTmp||!window.__fin){window.__fin=(p.fin||[]).slice();window.__secc=Object.assign({},p.secc||{})}if(rolTmp==='J'&&!window.__fin.length)window.__fin=D.bancos.slice();
  const est=!p.activo?'<div class="est x2">Dado de baja · no puede entrar a la agencia</div>':p.estado==='c'?'<div class="est c">✓ Conectado a Morning Start</div>':'<div class="est f">Todavía no se pasa a Morning Start</div>';
  $('#capa').innerHTML=`<div class="velo" data-a="cerrar"><div class="ficha">
   <div class="fh"><span class="av">${esc(ini(p.nombre))}</span><div><h2>@${esc(p.usuario)}</h2><small>${esc(p.nombre)}</small></div><button class="x" data-a="cerrar" aria-label="Cerrar">×</button></div>${est}
@@ -252,11 +280,12 @@ function ficha(p,k,rolTmp){const rol=rolTmp||p.rol,puede=gerOk(p);if(!rolTmp||!w
   <input class="fs" id="f-por" placeholder="¿Por qué se cambia? (obligatorio si cambias el nombre)" ${puede?'':'hidden'}>
   ${hist(p)}
   <label class="fl">Perfil</label><select class="fs" id="f-rol">${optRol(rol)}</select>
-  ${['F','J','C'].includes(rol)?`<div id="finwrap" data-rol="${rol}">${finBox(rol)}</div>`:''}
+  <div id="finwrap" data-rol="${rol}">${finBox(rol)}</div>
   <label class="fl">Estado</label><div class="tg"><button data-a="act" data-v="1" class="${p.activo?'on':''}">Activo</button><button data-a="act" data-v="0" class="${p.activo?'':'on baja'}">Dado de baja</button></div>
   <button class="btn osc" data-a="guardar" data-v="${p.id}">Guardar cambios</button>
   ${p.activo&&p.estado!=='c'?`<button class="btn oro" data-a="cod1" data-v="${p.id}">Generar su código</button>`:''}
   ${k?`<div class="cgen"><small>Código para @${esc(p.usuario)}</small><b>${k}</b><p>Lo escribe en morningstart.mx → Unirme a una agencia. Conserva todo su historial.</p></div><div class="dos"><button class="btn wa" data-a="wa">WhatsApp</button><button class="btn cp" data-a="cp">Copiar</button></div>`:''}
+  ${p.activo&&p.id!==YOID?`<div id="pwwrap">${pwBox(p)}</div>`:''}
   ${p.activo&&p.estado==='c'&&p.id!==YOID?`<button class="btn peligro" data-a="desc" data-v="${p.id}">Desconectar de la agencia</button>`:''}
  </div></div>`;window.__p=p;window.__act=p.activo}
 function invitar(g){INV=INV||{rol:g||'V',cod:''};if(g)INV.rol=g;const r=INV.rol;
@@ -264,7 +293,7 @@ function invitar(g){INV=INV||{rol:g||'V',cod:''};if(g)INV.rol=g;const r=INV.rol;
  ${INV.cod?`<div class="cgen"><small>Código para ${esc(rolN(r))}</small><b>${INV.cod}</b><p>Que lo escriba en morningstart.mx → Unirme a una agencia</p></div><div class="dos"><button class="btn wa" data-a="wa">WhatsApp</button><button class="btn cp" data-a="cp">Copiar</button></div><button class="btn cp" data-a="otroinv">Invitar a alguien más</button>`
  :`<label class="fl">Perfil</label><div class="perf rolg">${ROLES.map(o=>`<button data-a="irol" data-v="${o[0]}" class="${o[0]===r?'on':''}${o[0]==='G'?' rg':''}"><i>${RIC[o[0]]}</i><b>${o[1]}</b><small>${RDS[o[0]]}</small></button>`).join('')}</div>
  ${r==='G'?`<div class="gwarn"><b>⚠ Perfil con control total</b>El Gerente puede ver y cambiar todo: clientes, ventas, facturas, el equipo, los perfiles y la configuración de la agencia. Dale este código solo a quien de verdad dirige la agencia.${INV.okG?'<label><input type="checkbox" checked disabled> Sí, entiendo y quiero generar el código</label>':''}</div>`:''}
- ${['F','J','C'].includes(r)?(()=>{if(!window.__fin||INV.r0!==r){INV.r0=r;window.__fin=r==='J'?D.bancos.slice():[];window.__secc=r==='J'?{cont:1}:{}}return `<div id="finwrap" data-rol="${r}">${finBox(r)}</div>`})():''}
+ ${(()=>{if(!window.__fin||INV.r0!==r){INV.r0=r;window.__fin=r==='J'?D.bancos.slice():[];window.__secc={};window.__finab=false;window.__fxmas=false}return `<div id="finwrap" data-rol="${r}">${finBox(r)}</div>`})()}
  <p class="ok">La persona elige su usuario y escribe su nombre completo al crear su cuenta en Morning Start. Tú ya no capturas nombres.</p>
  <p class="ok">Para alguien que ya trabaja aquí, mejor ábrelo en la lista y toca "Generar su código": así conserva su historial.</p>
  <button class="btn osc${r==='G'?' gbtn':''}" data-a="gencod">${r==='G'?(INV.okG?'Sí, generar código de Gerente':'Continuar'):'Generar código'}</button>`}</div></div>`}
@@ -300,17 +329,26 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-t
  if(a==='guardar'&&$('#f-rol')&&$('#f-rol').value==='G'&&P.find(x=>x.id==v).rol!=='G'&&!window.__okG){window.__okG=true;toast('⚠ Gerente tiene control total de la agencia. Toca Guardar otra vez para confirmar.');return}
 if(a==='guardar'){window.__okG=false;const p=P.find(x=>x.id==v),r=$('#f-rol').value,nn=$('#f-nom').value.trim().replace(/\s+/g,' ').toUpperCase();let por='';
   if(nn!==p.nombre){const m=nombreOk(nn);if(m)return toast(m);por=$('#f-por').value.trim();if(!por)return toast('Escribe por qué se cambia el nombre.')}
-  const fin=['F','J','C'].includes(r)?(window.__fin||[]).slice():[],secc=r==='J'?Object.assign({},window.__secc):{},act=!!window.__act;
+  const fin=['F','J','C'].includes(r)?(window.__fin||[]).slice():[],secc=r==='G'?{}:Object.assign({},window.__secc),act=!!window.__act;
   t.disabled=true;hacer('ms_persona_guardar',{p_ag:AGID,p_id:p.id,p_nombre:nn!==p.nombre?nn:'',p_por:por,p_rol:r,p_fin:fin,p_secc:secc,p_activo:act}).then(ok=>{t.disabled=false;if(!ok)return;$('#capa').innerHTML='';
    const q2=Object.assign({},p,{rol:r,fin,activo:act});toast(falta(q2)?'Guardado, pero aún le falta la financiera':(['F','J','C'].includes(r))?'Guardado. En la agencia ya ve: '+finTxt(q2):'Cambios guardados')});return}
  if(a==='tfin'){const f=window.__fin,i=f.indexOf(v);if(i>=0)f.splice(i,1);else f.push(v);finRe();return}
  if(a==='tfinall'){window.__fin=window.__fin.length>=D.bancos.length?[]:D.bancos.slice();finRe();return}
  if(a==='tsec'){window.__secc[v]=!window.__secc[v];finRe();return}
+ if(a==='tfx'){const w=document.getElementById('finwrap'),rol=w&&w.dataset.rol;if(!rol)return;window.__secc=window.__secc||{};window.__secc[v]=!fxOn(rol,v);finRe();return}
+ if(a==='fxmas'){window.__fxmas=!window.__fxmas;finRe();return}
+ if(a==='fxab'){window.__fxab=!window.__fxab;if(!window.__fxab)window.__fxmas=false;finRe();return}
+ if(a==='pw'){window.__pwq=true;pwRe();setTimeout(()=>{const i=document.getElementById('f-pw');if(i)i.focus()},50);return}
+ if(a==='pwno'){window.__pwq=false;pwRe();return}
+ if(a==='pwojo'){const i=document.getElementById('f-pw');if(i){i.type=i.type==='password'?'text':'password';t.classList.toggle('on',i.type==='text')}return}
+ if(a==='pwsi'){const p=P.find(x=>x.id==v),pw=(document.getElementById('f-pw')||{}).value||'';if(pw.length<6){toast('La contraseña debe tener al menos 6 caracteres.');const i=document.getElementById('f-pw');if(i)i.focus();return}t.disabled=true;rpc('ms_pass_reset',{p_ag:AGID,p_cuenta:p.id,p_pass:pw}).then(()=>{window.__pwq=false;pwRe();toast('Listo: se cambió la contraseña de @'+p.usuario+'.')}).catch(e=>{t.disabled=false;toast(e.message)});return}
+ if(a==='fxadd'){window.__secc=window.__secc||{};window.__secc[v]=true;window.__fxmas=false;finRe();return}
+ if(a==='finab'){window.__finab=!window.__finab;finRe();return}
  if(a==='cod1'){const p=P.find(x=>x.id==v);hacer('ms_codigo_crear',{p_ag:AGID,p_rol:p.rol,p_perfil:p.id}).then(r=>{if(r&&r.codigo)ficha(P.find(x=>x.id==v)||p,r.codigo)});return}
  if(a==='desc'){const p=P.find(x=>x.id==v);hacer('ms_quitar',{p_ag:AGID,p_cuenta:p.id},'@'+p.usuario+' quedó desconectado. Su historial se conserva.').then(ok=>{if(ok)$('#capa').innerHTML=''});return}
  if(a==='invitar'){INV=null;invitar(v);return}
  if(a==='irol'){INV.rol=v;INV.okG=false;invitar();return}
- if(a==='gencod'){if(INV.rol==='G'&&!INV.okG){INV.okG=true;invitar();return}INV.okG=false;const fr=['F','J','C'].includes(INV.rol);if(fr&&!(window.__fin||[]).length)return toast('Elige al menos una financiera.');hacer('ms_codigo_crear',{p_ag:AGID,p_rol:INV.rol,p_perfil:null,p_fin:fr?window.__fin.slice():[],p_secc:INV.rol==='J'?Object.assign({},window.__secc):{}}).then(r=>{if(r&&r.codigo){INV.cod=r.codigo;invitar()}});return}
+ if(a==='gencod'){if(INV.rol==='G'&&!INV.okG){INV.okG=true;invitar();return}INV.okG=false;const fr=['F','J','C'].includes(INV.rol);if(fr&&!(window.__fin||[]).length)return toast('Elige al menos una financiera.');hacer('ms_codigo_crear',{p_ag:AGID,p_rol:INV.rol,p_perfil:null,p_fin:fr?window.__fin.slice():[],p_secc:INV.rol==='G'?{}:Object.assign({},window.__secc)}).then(r=>{if(r&&r.codigo){INV.cod=r.codigo;invitar()}});return}
  if(a==='otroinv'){INV=null;invitar('V');return}
  if(a==='borcod'){hacer('ms_codigo_borrar',{p_codigo:v},'Código cancelado');return}
  if(a==='apr'){hacer('ms_nombre_aprobar',{p_ag:AGID,p_id:v,p_ok:true},'Nombre actualizado. Se le avisó.');return}
@@ -326,7 +364,7 @@ if(a==='guardar'){window.__okG=false;const p=P.find(x=>x.id==v),r=$('#f-rol').va
 document.addEventListener('submit',e=>{const f=e.target.closest('.add');if(!f)return;e.preventDefault();const i=f.querySelector('input'),v=i.value.trim();if(!v)return;const l=f.dataset.l;
  if(D[l].some(x=>x.toLowerCase()===v.toLowerCase())){toast('Ya está en la lista');return}hacer('ms_datos_set',{p_ag:AGID,p_lista:l,p_valores:D[l].concat([v])},v+' agregado').then(()=>{const n=document.querySelector(`.add[data-l="${l}"] input`);if(n)n.focus()})});
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;pintaEquipo()}if(e.target.id==='r-as')pl(e.target.value.replace('@',''));if(e.target.dataset.d)D[e.target.dataset.d]=e.target.value});
-document.addEventListener('change',e=>{if(e.target.id==='f-rol'){const p=window.__p,nom=$('#f-nom').value,por=$('#f-por').value,act=window.__act;ficha(p,null,e.target.value);$('#f-nom').value=nom;$('#f-por').value=por;window.__act=act}});
+document.addEventListener('change',e=>{if(e.target.id==='f-rol'){window.__secc={};window.__fxmas=false;const p=window.__p,nom=$('#f-nom').value,por=$('#f-por').value,act=window.__act;ficha(p,null,e.target.value);$('#f-nom').value=nom;$('#f-por').value=por;window.__act=act}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#capa').innerHTML='';INV=null}});
 ab.V=true;pintaEquipo();
 (async()=>{try{const {data}=await db.auth.getSession();if(!data.session){location.href='./';return}
