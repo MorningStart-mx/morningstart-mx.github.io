@@ -13,7 +13,7 @@ self.addEventListener('push', e => {
     // Si la app está abierta y a la vista, el aviso ya sale adentro con sonido.
     if (cl.some(c => c.visibilityState === 'visible' && c.focused)) return;
     await self.registration.showNotification(d.t || 'GWM Gonzalitos', {
-      body: d.b || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'gwm-' + (d.id || Date.now()),
+      body: d.b || '', icon: 'recursos/img/icon-192.png', badge: 'recursos/img/icon-192.png', tag: 'gwm-' + (d.id || Date.now()),
       data: { tab: d.tab || '' }, vibrate: [120, 60, 120]
     });
   })());

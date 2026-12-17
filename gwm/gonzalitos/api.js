@@ -400,8 +400,8 @@
     apiEmitList: () => rpc('api_emit_list'),
     async apiEmitPrev(t, i) { return emiFields(await rpc('api_emit_prev', { p_i: +i })); },
     async apiEmitFondo() {
-      /* la plantilla puede estar en la carpeta bbva/ o suelta junto a la página */
-      const baja = async n => { for (const u of ['bbva/' + n, n]) { const r = await fetch(u); if (r.ok) return b64De(await r.blob()); } throw new Error('Falta la plantilla de BBVA.'); };
+      /* la plantilla está en recursos/img/bbva/ */
+      const baja = async n => { for (const u of ['recursos/img/bbva/' + n]) { const r = await fetch(u); if (r.ok) return b64De(await r.blob()); } throw new Error('Falta la plantilla de BBVA.'); };
       const [a, b] = await Promise.all([baja('fondo-a.jpg'), baja('fondo-b.jpg')]);
       return JSON.stringify({ a: a, b: b });
     },
@@ -458,7 +458,7 @@
     async apiFactCatalogos() {
       const f = await rpc('api_mis_flags');
       if (!f.fact) throw new Error('Tu acceso a Facturador no está activo. Pídeselo al administrador de accesos.');
-      const r = await fetch('catalogos.json'); if (!r.ok) throw new Error('Faltan los catálogos del Facturador.'); return r.json();
+      const r = await fetch('recursos/catalogos.json'); if (!r.ok) throw new Error('Faltan los catálogos del Facturador.'); return r.json();
     },
     apiFactLista: () => rpc('api_fact_lista'),
     async apiFactGet(t, ref) {
@@ -527,7 +527,7 @@
     async apiReciboHeader() {
       const f = await rpc('api_mis_flags');
       if (!f.rec) throw new Error('Tu acceso a Aplicación de recibo no está activo. Pídeselo al administrador de accesos.');
-      return b64De(await (await fetch('recibo-header.jpg')).blob());
+      return b64De(await (await fetch('recursos/img/recibo-header.jpg')).blob());
     },
 
     /* ---------- cuentas (recibos aplicados) ---------- */
