@@ -210,6 +210,7 @@ body.yendo #raiz{visibility:hidden}body.yendo{background:#071229 url(ms-logo.png
 .mxco .op .av{width:40px;height:40px;flex:none;font-size:14px}.mxco .op small{display:block}
 #mzcol{max-height:min(52vh,460px);overflow:auto;margin:6px -6px 0;padding:0 6px}
 </style>
+<style>.mscg{position:fixed;inset:0;display:grid;place-items:center;background:#071229}.mscg img{width:76px;height:76px;border-radius:20px;animation:mscp 1.4s ease-in-out infinite}@keyframes mscp{50%{opacity:.55;transform:scale(.96)}}@media(prefers-reduced-motion:reduce){.mscg img{animation:none}}</style>
 </head>
 <body>
 <div id="raiz"></div>
@@ -404,7 +405,7 @@ function vHoja(){if(!HOJA)return '';let h='';
   `<div class="err" id="ierr"></div><button class="btn osc" data-a="gencod">GENERAR CÓDIGO</button>`)}
  return `<div class="velo" data-a="fondo"><div class="hoja">${h}</div></div>`}
 
-function render(){const r=$('#raiz');r.innerHTML=(VISTA==='acceso'?vAcceso():VISTA==='master'?vMaster():VISTA==='agencias'?vAgencias():vEquipo())+vHoja();
+function render(){const r=$('#raiz');r.innerHTML=(VISTA==='cargando'?'<div class="mscg"><img src="ms-logo.png" alt="Morning Start"></div>':VISTA==='acceso'?vAcceso():VISTA==='master'?vMaster():VISTA==='agencias'?vAgencias():vEquipo())+vHoja();
  if(HOJA==='cod'){const b=document.querySelector('#codb input');if(b)setTimeout(()=>b.focus(),60)}}
 
 /* ---------- Acciones ---------- */
@@ -526,7 +527,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  if(a==='salir'){if(!FID.get())await db.auth.signOut({scope:'local'});YO=null;HOJA='';VISTA='acceso';TAB='entrar';render();return}
  if(e.target.closest('.tile[data-a="abrir"]')){}
 });
-(async()=>{const volvio=new URLSearchParams(location.search).has('volvio');if(volvio)history.replaceState(null,'',location.pathname);render();try{const {data}=await db.auth.getSession();if(data.session&&(volvio||!FID.get()))await cargar()}catch(e){}})();
+(async()=>{const volvio=new URLSearchParams(location.search).has('volvio');if(volvio)history.replaceState(null,'',location.pathname);
+ /* Con sesión guardada no se enseña la pantalla de entrar: solo el logo mientras carga */
+ const hay=[localStorage,sessionStorage].some(x=>{try{return Object.keys(x).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){return false}});if(hay&&(volvio||!FID.get()))VISTA='cargando';render();
+ try{const {data}=await db.auth.getSession();if(data.session&&(volvio||!FID.get()))await cargar();else if(VISTA==='cargando'){VISTA='acceso';render()}}catch(e){if(VISTA==='cargando'){VISTA='acceso';render()}}})();
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='mzcq'){MXR.cq=e.target.value;const b=$('#mzcol');if(b)b.innerHTML=comoLista()}});
 </script>
 <script>/* Cuenta máster entrando como otra persona: franja para salir */
