@@ -339,13 +339,13 @@ const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 function comoLista(){if(MXR.cy)return `<p class="sub">Entrando como @${esc(MXR.cy)}…</p>`;if(!MXR.cg)return '<p class="sub">Cargando…</p>';
  const q=norm(MXR.cq),L=MXR.cg.filter(x=>!q||norm([x.n,x.u,x.rol].join(' ')).includes(q));if(!L.length)return '<p class="sub">Nadie con ese nombre.</p>';
  let h='',ar='';L.forEach(x=>{if(x.area!==ar){ar=x.area;h+=`<p class="leg">${esc(ar)}</p>`}h+=`<div class="op" data-a="comosi" data-id="${esc(x.id)}" data-u="${esc(x.u)}"><span class="av">${esc(iniciales(x.n))}</span><div><b>${esc(x.n)}</b><small>@${esc(x.u)} · ${esc(x.rol)}</small></div></div>`});return h}
-async function entrarComo(id,u){const ag=MXR.sel;if(!ag)return;MXR.cy=u;render();
+async function entrarComo(id,u){const ag=MXR.sel;if(!ag)return;MXR.cy=u;HOJA='';VISTA='cargando';render();
  try{const r=await fn({accion:'entrar_como',perfil:id,agencia:ag.id});const ses=r&&r.session;if(!ses)throw new Error('No se pudo entrar como @'+u+'.');
   const K=Object.keys(localStorage).concat(Object.keys(sessionStorage)).find(k=>/^sb-.*-auth-token$/.test(k));if(!K)throw new Error('Tu sesión venció. Vuelve a entrar.');
   Object.keys(sessionStorage).forEach(k=>{if(/-auth-token$/.test(k)||/^(gwm_s|gwm_uid)$/.test(k))sessionStorage.removeItem(k)});
   sessionStorage.setItem('ms_aparte','1');sessionStorage.setItem('ms_como',JSON.stringify({u:r.usuario||u,n:r.nombre||u,hasta:Date.now()+60*60000,vuelta:location.pathname+'?volvio=1'}));
   sessionStorage.setItem(K,JSON.stringify(ses));document.body.classList.add('yendo');location.href=urlAg(ag)}
- catch(e){MXR.cy='';render();toast(err(e))}}
+ catch(e){MXR.cy='';VISTA='master';HOJA='como';render();toast(err(e))}}
 function cabeza(){return `<div class="agh"><div class="top"><img src="ms-logo.png" alt=""><span class="wm">MORNING <b>START</b></span></div>
  <div class="yo"><div><b>${esc(YO.nombre)}</b><small>@${esc(YO.usuario)}</small></div><button class="salir" data-a="cuenta" title="Mi cuenta"><span class="av">${esc(iniciales(YO.nombre))}</span></button></div></div>`}
 function vAgencias(){const L=YO.agencias||[];return `<div class="ag">${cabeza()}<div class="agb">
