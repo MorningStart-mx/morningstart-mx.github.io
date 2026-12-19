@@ -416,7 +416,7 @@ async function entrar(ev){ev.preventDefault();const u=$('#lu').value.trim().toLo
  if(!u||!p){$('#le').textContent='Escribe tu usuario y contraseña.';return}b.disabled=true;b.textContent='ENTRANDO…';
  const {error}=await db.auth.signInWithPassword({email:u+DOM,password:p});if(error){b.disabled=false;b.textContent='ENTRAR';$('#le').textContent=err(error);return}
  await cargar();FID.ofrecer()}
-async function pideCod(canal){canal='correo';CAN.paso=canal;CAN.manda=1;CAN.err='';render();try{const r=await fn({accion:'master_codigo',canal});CAN.a=r.a;CAN.demo=r.demo||'';CAN.manda=0;render();espera('mre');setTimeout(()=>{const i=document.querySelector('#mcod input');if(i)i.focus()},80)}catch(x){CAN.manda=0;CAN.err=err(x);render()}}
+async function pideCod(canal,forzar){canal='correo';CAN.paso=canal;CAN.manda=1;CAN.err='';render();try{const r=await fn({accion:'master_codigo',canal,forzar:!!forzar});CAN.a=r.a;CAN.demo=r.demo||'';CAN.manda=0;render();espera('mre');setTimeout(()=>{const i=document.querySelector('#mcod input');if(i)i.focus()},80)}catch(x){CAN.manda=0;CAN.err=err(x);render()}}
 const foco=id=>setTimeout(()=>{const i=document.querySelector('#'+(id||'mcod')+' input')||document.getElementById('rcod2');if(i)i.focus()},80);
 async function cargaSeg(){try{const {data}=await db.auth.mfa.listFactors(),v=(data&&data.totp)||[],r=await fn({accion:'respaldo_estado'});SEG=Object.assign(SEG||{},{ok:1,desde:v[0]?new Date(v[0].created_at).toLocaleDateString('es-MX'):'',quedan:r.quedan,total:r.total})}catch(x){SEG.err=err(x)}if(HOJA==='seg')render()}
 async function segConf(){const c=leerCajas('scod'),e=$('#serr'),b=$('#sgo');if(c.length<6){e.textContent='Escribe los 6 dígitos.';return}b.disabled=true;e.textContent='';
@@ -510,7 +510,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  if(a==='fidon'){HOJA='';render();localStorage.removeItem('ms_fid');FID.ofrecer();return}
  if(a==='fidoff'){localStorage.removeItem('ms_fid');toast(BIO+' desactivado en este dispositivo');render();return}
  if(a==='mver'){mver();return}
- if(a==='mre'){pideCod('correo');return}
+ if(a==='mre'){pideCod('correo',true);return}
  if(a==='rusar'){CAN.paso='rusar';CAN.err='';render();foco();return}
  if(a==='mapp'){CAN.paso='app';CAN.err='';render();foco();return}
  if(a==='tcopia'){const k=(CAN&&CAN.sec)||(SEG&&SEG.n&&SEG.n.sec)||'';try{await navigator.clipboard.writeText(k);toast('Clave copiada')}catch(x){toast(k)}return}
