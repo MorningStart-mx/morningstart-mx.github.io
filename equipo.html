@@ -184,7 +184,7 @@ h1{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:0}
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const ROLES=[['V','Asesor de ventas','Asesores de ventas'],['N','Liner','Liners'],['L','Supervisor de redes','Supervisores de redes'],['J','Gerente de financiamiento','Gerentes de financiamiento'],['F','Representante de financiera','Representantes de financiera'],['C','Capturista','Capturistas'],['R','Recepción','Recepción'],['A','Administración','Administración'],['P','Previas','Previas'],['S','Asesor de servicio','Asesores de servicio'],['G','Gerente','Gerencia']];
+const ROLES=[['V','Asesor de ventas','Asesores de ventas'],['N','Liner','Liners'],['L','Supervisor de redes','Supervisores de redes'],['J','Gerente de financiamiento','Gerentes de financiamiento'],['F','Representante de financiera','Representantes de financiera'],['C','Asesor implant','Asesores implant'],['R','Recepción','Recepción'],['A','Administración','Administración'],['P','Previas','Previas'],['S','Asesor de servicio','Asesores de servicio'],['G','Gerente','Gerencia']];
 const RSV=p=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const RIC={V:RSV('<path d="M5 17h14l-1.5-5.5A2 2 0 0015.6 10H8.4a2 2 0 00-1.9 1.5z"/><circle cx="8" cy="17.5" r="1.6"/><circle cx="16" cy="17.5" r="1.6"/><path d="M9 10l1-3h4l1 3"/>'),
  N:RSV('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M9 14.5l2 2 4-4"/>'),
@@ -208,10 +208,10 @@ const ALM=(()=>{const es=k=>/-auth-token$/.test(k),uid=v=>{try{return JSON.parse
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{lock:async(n,e,fn)=>await fn(),storage:ALM}});
 async function rpc(fn,args){const {data,error}=await db.rpc(fn,args||{});if(error)throw new Error(error.message);return data}
 const QS=new URLSearchParams(location.search),SLUG=QS.get('slug')||'';let AGID=+(QS.get('ag')||0);
-let D={bancos:[],unidades:[],medios:[]},P=[],CODES=[],SOL=[],YOID='',YO=null,CARGANDO=true;
+let D={bancos:[],unidades:[],medios:[]},OPC={},P=[],CODES=[],SOL=[],YOID='',YO=null,CARGANDO=true;
 const HOY=Date.now(),DIA=864e5;
 const fx=t=>t?Date.parse(t):0;
-async function cargar(){const r=await rpc('ms_equipo2',{p_ag:AGID});YOID=r.yo;D=r.datos||D;CODES=r.codigos||[];SOL=r.sol||[];
+async function cargar(){const r=await rpc('ms_equipo2',{p_ag:AGID});try{OPC=(await rpc('ms_ag_opciones',{p_ag:AGID}))||{}}catch(e){OPC={}}YOID=r.yo;D=r.datos||D;CODES=r.codigos||[];SOL=r.sol||[];
  P=(r.personas||[]).map(p=>Object.assign({},p,{nombre:String(p.nombre||'').toUpperCase(),desde:fx(p.desde)||HOY,cambio:fx(p.cambio),fin:Array.isArray(p.fin)?p.fin:[],secc:p.secc&&typeof p.secc==='object'?p.secc:{},
   hist:(p.hist||[]).map(h=>Object.assign({},h,{cuando:fx(h.cuando)}))}));CARGANDO=false}
 async function pinta(){if(vista==='datos')pintaDatos();else pintaEquipo()}
@@ -225,7 +225,8 @@ const fxOn=(rol,k)=>{const s=window.__secc||{};return k in s?!!s[k]:FXD[rol].inc
 const SW=on=>`<i class="sw${on?' on':''}" aria-hidden="true"></i>`;
 const CHV='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 5l5 5-5 5"/></svg>';
 function finBox(rol){let h='';const fr=['F','J','C'].includes(rol);
- if(fr){const f=window.__fin||[],n=f.length,tot=D.bancos.length,ab=window.__finab||!n;
+ if(rol==='J'){window.__fin=D.bancos.slice();h+=`<label class="fl">Financieras</label><div class="swl"><div class="swr"><span><b>Todas las financieras</b><small>El gerente de financiamiento ve todas las solicitudes</small></span></div></div>`}
+ else if(fr){const f=window.__fin||[],n=f.length,tot=D.bancos.length,ab=window.__finab||!n;
   h+=`<label class="fl">Financieras <em>· solo ve las solicitudes y contratos de estas</em></label><div class="swl"><button class="swr swh${ab?' ab':''}" data-a="finab"><span><b>${n?n>=tot?'Todas las financieras':n===1?esc(f[0]):n+' de '+tot+' financieras':'Ninguna todavía'}</b>${n&&n<tot&&n>1?`<small>${esc(f.slice(0,3).join(', '))}${n>3?'…':''}</small>`:''}</span><i class="chv">${CHV}</i></button>
   ${ab?`${rol==='J'?`<button class="swr" data-a="tfinall" role="switch" aria-checked="${n>=tot}"><span><b>Todas</b></span>${SW(n>=tot)}</button>`:''}${D.bancos.map(b=>`<button class="swr" data-a="tfin" data-v="${esc(b)}" role="switch" aria-checked="${f.includes(b)}"><span><b>${esc(b)}</b></span>${SW(f.includes(b))}</button>`).join('')}`:''}</div>${n?'':'<p class="ok" style="color:#b91c1c">Elige al menos una financiera.</p>'}`}
  if(rol==='G')return h+`<label class="fl">Funciones</label><div class="swl"><div class="swr"><span><b>Todas las funciones</b><small>El perfil de Gerente tiene control total de la agencia</small></span></div></div>`;
@@ -298,7 +299,8 @@ function invitar(g){INV=INV||{rol:g||'V',cod:''};if(g)INV.rol=g;const r=INV.rol;
  <p class="ok">Para alguien que ya trabaja aquí, mejor ábrelo en la lista y toca "Generar su código": así conserva su historial.</p>
  <button class="btn osc${r==='G'?' gbtn':''}" data-a="gencod">${r==='G'?(INV.okG?'Sí, generar código de Gerente':'Continuar'):'Generar código'}</button>`}</div></div>`}
 function pintaDatos(){const L=[['bancos','Bancos y financieras','Salen al mandar una solicitud y para asignar a la gente de F&I.'],['unidades','Unidades','Salen en el registro de clientes.'],['medios','Medios de contacto','Cómo llegó el cliente.']];
- $('#datos').innerHTML=
+ $('#datos').innerHTML=`<div class="box"><h3>Funciones de la agencia</h3><p>Reglas que solo aplican en esta agencia. Actívalas si tu forma de trabajar las necesita.</p>
+ <div class="swl"><button class="swr" data-a="opc" data-v="bit_valida" role="switch" aria-checked="${!!OPC.bit_valida}"><span><b>Visto bueno del gerente en entregas</b><small style="display:block;color:var(--m2);font-size:12.5px;margin-top:2px">Las solicitudes de entrega de los asesores le llegan a Previas hasta que el gerente de ventas revisa que la unidad está liquidada y le da su visto bueno.</small></span>${SW(!!OPC.bit_valida)}</button></div></div>`+
  L.map(x=>`<div class="box"><h3>${x[1]} <span style="color:#94a3b8;font-weight:600">· ${D[x[0]].length}</span></h3><p>${x[2]}</p><div class="chips">${D[x[0]].map((n,i)=>`<span>${esc(n)}<button data-a="quita" data-l="${x[0]}" data-i="${i}" aria-label="Quitar ${esc(n)}">×</button></span>`).join('')}</div>
  <form class="add" data-l="${x[0]}"><input placeholder="Agregar…" aria-label="Agregar a ${x[1]}"><button>Agregar</button></form></div>`).join('')}
 /* Mi cuenta (vista del asesor) */
@@ -329,7 +331,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-t
  if(a==='guardar'&&$('#f-rol')&&$('#f-rol').value==='G'&&P.find(x=>x.id==v).rol!=='G'&&!window.__okG){window.__okG=true;toast('⚠ Gerente tiene control total de la agencia. Toca Guardar otra vez para confirmar.');return}
 if(a==='guardar'){window.__okG=false;const p=P.find(x=>x.id==v),r=$('#f-rol').value,nn=$('#f-nom').value.trim().replace(/\s+/g,' ').toUpperCase();let por='';
   if(nn!==p.nombre){const m=nombreOk(nn);if(m)return toast(m);por=$('#f-por').value.trim();if(!por)return toast('Escribe por qué se cambia el nombre.')}
-  const fin=['F','J','C'].includes(r)?(window.__fin||[]).slice():[],secc=r==='G'?{}:Object.assign({},window.__secc),act=!!window.__act;
+  const fin=r==='J'?D.bancos.slice():['F','J','C'].includes(r)?(window.__fin||[]).slice():[],secc=r==='G'?{}:Object.assign({},window.__secc),act=!!window.__act;
   t.disabled=true;hacer('ms_persona_guardar',{p_ag:AGID,p_id:p.id,p_nombre:nn!==p.nombre?nn:'',p_por:por,p_rol:r,p_fin:fin,p_secc:secc,p_activo:act}).then(ok=>{t.disabled=false;if(!ok)return;$('#capa').innerHTML='';
    const q2=Object.assign({},p,{rol:r,fin,activo:act});toast(falta(q2)?'Guardado, pero aún le falta la financiera':(['F','J','C'].includes(r))?'Guardado. En la agencia ya ve: '+finTxt(q2):'Cambios guardados')});return}
  if(a==='tfin'){const f=window.__fin,i=f.indexOf(v);if(i>=0)f.splice(i,1);else f.push(v);finRe();return}
@@ -348,7 +350,7 @@ if(a==='guardar'){window.__okG=false;const p=P.find(x=>x.id==v),r=$('#f-rol').va
  if(a==='desc'){const p=P.find(x=>x.id==v);hacer('ms_quitar',{p_ag:AGID,p_cuenta:p.id},'@'+p.usuario+' quedó desconectado. Su historial se conserva.').then(ok=>{if(ok)$('#capa').innerHTML=''});return}
  if(a==='invitar'){INV=null;invitar(v);return}
  if(a==='irol'){INV.rol=v;INV.okG=false;invitar();return}
- if(a==='gencod'){if(INV.rol==='G'&&!INV.okG){INV.okG=true;invitar();return}INV.okG=false;const fr=['F','J','C'].includes(INV.rol);if(fr&&!(window.__fin||[]).length)return toast('Elige al menos una financiera.');hacer('ms_codigo_crear',{p_ag:AGID,p_rol:INV.rol,p_perfil:null,p_fin:fr?window.__fin.slice():[],p_secc:INV.rol==='G'?{}:Object.assign({},window.__secc)}).then(r=>{if(r&&r.codigo){INV.cod=r.codigo;invitar()}});return}
+ if(a==='gencod'){if(INV.rol==='G'&&!INV.okG){INV.okG=true;invitar();return}INV.okG=false;const fr=['F','J','C'].includes(INV.rol);if(fr&&!(window.__fin||[]).length)return toast('Elige al menos una financiera.');hacer('ms_codigo_crear',{p_ag:AGID,p_rol:INV.rol,p_perfil:null,p_fin:INV.rol==='J'?D.bancos.slice():fr?window.__fin.slice():[],p_secc:INV.rol==='G'?{}:Object.assign({},window.__secc)}).then(r=>{if(r&&r.codigo){INV.cod=r.codigo;invitar()}});return}
  if(a==='otroinv'){INV=null;invitar('V');return}
  if(a==='borcod'){hacer('ms_codigo_borrar',{p_codigo:v},'Código cancelado');return}
  if(a==='apr'){hacer('ms_nombre_aprobar',{p_ag:AGID,p_id:v,p_ok:true},'Nombre actualizado. Se le avisó.');return}
@@ -358,6 +360,7 @@ if(a==='guardar'){window.__okG=false;const p=P.find(x=>x.id==v),r=$('#f-rol').va
  if(a==='rpick'){const p=P.find(x=>x.id==v);$('#r-as').value='@'+p.usuario;$('#r-sel').innerHTML='Elegido: <b>@'+esc(p.usuario)+'</b> · en el expediente saldrá <b>'+esc(p.nombre)+'</b>';return}
  if(a==='toast'){toast(v);return}
  if(a==='wa'||a==='cp'){const c=((t.closest('.ficha')||document).querySelector('.cgen b')||{}).textContent||'';const msg='Te invito a nuestra agencia en Morning Start. Entra a morningstart.mx → Unirme a una agencia y escribe este código: '+c+' (sirve una vez y vence en 48 horas).';if(a==='wa')window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');else navigator.clipboard.writeText(msg).then(()=>toast('Mensaje copiado'),()=>toast(msg));return}
+ if(a==='opc'){const k=t.dataset.v,v=!OPC[k];OPC[k]=v;pintaDatos();rpc('ms_ag_opcion_set',{p_ag:AGID,p_clave:k,p_valor:v}).then(()=>toast(v?'Activado':'Desactivado')).catch(e=>{OPC[k]=!v;pintaDatos();toast(e.message)});return}
  if(a==='quita'){const l=t.dataset.l,n=D[l][+t.dataset.i];const usa=l==='bancos'?P.filter(p=>p.activo&&p.fin.length===1&&p.fin[0]===n).length:0;hacer('ms_datos_set',{p_ag:AGID,p_lista:l,p_valores:D[l].filter((x,i)=>i!==+t.dataset.i)},usa?n+' quitado. '+usa+' persona(s) quedaron sin financiera.':n+' quitado');return}
  if(a==='irEquipo'){ver('equipo');return}if(a==='irDatos'){ver('datos');return}
 });
