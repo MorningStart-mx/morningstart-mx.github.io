@@ -11,8 +11,8 @@
   const ALM=(()=>{const es=k=>/-auth-token$/.test(k),uid=v=>{try{return JSON.parse(v).user.id}catch(e){return ''}};
    try{addEventListener('storage',e=>{if(!e.key||!es(e.key)||!e.newValue)return;const m=uid(sessionStorage.getItem(e.key));if(m&&uid(e.newValue)===m)sessionStorage.setItem(e.key,e.newValue)})}catch(e){}
    return {getItem:k=>{try{const s=sessionStorage.getItem(k);if(s!=null||!es(k))return s;if(sessionStorage.getItem('ms_aparte'))return null;const l=localStorage.getItem(k);if(l!=null)sessionStorage.setItem(k,l);return l}catch(e){return null}},
-    setItem:(k,v)=>{try{sessionStorage.setItem(k,v);localStorage.setItem(k,v)}catch(e){}},
-    removeItem:k=>{try{const s=sessionStorage.getItem(k);sessionStorage.removeItem(k);const l=localStorage.getItem(k);if(l!=null&&(!s||uid(l)===uid(s)))localStorage.removeItem(k)}catch(e){}}}})();
+    setItem:(k,v)=>{try{sessionStorage.setItem(k,v);if(!sessionStorage.getItem('ms_como'))localStorage.setItem(k,v)}catch(e){}},
+    removeItem:k=>{try{const s=sessionStorage.getItem(k);sessionStorage.removeItem(k);if(sessionStorage.getItem('ms_como'))return;const l=localStorage.getItem(k);if(l!=null&&(!s||uid(l)===uid(s)))localStorage.removeItem(k)}catch(e){}}}})();
   
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { lock: candado, storage: ALM } });
 
@@ -430,7 +430,7 @@
     apiSegMarcar: (t, id, ok) => rpc('api_seg_marcar', { p_id: String(id), p_ok: !!ok }),
     apiBitDecidir: (t, id, ok) => rpc('api_bit_decidir', { p_id: String(id), p_ok: !!ok }),
     apiBitVb: (t, id, si) => rpc('api_bit_vb', { p_id: String(id), p_si: !!si }),
-    apiBitBuscar: (t, q) => rpc('api_bit_buscar', { p_q: String(q || '') }),
+    apiBitBuscar: (t, q, mes) => rpc('api_bit_buscar', { p_q: String(q || ''), p_mes: String(mes || '') }),
     apiBitFactSerie: (t, serie) => rpc('api_bit_fact_serie', { p_serie: String(serie || '') }),
     apiBitPlacas: (t, serie, folio) => rpc('api_bit_placas', { p_serie: String(serie || ''), p_folio: String(folio || '') }),
     apiBitGuardar: (t, id, d) => rpc('api_bit_guardar', { p_id: String(id), d: d || {} }),
