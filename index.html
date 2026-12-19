@@ -342,7 +342,7 @@ async function entrarComo(id,u){const ag=MXR.sel;if(!ag)return;MXR.cy=u;render()
  try{const r=await fn({accion:'entrar_como',perfil:id,agencia:ag.id});const ses=r&&r.session;if(!ses)throw new Error('No se pudo entrar como @'+u+'.');
   const K=Object.keys(localStorage).concat(Object.keys(sessionStorage)).find(k=>/^sb-.*-auth-token$/.test(k));if(!K)throw new Error('Tu sesión venció. Vuelve a entrar.');
   Object.keys(sessionStorage).forEach(k=>{if(/-auth-token$/.test(k)||/^(gwm_s|gwm_uid)$/.test(k))sessionStorage.removeItem(k)});
-  sessionStorage.setItem('ms_aparte','1');sessionStorage.setItem('ms_como',JSON.stringify({u:r.usuario||u,n:r.nombre||u,hasta:Date.now()+60*60000,vuelta:location.pathname}));
+  sessionStorage.setItem('ms_aparte','1');sessionStorage.setItem('ms_como',JSON.stringify({u:r.usuario||u,n:r.nombre||u,hasta:Date.now()+60*60000,vuelta:location.pathname+'?volvio=1'}));
   sessionStorage.setItem(K,JSON.stringify(ses));document.body.classList.add('yendo');location.href=urlAg(ag)}
  catch(e){MXR.cy='';render();toast(err(e))}}
 function cabeza(){return `<div class="agh"><div class="top"><img src="ms-logo.png" alt=""><span class="wm">MORNING <b>START</b></span></div>
@@ -526,7 +526,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  if(a==='salir'){if(!FID.get())await db.auth.signOut({scope:'local'});YO=null;HOJA='';VISTA='acceso';TAB='entrar';render();return}
  if(e.target.closest('.tile[data-a="abrir"]')){}
 });
-(async()=>{render();try{const {data}=await db.auth.getSession();if(data.session&&!FID.get())await cargar()}catch(e){}})();
+(async()=>{const volvio=new URLSearchParams(location.search).has('volvio');if(volvio)history.replaceState(null,'',location.pathname);render();try{const {data}=await db.auth.getSession();if(data.session&&(volvio||!FID.get()))await cargar()}catch(e){}})();
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='mzcq'){MXR.cq=e.target.value;const b=$('#mzcol');if(b)b.innerHTML=comoLista()}});
 </script>
 <script>/* Cuenta máster entrando como otra persona: franja para salir */
