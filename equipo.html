@@ -203,8 +203,8 @@ const SUPABASE_URL='https://ufkwvitajxoqfwjfzidf.supabase.co',SUPABASE_KEY='sb_p
 /* Misma sesión que Morning Start (por pestaña) */
 const ALM=(()=>{const es=k=>/-auth-token$/.test(k),uid=v=>{try{return JSON.parse(v).user.id}catch(e){return ''}};
  return {getItem:k=>{try{const s=sessionStorage.getItem(k);if(s!=null||!es(k))return s;if(sessionStorage.getItem('ms_aparte'))return null;const l=localStorage.getItem(k);if(l!=null)sessionStorage.setItem(k,l);return l}catch(e){return null}},
-  setItem:(k,v)=>{try{sessionStorage.setItem(k,v);localStorage.setItem(k,v)}catch(e){}},
-  removeItem:k=>{try{const s=sessionStorage.getItem(k);sessionStorage.removeItem(k);const l=localStorage.getItem(k);if(l!=null&&(!s||uid(l)===uid(s)))localStorage.removeItem(k)}catch(e){}}}})();
+  setItem:(k,v)=>{try{sessionStorage.setItem(k,v);if(!sessionStorage.getItem('ms_como'))localStorage.setItem(k,v)}catch(e){}},
+  removeItem:k=>{try{const s=sessionStorage.getItem(k);sessionStorage.removeItem(k);if(sessionStorage.getItem('ms_como'))return;const l=localStorage.getItem(k);if(l!=null&&(!s||uid(l)===uid(s)))localStorage.removeItem(k)}catch(e){}}}})();
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{lock:async(n,e,fn)=>await fn(),storage:ALM}});
 async function rpc(fn,args){const {data,error}=await db.rpc(fn,args||{});if(error)throw new Error(error.message);return data}
 const QS=new URLSearchParams(location.search),SLUG=QS.get('slug')||'';let AGID=+(QS.get('ag')||0);
@@ -377,5 +377,15 @@ ab.V=true;pintaEquipo();
 }
 
 </script>
+<script>/* Cuenta máster entrando como otra persona: franja para salir */
+(function(){var c;try{c=JSON.parse(sessionStorage.getItem('ms_como')||'null')}catch(e){}if(!c)return;
+ function salir(){try{Object.keys(sessionStorage).forEach(function(k){if(/-auth-token$/.test(k)||/^(ms_como|ms_aparte|gwm_s|gwm_uid)$/.test(k))sessionStorage.removeItem(k)})}catch(e){}location.href=c.vuelta||'/'}
+ if(!c.hasta||Date.now()>c.hasta){salir();return}
+ function pon(){if(document.getElementById('ms-como'))return;var st=document.createElement('style');st.textContent='#ms-como{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99997;display:flex;align-items:center;gap:10px;background:#e8b923;color:#1d1b16;border-radius:999px;padding:5px 5px 5px 14px;font:700 13px system-ui,sans-serif;box-shadow:0 6px 20px #0004;max-width:calc(100vw - 24px);white-space:nowrap}#ms-como svg{width:18px;height:18px;flex:none}#ms-como span{overflow:hidden;text-overflow:ellipsis}#ms-como small{font-weight:600;opacity:.75;margin-left:4px}#ms-como button{border:0;border-radius:999px;background:#1d1b16;color:#fff;font:800 12.5px system-ui,sans-serif;padding:8px 14px;cursor:pointer;flex:none}@media(max-width:1023px){#ms-como{top:auto;bottom:calc(78px + env(safe-area-inset-bottom))}}';document.head.appendChild(st);
+  var b=document.createElement('div');b.id='ms-como';b.setAttribute('role','status');
+  b.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10z"/><circle cx="10" cy="10" r="2.6"/></svg><span>Como <b>@'+String(c.u).replace(/[<>&"]/g,'')+'</b><small id="ms-como-t"></small></span><button type="button">Salir</button>';
+  b.querySelector('button').onclick=salir;document.body.appendChild(b);
+  var t=function(){var m=Math.max(0,Math.ceil((c.hasta-Date.now())/60000));var e=document.getElementById('ms-como-t');if(e)e.textContent=m+' min';if(Date.now()>c.hasta)salir()};t();setInterval(t,20000)}
+ if(document.body)pon();else document.addEventListener('DOMContentLoaded',pon)})();</script>
 </body>
 </html>

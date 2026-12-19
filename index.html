@@ -183,7 +183,19 @@ button,input{font:inherit}
 .hoja{position:relative}.hoja h3{padding-right:44px}.hoja .x2{position:absolute;top:20px;right:20px;border:0;background:#f1f4f9;width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:18px;color:#64748b}
 .pasos{margin:0 0 6px 18px;color:#334155;font-size:14.5px;line-height:1.7}
 .olv{display:block;margin:14px auto 0;border:0;background:none;color:#64748b;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}.olv:hover{color:#0f1b2d}.olv:disabled{opacity:.6;cursor:default}
-.dos2{display:flex;justify-content:space-between}.dos2 .olv{margin:14px 0 0}
+.dos2{display:flex;justify-content:space-between}
+.cpas{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 18px}.cpas span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#eef1f6;color:#94a3b8}.cpas span svg{width:20px;height:20px}.cpas span.on{background:var(--oro);color:#1d1b16}.cpas span.ok{background:#16a34a;color:#fff}.cpas i{width:46px;height:3px;border-radius:2px;background:#e2e8f0}.cpas i.ok{background:#16a34a}.cand h2,.cand .sub{text-align:center}
+.velo{z-index:70}
+.rdemo{background:#fff7e0;border:1px dashed #f5a524;color:#7a5200;border-radius:12px;padding:10px 12px;font-size:13px;text-align:center;margin:-4px 0 16px}.rdemo b{letter-spacing:.18em;font-size:16px}
+.tpas{list-style:none;counter-reset:t;margin:4px 0 10px;padding:0;display:grid;gap:16px}.tpas li{counter-increment:t;position:relative;padding-left:38px;display:grid;gap:6px;min-width:0}.tpas li:before{content:counter(t);position:absolute;left:0;top:-1px;width:26px;height:26px;border-radius:50%;background:#071229;color:#ffcf6b;font-weight:800;font-size:13px;display:grid;place-items:center}
+.tpas b{font-size:15px}.tpas span,.tnota{font-size:13px;color:#64748b;line-height:1.45}.tpas .cod{justify-content:flex-start;margin:6px 0 0;gap:6px}.tpas .cod input{width:40px;height:54px;font-size:22px}
+.tqr{width:184px;height:184px;border:1px solid var(--line);border-radius:14px;padding:6px;background:#fff;margin-top:4px}
+.tcla{display:flex;align-items:center;gap:8px;background:#f1f4f9;border-radius:12px;padding:8px 8px 8px 12px;max-width:100%}.tcla code{flex:1;min-width:0;font-size:13px;font-weight:700;letter-spacing:.04em;word-break:break-all;color:var(--tx);font-family:inherit}
+.tcla .pvic{border:0;background:#fff;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;cursor:pointer;color:var(--tx);flex:none}.tcla .pvic svg{width:17px;height:17px}
+.tabre{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin:2px 0}.tabre svg{width:18px;height:18px}
+.tres{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}.tres span{background:#f1f4f9;border-radius:10px;padding:10px;text-align:center;font-weight:800;font-size:15px;letter-spacing:.08em;color:var(--tx)}
+.tcop{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;font-weight:700;cursor:pointer;color:var(--tx);margin-bottom:12px}.tcop svg{width:17px;height:17px}
+@media(max-width:380px){.tpas .cod input{width:36px;height:50px}}.dos2 .olv{margin:14px 0 0}
 .cod input{background:#fbfcfe}
 .mi .x.cod1{color:#f5a524}.mi .x.cod1:hover{background:rgba(245,165,36,.15);color:#ffcf6b}
 .cta{display:flex;align-items:center;gap:14px;margin-bottom:16px}.av.big{width:58px;height:58px;font-size:20px;flex:none}.cta small{color:#64748b;font-size:13.5px}
@@ -193,7 +205,12 @@ body.yendo #raiz{visibility:hidden}body.yendo{background:#071229 url(ms-logo.png
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"><\/script>')</script>
-<style>html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports(overflow:clip){html,body{overflow-x:clip}}body{-webkit-text-size-adjust:100%;touch-action:manipulation}</style></head>
+<style>html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports(overflow:clip){html,body{overflow-x:clip}}body{-webkit-text-size-adjust:100%;touch-action:manipulation}</style><style>
+.mxco p.leg{margin:14px 4px 4px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;text-align:left}
+.mxco .op .av{width:40px;height:40px;flex:none;font-size:14px}.mxco .op small{display:block}
+#mzcol{max-height:min(52vh,460px);overflow:auto;margin:6px -6px 0;padding:0 6px}
+</style>
+</head>
 <body>
 <div id="raiz"></div>
 <script>
@@ -203,8 +220,8 @@ const SUPABASE_URL='https://ufkwvitajxoqfwjfzidf.supabase.co',SUPABASE_KEY='sb_p
 const ALM=(()=>{const es=k=>/-auth-token$/.test(k),uid=v=>{try{return JSON.parse(v).user.id}catch(e){return ''}};
  try{addEventListener('storage',e=>{if(!e.key||!es(e.key)||!e.newValue)return;const m=uid(sessionStorage.getItem(e.key));if(m&&uid(e.newValue)===m)sessionStorage.setItem(e.key,e.newValue)})}catch(e){}
  return {getItem:k=>{try{const s=sessionStorage.getItem(k);if(s!=null||!es(k))return s;if(sessionStorage.getItem('ms_aparte'))return null;const l=localStorage.getItem(k);if(l!=null)sessionStorage.setItem(k,l);return l}catch(e){return null}},
-  setItem:(k,v)=>{try{sessionStorage.setItem(k,v);localStorage.setItem(k,v)}catch(e){}},
-  removeItem:k=>{try{const s=sessionStorage.getItem(k);sessionStorage.removeItem(k);const l=localStorage.getItem(k);if(l!=null&&(!s||uid(l)===uid(s)))localStorage.removeItem(k)}catch(e){}}}})();
+  setItem:(k,v)=>{try{sessionStorage.setItem(k,v);if(!sessionStorage.getItem('ms_como'))localStorage.setItem(k,v)}catch(e){}},
+  removeItem:k=>{try{const s=sessionStorage.getItem(k);sessionStorage.removeItem(k);if(sessionStorage.getItem('ms_como'))return;const l=localStorage.getItem(k);if(l!=null&&(!s||uid(l)===uid(s)))localStorage.removeItem(k)}catch(e){}}}})();
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{lock:async(n,e,fn)=>await fn(),storage:ALM}});
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const I=p=>'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
@@ -222,10 +239,11 @@ const IC={user:I('<circle cx="10" cy="7" r="3.3"/><path d="M3.5 17a6.5 6.5 0 011
 const ROLES=[['V','Asesor',IC.user],['R','Recepción',I('<path d="M3 16h14M5 16V9h10v7M8 9V6h4v3"/>')],['F','Financiamiento',I('<rect x="3" y="5" width="14" height="10" rx="2"/><path d="M3 9h14"/>')],
  ['A','Administración',I('<path d="M6 3h6l3 3v11H6zM9 9h4M9 12h4"/>')],['P','Postventa',I('<path d="M12.5 4.5a3.5 3.5 0 00-4.6 4.4L3.5 13.3l3.2 3.2 4.4-4.4a3.5 3.5 0 004.4-4.6l-2 2-2-.5-.5-2z"/>')],['G','Gerente',IC.estrella]];
 let REG=null,REC=null,REL=0;
-let YO=null,VISTA='acceso',TAB='entrar',AG=null,EQ=null,HOJA='',INV={rol:'V',modo:'nuevo',perfil:'',cod:null};
+let CAN=null,SEG=null,MXR={ag:null,cg:null,cq:'',cy:'',sel:null};let YO=null,VISTA='acceso',TAB='entrar',AG=null,EQ=null,HOJA='',INV={rol:'V',modo:'nuevo',perfil:'',cod:null};
 const iniciales=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
 const err=e=>{const m=String(e&&e.message||e||'');
  if(/Invalid login/i.test(m))return 'Usuario o contraseña incorrectos.';
+ if(/TOTP|invalid.*code|code.*invalid/i.test(m))return 'El código no coincide. Revisa tu app e intenta otra vez.';
  if(/already registered/i.test(m))return 'Ese usuario ya existe. Elige otro.';
  if(/not confirmed/i.test(m))return 'Tu cuenta aún no está activa. Avísale al administrador de Morning Start.';
  if(/Password should be/i.test(m))return 'La contraseña debe tener al menos 6 caracteres.';
@@ -260,8 +278,8 @@ function vAcceso(){const f=FID.get();return `<div class="app"><section class="ma
   <div class="pts"><div class="pt"><i>${IC.estrella}</i>Hecha para agencias</div><div class="pt"><i>${IC.campana}</i>Avisos al instante</div><div class="pt"><i>${IC.lock}</i>Datos protegidos</div></div></div>
  <div class="pie">© 2026 Morning Start · morningstart.mx</div></section>
  <section class="acc"><div class="card">
-  <div class="tabs"><button data-a="tab" data-v="entrar" class="${TAB==='entrar'?'on':''}">Entrar</button><button data-a="tab" data-v="crear" class="${TAB==='crear'?'on':''}">Crear cuenta</button></div>
-  ${TAB==='entrar'&&REC?vRecuperar():TAB==='crear'&&REG&&REG.paso==='codigo'?vVerificar():TAB==='entrar'?`<form id="fe"><h2>Bienvenido</h2><p class="sub">Entra para ver tus agencias.</p>
+  ${CAN?'':`<div class="tabs"><button data-a="tab" data-v="entrar" class="${TAB==='entrar'?'on':''}">Entrar</button><button data-a="tab" data-v="crear" class="${TAB==='crear'?'on':''}">Crear cuenta</button></div>`}
+  ${CAN?vCandado():TAB==='entrar'&&REC?vRecuperar():TAB==='crear'&&REG&&REG.paso==='codigo'?vVerificar():TAB==='entrar'?`<form id="fe"><h2>Bienvenido</h2><p class="sub">Entra para ver tus agencias.</p>
    <div class="f">${IC.user}<input id="lu" placeholder="Usuario" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
    <div class="f">${IC.lock}<input id="lp" type="password" placeholder="Contraseña" autocomplete="current-password"></div>
    <div class="err" id="le"></div>
@@ -292,6 +310,41 @@ function vRecuperar(){return REC.paso==='dato'?`<form id="fr"><h2>Recupera tu ac
  ${cajas('rcod')}<div class="f">${IC.lock}<input id="rp" type="password" placeholder="Contraseña nueva (mínimo 6)" autocomplete="new-password"></div>
  <div class="err" id="re"></div><button class="btn osc" id="rb" type="submit">GUARDAR Y ENTRAR</button>
  <div class="dos2"><button type="button" class="olv" data-a="rreenviar" id="rre">Reenviar código</button><button type="button" class="olv" data-a="regresar">Regresar</button></div></form>`}
+const ICAPP='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5l6 2.3v4.6c0 3.9-2.6 6.6-6 8.1-3.4-1.5-6-4.2-6-8.1V4.8z"/><path d="M7.4 10.2l1.9 1.9 3.4-3.6"/></svg>',ICOK='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5l3.2 3.2L15 7"/></svg>';
+const clave=k=>String(k||'').replace(/(.{4})/g,'$1 ').trim();
+function bloqueQR(c,id){const tel=matchMedia('(max-width:760px)').matches;return `<ol class="tpas"><li><b>Instala Microsoft Authenticator</b><span>Es gratis en App Store y Google Play. No necesitas cuenta de Microsoft: al abrirla puedes saltar el inicio de sesión.</span></li>
+ <li><b>${tel?'Agrega Morning Start a tu app':'Escanea este código con tu app'}</b>${tel?`<a class="btn osc tabre" href="${esc(c.uri)}">${ICAPP}ABRIR EN MI APP</a><span>Si no se abre, copia la clave y pégala en Microsoft Authenticator: toca + › Otra cuenta (Google, Facebook, etc.) › Escribir código manualmente.</span>`:`<span>En Microsoft Authenticator toca + › Otra cuenta (Google, Facebook, etc.) y escanea el código.</span><img class="tqr" src="${esc(c.qr)}" alt="Código QR para Microsoft Authenticator">`}
+  <div class="tcla"><code>${esc(clave(c.sec))}</code><button type="button" class="pvic" data-a="tcopia" title="Copiar clave" aria-label="Copiar clave">${IC.copiar}</button></div>
+  <small class="tnota">¿La vas a usar en dos aparatos, como iPhone y iPad? Agrega esta misma clave en los dos.</small></li>
+ <li><b>Escribe el código de 6 dígitos que te muestra</b>${cajas(id)}</li></ol>`}
+function vCandado(){const c=CAN,p=c.paso,dos=p!=='correo';let h;
+ if(p==='correo')h=`<h2>Revisa tu correo</h2><p class="sub">Tu cuenta máster tiene doble candado. ${c.manda?'Mandando el código…':'Escribe el código de 6 dígitos que te mandamos a <b>'+esc(c.a||'tu correo')+'</b>.'}</p>${c.demo?`<p class="rdemo">Réplica: aquí no se mandan correos. Tu código es <b>${esc(c.demo)}</b></p>`:''}${cajas('mcod')}`;
+ else if(p==='alta')h=`<h2>Activa Microsoft Authenticator</h2><p class="sub">${c.nota?esc(c.nota)+' ':''}Solo se hace una vez. Así nadie entra a tu cuenta máster sin tu teléfono, aunque sepa tu contraseña.</p>${bloqueQR(c,'mcod')}`;
+ else if(p==='resp')h=`<h2>Guarda tus códigos de respaldo</h2><p class="sub">Si pierdes tu teléfono, cada código te deja entrar una sola vez. Guárdalos fuera de tu celular: en papel o en otro lugar seguro.</p>
+  <div class="tres">${(c.cods||[]).map(x=>`<span>${esc(x)}</span>`).join('')}</div><button type="button" class="tcop" data-a="rcopia">${IC.copiar}Copiar los códigos</button>`;
+ else if(p==='app')h=`<h2>Abre Microsoft Authenticator</h2><p class="sub">Escribe el código de 6 dígitos que aparece en <b>Morning Start</b>. Cambia cada 30 segundos.</p>${cajas('mcod')}`;
+ else h=`<h2>Usa un código de respaldo</h2><p class="sub">Escribe uno de los códigos que guardaste. Después registras tu app en el teléfono nuevo.</p><div class="f">${IC.lock}<input id="rcod2" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9"></div>`;
+ const bt=p==='correo'?'SIGUIENTE':p==='alta'?'ACTIVAR':p==='resp'?'YA LOS GUARDÉ':p==='rusar'?'CONTINUAR':'ENTRAR';
+ const pie=p==='correo'?`<button type="button" class="olv" data-a="mre" id="mre">Reenviar código</button>`:p==='app'?`<button type="button" class="olv" data-a="rusar">Perdí mi teléfono</button>`:p==='rusar'?`<button type="button" class="olv" data-a="mapp">Regresar</button>`:'<span></span>';
+ return `<div class="cand"><div class="cpas" aria-label="Paso ${dos?2:1} de 2"><span class="${dos?'ok':'on'}">${dos?ICOK:IC.correo}</span><i class="${dos?'ok':''}"></i><span class="${dos?'on':''}">${ICAPP}</span></div>
+ ${h}<div class="err" id="me" style="text-align:center">${esc(c.err||'')}</div>
+ <button class="btn osc" id="mb" data-a="mver"${c.manda?' disabled':''}>${bt}${IC.flecha}</button>
+ <div class="dos2">${pie}<button type="button" class="olv" data-a="msal">Salir</button></div></div>`}
+/* ---------- Cuenta máster ---------- */
+function vMaster(){const L=MXR.ag;return `<div class="ag">${cabeza()}<div class="agb"><h1>Cuenta máster</h1><p>Toca una agencia para entrar como cualquier persona de su equipo.</p>
+ <div class="grid">${!L?'<p>Cargando…</p>':L.length?L.map(a=>`<div class="tile" data-a="mxag" data-id="${a.id}"><div class="ico"><img src="${esc(a.logo||'ms-logo.png')}" alt="" onerror="this.src='ms-logo.png'"></div>
+  <b>${esc(a.nombre)}</b><small>${a.personas} ${a.personas===1?'persona':'personas'}${a.ciudad?' · '+esc(a.ciudad):''}</small></div>`).join(''):'<p>Todavía no hay agencias.</p>'}</div></div></div>`}
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function comoLista(){if(MXR.cy)return `<p class="sub">Entrando como @${esc(MXR.cy)}…</p>`;if(!MXR.cg)return '<p class="sub">Cargando…</p>';
+ const q=norm(MXR.cq),L=MXR.cg.filter(x=>!q||norm([x.n,x.u,x.rol].join(' ')).includes(q));if(!L.length)return '<p class="sub">Nadie con ese nombre.</p>';
+ let h='',ar='';L.forEach(x=>{if(x.area!==ar){ar=x.area;h+=`<p class="leg">${esc(ar)}</p>`}h+=`<div class="op" data-a="comosi" data-id="${esc(x.id)}" data-u="${esc(x.u)}"><span class="av">${esc(iniciales(x.n))}</span><div><b>${esc(x.n)}</b><small>@${esc(x.u)} · ${esc(x.rol)}</small></div></div>`});return h}
+async function entrarComo(id,u){const ag=MXR.sel;if(!ag)return;MXR.cy=u;render();
+ try{const r=await fn({accion:'entrar_como',perfil:id,agencia:ag.id});const ses=r&&r.session;if(!ses)throw new Error('No se pudo entrar como @'+u+'.');
+  const K=Object.keys(localStorage).concat(Object.keys(sessionStorage)).find(k=>/^sb-.*-auth-token$/.test(k));if(!K)throw new Error('Tu sesión venció. Vuelve a entrar.');
+  Object.keys(sessionStorage).forEach(k=>{if(/-auth-token$/.test(k)||/^(gwm_s|gwm_uid)$/.test(k))sessionStorage.removeItem(k)});
+  sessionStorage.setItem('ms_aparte','1');sessionStorage.setItem('ms_como',JSON.stringify({u:r.usuario||u,n:r.nombre||u,hasta:Date.now()+60*60000,vuelta:location.pathname}));
+  sessionStorage.setItem(K,JSON.stringify(ses));document.body.classList.add('yendo');location.href=urlAg(ag)}
+ catch(e){MXR.cy='';render();toast(err(e))}}
 function cabeza(){return `<div class="agh"><div class="top"><img src="ms-logo.png" alt=""><span class="wm">MORNING <b>START</b></span></div>
  <div class="yo"><div><b>${esc(YO.nombre)}</b><small>@${esc(YO.usuario)}</small></div><button class="salir" data-a="cuenta" title="Mi cuenta"><span class="av">${esc(iniciales(YO.nombre))}</span></button></div></div>`}
 function vAgencias(){const L=YO.agencias||[];return `<div class="ag">${cabeza()}<div class="agb">
@@ -326,9 +379,19 @@ function vHoja(){if(!HOJA)return '';let h='';
   <div class="ctd">${YO.telefono?`<div><i>${IC.tel}</i>${esc(YO.telefono.replace(/(\d{3})(\d{3})(\d{4})/,'$1 $2 $3'))}</div>`:''}${YO.correo?`<div><i>${IC.correo}</i>${esc(tap(YO.correo))}</div>`:''}</div>
   ${f&&f.u===YO.usuario?`<div class="op" data-a="fidoff"><i>${IC.fid}</i><div><b>${BIO} activado</b><small>Toca para desactivarlo en este dispositivo</small></div></div>`:PUEDE?`<div class="op" data-a="fidon"><i>${IC.fid}</i><div><b>Entrar con ${BIO}</b><small>Activarlo en este dispositivo</small></div></div>`:''}
   <div class="op" data-a="minom"><i>${IC.user}</i><div><b>Mi nombre completo</b><small>Es el que sale en expedientes, facturas y recibos</small></div></div>
+  ${YO.master?`<div class="op" data-a="seg"><i>${ICAPP}</i><div><b>Seguridad</b><small>Microsoft Authenticator y códigos de respaldo</small></div></div>`:''}
   <div class="op" data-a="otra"><i>${IC.equipo}</i><div><b>Usar otra cuenta en esta pestaña</b><small>Tu sesión sigue abierta en las demás pestañas</small></div></div>
   <button class="btn rojo" data-a="salir">${IC.salir}CERRAR SESIÓN</button>
   ${f&&f.u===YO.usuario?'<p class="leg">Con '+BIO+' activado tu sesión se queda guardada en este dispositivo para volver a entrar.</p>':''}`}
+ if(HOJA==='seg'){const S=SEG||{};h=`<button class="x2" data-a="cerrar">×</button><h3>Seguridad</h3><p>Tu cuenta máster pide tu contraseña, un código de tu correo y el código de Microsoft Authenticator.</p>
+  ${S.ok?`<div class="op" data-a="segqr"><i>${ICAPP}</i><div><b>Cambiar de teléfono o agregar aparato</b><small>${S.desde?'App activa desde '+esc(S.desde)+'. ':''}Genera una clave nueva; la anterior deja de servir.</small></div></div>
+  <div class="op" data-a="segresp"><i>${IC.lock}</i><div><b>Códigos de respaldo</b><small>${S.total?'Te quedan '+S.quedan+' de '+S.total+'. ':''}Toca para generar nuevos; los anteriores dejan de servir.</small></div></div>`:`<p class="sub">${S.err?esc(S.err):'Cargando…'}</p>`}`}
+ if(HOJA==='segqr'){const n=SEG.n;h=`<button class="x2" data-a="segvolver">×</button><h3>Agrega tu app de nuevo</h3><p>Agrega esta clave en todos los aparatos que quieras usar. Cuando confirmes, la anterior deja de servir.</p>
+  ${n?bloqueQR(n,'scod'):`<p class="sub">${SEG.err?esc(SEG.err):'Preparando la clave…'}</p>`}<div class="err" id="serr" style="text-align:center"></div>${n?'<button class="btn osc" id="sgo" data-a="segconf">CONFIRMAR</button>':''}`}
+ if(HOJA==='segresp'){h=`<button class="x2" data-a="segvolver">×</button><h3>Códigos de respaldo nuevos</h3><p>Los anteriores ya no sirven. Cada uno te deja entrar una vez si no tienes tu teléfono.</p>
+  ${SEG.cods?`<div class="tres">${SEG.cods.map(x=>`<span>${esc(x)}</span>`).join('')}</div><button type="button" class="tcop" data-a="rcopia">${IC.copiar}Copiar los códigos</button><button class="btn osc" data-a="segvolver" style="margin-top:14px">YA LOS GUARDÉ</button>`:`<p class="sub">${SEG.err?esc(SEG.err):'Generando…'}</p>`}`}
+ if(HOJA==='como'){const a=MXR.sel||{};h=`<button class="x2" data-a="cerrar">×</button><div class="mxco"><h3>Entrar como…</h3><p>Abres ${esc(a.nombre||'la agencia')} con la cuenta de esa persona y puedes hacer todo lo que ella hace. Sus cambios quedan a su nombre; en el registro queda que fuiste tú. Se cierra solo en 1 hora.</p>
+  <div class="f">${IC.user}<input id="mzcq" placeholder="Buscar nombre, usuario o puesto" autocomplete="off" value="${esc(MXR.cq)}"></div><div id="mzcol">${comoLista()}</div></div>`}
  if(HOJA==='nombre'){const m=window.MINOM;h=`<button class="x2" data-a="cerrar">×</button><h3>Mi nombre completo</h3>`+(!m?'<p>Cargando…</p>':m.sol?`<p>Pediste cambiarlo a <b>${esc(m.sol.nuevo)}</b>. Tu gerente lo tiene que aprobar.</p>`:
   `<p>${m.libre?'Puedes corregirlo tú una vez en tu primera semana.':'Tu gerente revisa y aprueba la corrección.'}</p><div class="f">${IC.user}<input id="mn-n" value="${esc(m.nombre)}" maxlength="80"></div><div class="f">${IC.correo}<input id="mn-m" placeholder="¿Qué está mal? Ej. me faltaba el segundo apellido" maxlength="150"></div><button class="btn" data-a="minomok">${m.libre?'Guardar mi nombre':'Mandar a mi gerente'}</button>`)+(m&&m.hist&&m.hist.length?'<p class="leg">'+m.hist.map(x=>esc(x.de)+' → <b>'+esc(x.a)+'</b>').join('<br>')+'</p>':'')}
  if(HOJA==='inv'){const e=EQ,k=INV.cod;h=`<button class="x2" data-a="cerrar">×</button><h3>Invitar a tu equipo</h3>`+(k?`<p>Listo. Este código solo sirve una vez y vence en 48 horas.</p>
@@ -341,15 +404,39 @@ function vHoja(){if(!HOJA)return '';let h='';
   `<div class="err" id="ierr"></div><button class="btn osc" data-a="gencod">GENERAR CÓDIGO</button>`)}
  return `<div class="velo" data-a="fondo"><div class="hoja">${h}</div></div>`}
 
-function render(){const r=$('#raiz');r.innerHTML=(VISTA==='acceso'?vAcceso():VISTA==='agencias'?vAgencias():vEquipo())+vHoja();
+function render(){const r=$('#raiz');r.innerHTML=(VISTA==='acceso'?vAcceso():VISTA==='master'?vMaster():VISTA==='agencias'?vAgencias():vEquipo())+vHoja();
  if(HOJA==='cod'){const b=document.querySelector('#codb input');if(b)setTimeout(()=>b.focus(),60)}}
 
 /* ---------- Acciones ---------- */
-async function cargar(){try{YO=await rpc('ms_yo');const vu=new URLSearchParams(location.search).get('volver');if(vu){const g=YO.agencias.find(x=>x.slug===vu);if(g){document.body.classList.add('yendo');location.replace(urlAg(g));return}history.replaceState(null,'',location.pathname)}VISTA='agencias';HOJA='';render();const q=new URLSearchParams(location.search).get('equipo');if(q){history.replaceState(null,'',location.pathname);const g=YO.agencias.find(x=>x.slug===q&&x.rol==='G');if(g){AG=g;verEquipo()}}}catch(e){await db.auth.signOut({scope:'local'});VISTA='acceso';render();const l=$('#le');if(l)l.textContent=err(e)}}
+async function cargar(){try{YO=await rpc('ms_yo');if(YO.master&&!YO.candado){if(!CAN){CAN={paso:'correo'};VISTA='acceso';pideCod('correo')}else render();return}CAN=null;
+ if(YO.master){VISTA='master';HOJA='';render();rpc('ms_master_agencias').then(L=>{MXR.ag=L||[];render()}).catch(e=>{MXR.ag=[];toast(err(e));render()});return}
+ const vu=new URLSearchParams(location.search).get('volver');if(vu){const g=YO.agencias.find(x=>x.slug===vu);if(g){document.body.classList.add('yendo');location.replace(urlAg(g));return}history.replaceState(null,'',location.pathname)}VISTA='agencias';HOJA='';render();const q=new URLSearchParams(location.search).get('equipo');if(q){history.replaceState(null,'',location.pathname);const g=YO.agencias.find(x=>x.slug===q&&x.rol==='G');if(g){AG=g;verEquipo()}}}catch(e){await db.auth.signOut({scope:'local'});VISTA='acceso';render();const l=$('#le');if(l)l.textContent=err(e)}}
 async function entrar(ev){ev.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value,b=$('#lb');$('#le').textContent='';
  if(!u||!p){$('#le').textContent='Escribe tu usuario y contraseña.';return}b.disabled=true;b.textContent='ENTRANDO…';
  const {error}=await db.auth.signInWithPassword({email:u+DOM,password:p});if(error){b.disabled=false;b.textContent='ENTRAR';$('#le').textContent=err(error);return}
  await cargar();FID.ofrecer()}
+async function pideCod(canal){canal='correo';CAN.paso=canal;CAN.manda=1;CAN.err='';render();try{const r=await fn({accion:'master_codigo',canal});CAN.a=r.a;CAN.demo=r.demo||'';CAN.manda=0;render();espera('mre');setTimeout(()=>{const i=document.querySelector('#mcod input');if(i)i.focus()},80)}catch(x){CAN.manda=0;CAN.err=err(x);render()}}
+const foco=id=>setTimeout(()=>{const i=document.querySelector('#'+(id||'mcod')+' input')||document.getElementById('rcod2');if(i)i.focus()},80);
+async function cargaSeg(){try{const {data}=await db.auth.mfa.listFactors(),v=(data&&data.totp)||[],r=await fn({accion:'respaldo_estado'});SEG=Object.assign(SEG||{},{ok:1,desde:v[0]?new Date(v[0].created_at).toLocaleDateString('es-MX'):'',quedan:r.quedan,total:r.total})}catch(x){SEG.err=err(x)}if(HOJA==='seg')render()}
+async function segConf(){const c=leerCajas('scod'),e=$('#serr'),b=$('#sgo');if(c.length<6){e.textContent='Escribe los 6 dígitos.';return}b.disabled=true;e.textContent='';
+ try{const {error}=await db.auth.mfa.challengeAndVerify({factorId:SEG.n.fid,code:c});if(error)throw error;const {data}=await db.auth.mfa.listFactors();for(const f of ((data&&data.all)||[]).filter(f=>f.id!==SEG.n.fid))await db.auth.mfa.unenroll({factorId:f.id});
+  SEG.n=null;HOJA='seg';render();cargaSeg();toast('Listo. Ya solo sirve la clave nueva.')}
+ catch(x){b.disabled=false;e.textContent=err(x);document.querySelectorAll('#scod input').forEach(i=>i.value='');foco('scod')}}
+async function pasoApp(){const {data,error}=await db.auth.mfa.listFactors();if(error)throw error;const v=(data&&data.totp)||[];CAN.err='';CAN.manda=0;
+ if(v.length){CAN.paso='app';CAN.fids=v.map(f=>f.id);render();foco()}else await altaApp()}
+async function nuevoFactor(){const {data:l}=await db.auth.mfa.listFactors();for(const f of ((l&&l.all)||[]).filter(f=>f.status!=='verified'))await db.auth.mfa.unenroll({factorId:f.id});
+ const {data,error}=await db.auth.mfa.enroll({factorType:'totp',friendlyName:'Morning Start '+Date.now(),issuer:'Morning Start'});if(error)throw error;return {fid:data.id,qr:data.totp.qr_code,sec:data.totp.secret,uri:data.totp.uri}}
+async function altaApp(nota){Object.assign(CAN,await nuevoFactor(),{paso:'alta',nota:nota||'',err:''});render();foco()}
+async function mver(){const p=CAN.paso,e=$('#me'),b=$('#mb');e.textContent='';
+ if(p==='resp'){b.disabled=true;await cargar();if(VISTA==='master')toast('Listo, tu cuenta máster quedó protegida.');return}
+ if(p==='rusar'){const c=(($('#rcod2')||{}).value||'').trim();if(c.replace(/[^a-z0-9]/gi,'').length<8)return e.textContent='Escribe el código completo (8 letras y números).';b.disabled=true;
+  try{const r=await fn({accion:'respaldo_usar',codigo:c});await altaApp('Código aceptado. Te quedan '+r.quedan+'.')}catch(x){b.disabled=false;e.textContent=err(x)}return}
+ const c=leerCajas('mcod');if(c.length<6)return e.textContent='Escribe los 6 dígitos.';b.disabled=true;
+ try{if(p==='correo'){await fn({accion:'master_ok',canal:'correo',codigo:c});await pasoApp();return}
+  if(p==='alta'){const {error}=await db.auth.mfa.challengeAndVerify({factorId:CAN.fid,code:c});if(error)throw error;const r=await fn({accion:'respaldo_nuevos'});CAN.paso='resp';CAN.cods=r.codigos;CAN.err='';render();return}
+  let ok=false,ult=null;for(const id of CAN.fids||[]){const {error}=await db.auth.mfa.challengeAndVerify({factorId:id,code:c});if(!error){ok=true;break}ult=error}if(!ok)throw ult||new Error('TOTP');
+  await cargar();if(VISTA==='master')toast('Listo, candado abierto.')}
+ catch(x){b.disabled=false;e.textContent=err(x);document.querySelectorAll('#mcod input').forEach(i=>i.value='');foco()}}
 async function fn(body){const {data,error}=await db.functions.invoke('ms-correo',{body});if(error)throw new Error('Sin conexión. Intenta de nuevo.');if(data&&data.error)throw new Error(data.error);return data}
 let tRe=0;function espera(id){REL=Date.now()+60000;clearInterval(tRe);tRe=setInterval(()=>{const b=document.getElementById(id);const s=Math.ceil((REL-Date.now())/1000);if(!b){return}if(s<=0){b.disabled=false;b.textContent='Reenviar código';clearInterval(tRe)}else{b.disabled=true;b.textContent='Reenviar en '+s+' s'}},500)}
 async function crear(ev){ev.preventDefault();const n=$('#cn').value.trim().replace(/\s+/g,' '),t=$('#ct').value.replace(/\D/g,''),u=$('#cu').value.trim().toLowerCase(),c=$('#cc').value.trim().toLowerCase(),p=$('#cp').value,e=$('#ce'),b=$('#cb');e.textContent='';
@@ -384,7 +471,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='fe')entrar(e);if(e.targ
 document.addEventListener('input',e=>{if(e.target.id==='cu')revisaUsr();if(e.target.id==='ct'){const d=e.target.value.replace(/\D/g,'').slice(0,10);e.target.value=d.replace(/(\d{3})(\d{0,3})(\d{0,4})/,(m,a,b,c)=>[a,b,c].filter(Boolean).join(' '))}
  const cb=e.target.closest&&e.target.closest('.cod');if(cb){const L=[...cb.querySelectorAll('input')],i=+e.target.dataset.i,v=e.target.value.replace(cb.id==='codb'?/[^a-z0-9]/gi:/\D/g,'').toUpperCase();
   if(v.length>1){v.slice(0,6-i).split('').forEach((ch,k)=>{if(L[i+k])L[i+k].value=ch});(L[Math.min(5,i+v.length)]||L[5]).focus()}
-  else{e.target.value=v;if(v&&L[i+1])L[i+1].focus()}if(L.every(x=>x.value)){if(cb.id==='codb')unirme();else if(cb.id==='vcod')verificar();else if(cb.id==='rcod'){const p=$('#rp');if(p)p.focus()}}}});
+  else{e.target.value=v;if(v&&L[i+1])L[i+1].focus()}if(L.every(x=>x.value)){if(cb.id==='codb')unirme();else if(cb.id==='vcod')verificar();else if(cb.id==='mcod')mver();else if(cb.id==='scod')segConf();else if(cb.id==='rcod'){const p=$('#rp');if(p)p.focus()}}}});
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('.cod')&&e.key==='Backspace'&&!e.target.value){const p=e.target.previousElementSibling;if(p){p.focus();p.value=''}}});
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
  if(a==='fondo'){if(e.target===t){HOJA='';render()}return}
@@ -421,10 +508,36 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  if(a==='otra'){try{sessionStorage.setItem('ms_aparte','1');Object.keys(sessionStorage).filter(k=>/-auth-token$/.test(k)).forEach(k=>sessionStorage.removeItem(k))}catch(x){}location.href=location.pathname;return}
  if(a==='fidon'){HOJA='';render();localStorage.removeItem('ms_fid');FID.ofrecer();return}
  if(a==='fidoff'){localStorage.removeItem('ms_fid');toast(BIO+' desactivado en este dispositivo');render();return}
+ if(a==='mver'){mver();return}
+ if(a==='mre'){pideCod('correo');return}
+ if(a==='rusar'){CAN.paso='rusar';CAN.err='';render();foco();return}
+ if(a==='mapp'){CAN.paso='app';CAN.err='';render();foco();return}
+ if(a==='tcopia'){const k=(CAN&&CAN.sec)||(SEG&&SEG.n&&SEG.n.sec)||'';try{await navigator.clipboard.writeText(k);toast('Clave copiada')}catch(x){toast(k)}return}
+ if(a==='rcopia'){const L=((CAN&&CAN.cods)||(SEG&&SEG.cods)||[]).join('\n');try{await navigator.clipboard.writeText('Morning Start · códigos de respaldo\n'+L);toast('Códigos copiados')}catch(x){toast('No se pudo copiar')}return}
+ if(a==='seg'){HOJA='seg';SEG={};render();cargaSeg();return}
+ if(a==='segqr'){HOJA='segqr';SEG.n=null;SEG.err='';render();try{SEG.n=await nuevoFactor()}catch(x){SEG.err=err(x)}render();foco('scod');return}
+ if(a==='segconf'){segConf();return}
+ if(a==='segresp'){HOJA='segresp';SEG.cods=null;SEG.err='';render();try{SEG.cods=(await fn({accion:'respaldo_nuevos'})).codigos}catch(x){SEG.err=err(x)}render();return}
+ if(a==='segvolver'){if(HOJA==='segqr'&&SEG.n){try{await db.auth.mfa.unenroll({factorId:SEG.n.fid})}catch(x){}}HOJA='seg';render();cargaSeg();return}
+ if(a==='msal'||a==='salir'&&YO&&YO.master){try{await fn({accion:'master_salir'})}catch(x){}await db.auth.signOut({scope:'local'});CAN=null;YO=null;HOJA='';VISTA='acceso';TAB='entrar';render();return}
+ if(a==='mxag'){MXR.sel=(MXR.ag||[]).find(x=>x.id===+t.dataset.id)||null;MXR.cq='';MXR.cy='';MXR.cg=null;HOJA='como';render();setTimeout(()=>{const i=$('#mzcq');if(i)i.focus()},60);
+  rpc('ms_master_gente',{p_ag:MXR.sel.id}).then(L=>{MXR.cg=L||[];const b=$('#mzcol');if(b)b.innerHTML=comoLista()}).catch(e=>{MXR.cg=[];toast(err(e));const b=$('#mzcol');if(b)b.innerHTML=comoLista()});return}
+ if(a==='comosi'){entrarComo(t.dataset.id,t.dataset.u);return}
  if(a==='salir'){if(!FID.get())await db.auth.signOut({scope:'local'});YO=null;HOJA='';VISTA='acceso';TAB='entrar';render();return}
  if(e.target.closest('.tile[data-a="abrir"]')){}
 });
 (async()=>{render();try{const {data}=await db.auth.getSession();if(data.session&&!FID.get())await cargar()}catch(e){}})();
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='mzcq'){MXR.cq=e.target.value;const b=$('#mzcol');if(b)b.innerHTML=comoLista()}});
 </script>
+<script>/* Cuenta máster entrando como otra persona: franja para salir */
+(function(){var c;try{c=JSON.parse(sessionStorage.getItem('ms_como')||'null')}catch(e){}if(!c)return;
+ function salir(){try{Object.keys(sessionStorage).forEach(function(k){if(/-auth-token$/.test(k)||/^(ms_como|ms_aparte|gwm_s|gwm_uid)$/.test(k))sessionStorage.removeItem(k)})}catch(e){}location.href=c.vuelta||'/'}
+ if(!c.hasta||Date.now()>c.hasta){salir();return}
+ function pon(){if(document.getElementById('ms-como'))return;var st=document.createElement('style');st.textContent='#ms-como{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99997;display:flex;align-items:center;gap:10px;background:#e8b923;color:#1d1b16;border-radius:999px;padding:5px 5px 5px 14px;font:700 13px system-ui,sans-serif;box-shadow:0 6px 20px #0004;max-width:calc(100vw - 24px);white-space:nowrap}#ms-como svg{width:18px;height:18px;flex:none}#ms-como span{overflow:hidden;text-overflow:ellipsis}#ms-como small{font-weight:600;opacity:.75;margin-left:4px}#ms-como button{border:0;border-radius:999px;background:#1d1b16;color:#fff;font:800 12.5px system-ui,sans-serif;padding:8px 14px;cursor:pointer;flex:none}@media(max-width:1023px){#ms-como{top:auto;bottom:calc(78px + env(safe-area-inset-bottom))}}';document.head.appendChild(st);
+  var b=document.createElement('div');b.id='ms-como';b.setAttribute('role','status');
+  b.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10z"/><circle cx="10" cy="10" r="2.6"/></svg><span>Como <b>@'+String(c.u).replace(/[<>&"]/g,'')+'</b><small id="ms-como-t"></small></span><button type="button">Salir</button>';
+  b.querySelector('button').onclick=salir;document.body.appendChild(b);
+  var t=function(){var m=Math.max(0,Math.ceil((c.hasta-Date.now())/60000));var e=document.getElementById('ms-como-t');if(e)e.textContent=m+' min';if(Date.now()>c.hasta)salir()};t();setInterval(t,20000)}
+ if(document.body)pon();else document.addEventListener('DOMContentLoaded',pon)})();</script>
 </body>
 </html>
