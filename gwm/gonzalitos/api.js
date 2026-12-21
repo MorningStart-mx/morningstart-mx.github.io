@@ -425,10 +425,48 @@
     apiSrvContacto: (t, id, tel, correo) => rpc('api_srv_contacto', { p_id: String(id), p_tel: String(tel || ''), p_correo: String(correo || '') }),
     apiSrvAgregar: (t, d) => rpc('api_srv_agregar', { d: d || {} }),
     apiSrvBaja: (t, id, si) => rpc('api_srv_baja', { p_id: String(id), p_si: !!si }),
-    apiSrvMant: (t, id, hecho, fecha) => rpc('api_srv_mant', { p_id: String(id), p_hecho: !!hecho, p_fecha: String(fecha || '') }),
+    /* Servicio hecho con sus fotos: las fotos van al Facturador en srv/<unidad>/<fecha>/ */
+    async apiSrvMant(t, id, hecho, fecha, fotos) {
+      const f = String(fecha || ''), dir = 'srv/' + limpiaNom(id) + '/' + f; let n = 0;
+      if (hecho && fotos && fotos.length) { for (let i = 0; i < fotos.length; i++) { const blob = await (await fetch(fotos[i])).blob(); await subirF(dir + '/' + String(i + 1).padStart(2, '0') + '.jpg', blob, true); n++; } }
+      const r = await rpc('api_srv_mant', { p_id: String(id), p_hecho: !!hecho, p_fecha: f, p_nfotos: n });
+      if (!hecho) { try { borrarF((await listarF(dir)).map(x => x.id)); } catch (e) {} }
+      return r;
+    },
+    async apiSrvFotos(t, id, fecha) {
+      const L = await listarF('srv/' + limpiaNom(id) + '/' + String(fecha || '')); if (!L.length) return [];
+      const { data, error } = await FAC().createSignedUrls(L.map(x => x.id), 3600);
+      if (error) throw new Error('No se pudieron abrir las fotos.');
+      return (data || []).map(x => x.signedUrl).filter(Boolean);
+    },
     apiSegLista: () => rpc('api_seg_lista', {}),
     apiSegMarcar: (t, id, ok) => rpc('api_seg_marcar', { p_id: String(id), p_ok: !!ok }),
+    apiSegAseg: (t, id, aseg) => rpc('api_seg_aseg', { p_id: String(id), p_aseg: String(aseg || '') }),
+    async apiSegBorrar(t, id) { const r = await rpc('api_seg_borrar', { p_id: String(id) }); if (r && r.rutas) borrarF(r.rutas); return r; },
+    /* Póliza y factura del seguro: el PDF va al Facturador en seg/<id>/ */
+    async apiSegPoliza(t, id, nombre, b64) {
+      const ruta = await subirF('seg/' + id + '/POLIZA ' + limpiaNom(String(nombre || '').replace(/\.pdf$/i, '')).slice(0, 80) + '.pdf', blobDe(b64, 'application/pdf'), true);
+      const r = await rpc('api_seg_poliza', { p_id: String(id), p_ruta: ruta, p_nombre: String(nombre || '') });
+      if (r && r.__viejo) borrarF([r.__viejo]); if (r) delete r.__viejo; return r;
+    },
+    async apiSegPolizaArchivo(t, id) { const r = await rpc('api_seg_poliza_archivo', { p_id: String(id) }); if (!r || !r.ruta) return null; const f = await bajarF(r.ruta); return Object.assign(f, { name: r.name || f.name, aseg: r.aseg, cliente: r.cliente }); },
+    apiSegPolizaDe: (t, folio) => rpc('api_seg_poliza_de', { p_folio: String(folio || '') }),
+    apiKpiCliente: (t, folio) => rpc('api_kpi_cliente', { p_folio: String(folio || '') }),
+    apiSegFacBuscar: (t, q) => rpc('api_seg_fac_buscar', { p_q: String(q || '') }),
+    apiSegFacLigar: (t, id, folio) => rpc('api_seg_fac_ligar', { p_id: String(id), p_folio: String(folio || '') }),
+    async apiSegFacSubir(t, id, nombre, b64) {
+      const ruta = await subirF('seg/' + id + '/FACTURA ' + limpiaNom(String(nombre || '').replace(/\.pdf$/i, '')).slice(0, 80) + '.pdf', blobDe(b64, 'application/pdf'), true);
+      const r = await rpc('api_seg_fac_subir', { p_id: String(id), p_ruta: ruta, p_nombre: String(nombre || '') });
+      if (r && r.__viejo) borrarF([r.__viejo]); if (r) delete r.__viejo; return r;
+    },
+    async apiSegFacArchivo(t, id) { const r = await rpc('api_seg_fac_archivo', { p_id: String(id) }); if (!r || !r.ruta) return null; const f = await bajarF(r.ruta); return Object.assign(f, { name: r.name || f.name, cliente: r.cliente }); },
+    async apiSegCotArchivo(t, id) { const r = await rpc('api_seg_cot_archivo', { p_id: String(id || '') }); if (!r || !r.ruta) return null; const f = await bajarF(r.ruta); return Object.assign(f, { name: r.name || f.name }); },
     apiBitDecidir: (t, id, ok) => rpc('api_bit_decidir', { p_id: String(id), p_ok: !!ok }),
+    apiAjustes: () => rpc('ms_ajustes'),
+    apiMiCuenta: () => rpc('ms_yo'),
+    apiTelefonoSet: (t, tel) => rpc('ms_telefono_set', { p_tel: String(tel || '') }),
+    async apiFn(t, body) { const { data, error } = await db.functions.invoke('ms-correo', { body: body || {} }); if (error) throw new Error('Sin conexión. Intenta de nuevo.'); if (data && data.error) throw new Error(data.error); return data; },
+    apiAjustesSet: (t, o) => rpc('ms_ajustes_set', { p_aj: o || {} }),
     apiBitVb: (t, id, si) => rpc('api_bit_vb', { p_id: String(id), p_si: !!si }),
     apiBitBuscar: (t, q, mes) => rpc('api_bit_buscar', { p_q: String(q || ''), p_mes: String(mes || '') }),
     apiBitFactSerie: (t, serie) => rpc('api_bit_fact_serie', { p_serie: String(serie || '') }),
@@ -454,7 +492,9 @@
     apiKpiSet: (t, mes, asesor, campo, valor) => rpc('api_kpi_set', { p_mes: String(mes || ''), p_asesor: String(asesor || ''), campo: String(campo || ''), valor: valor == null ? '' : String(valor) }),
     apiKpiOrden: (t, lista) => rpc('api_kpi_orden', { lista: lista || [] }),
     apiKpiCopiar: (t, mes) => rpc('api_kpi_copiar', { p_mes: String(mes || '') }),
-    apiKpiDiaGet: (t, fecha) => rpc('api_kpi_dia_get', { p_fecha: String(fecha || '') }),
+    apiKpiFacturas: (t, mes) => rpc('api_kpi_facturas', { p_mes: String(mes || '') }),
+  apiKpiFacSet: (t, folio, campo, valor) => rpc('api_kpi_fac_set', { p_folio: String(folio || ''), p_campo: String(campo || ''), p_valor: valor == null ? '' : String(valor) }),
+  apiKpiDiaGet: (t, fecha) => rpc('api_kpi_dia_get', { p_fecha: String(fecha || '') }),
     apiKpiDia: (t, fecha, tipo, mapa) => rpc('api_kpi_dia', { p_fecha: String(fecha || ''), tipo: String(tipo || ''), mapa: mapa || {} }),
 
     /* ---------- facturador ---------- */
@@ -476,6 +516,31 @@
       const blob = blobDe(b64, mime || 'application/octet-stream'), ruta = await subirF('f/' + folio + '/' + limpiaNom(nombre), blob, true), nm = ruta.split('/').pop();
       await rpc('api_fact_subido', { p_folio: String(folio), nombre: nm, ruta: ruta, tam: blob.size });
       return { id: ruta, url: '' };
+    },
+    /* Solicitudes de crédito del cliente de esta factura (por No. de cliente, RFC o nombre), con sus datos y documentos */
+    async apiFactSolicitudes(t, folio) {
+      const L = await rpc('api_fact_solicitudes', { p_folio: String(folio || '') }) || [];
+      return L.map(x => {
+        const r = x.resp || {}, datos = ETIQ.map(e => [e[1], String(r[e[0]] || '').trim()]).filter(p => p[1] && p[0] !== 'FECHA');
+        const bancos = (x.bancos || []).filter(b => b && b.b), fecha = x.ts ? new Date(x.ts).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+        return { id: x.id, fecha: fecha, bancosTxt: bancos.map(b => b.b + (b.e ? ' ' + String(b.e).toLowerCase() : '')).join(', '), datos: datos, archivos: (x.archivos || []).map(f => ({ id: f.id, name: f.name, m: f.m || mimeDe(f.name) })) };
+      });
+    },
+    /* Busca al cliente por su No. de cliente: su última compra (datos y documentos) o, si aún no compra, su Alta de cliente */
+    async apiClienteNum(t, no) {
+      const r = await rpc('api_cliente_num', { p_no: String(no || '').trim() });
+      if (!r) return null;
+      if (r.folio) { try { r.archivos = (await listarF('f/' + r.folio)).map(x => x.name); } catch (e) { r.archivos = []; } }
+      return r;
+    },
+    /* Compartir la venta con otro asesor ('' = ya no se comparte) */
+    apiFactVendedor: (t, folio, vendedor) => rpc('api_fact_vendedor', { p_folio: String(folio || ''), p_vendedor: String(vendedor || '') }),
+    async apiFactArchivoBorrar(t, folio, nombre) {
+      await checa();
+      const ruta = 'f/' + folio + '/' + limpiaNom(nombre), { error } = await FAC().remove([ruta]);
+      if (error) throw new Error('No se pudo quitar el archivo: ' + error.message);
+      try { await rpc('api_fact_borrado', { p_folio: String(folio), nombre: limpiaNom(nombre) }); } catch (e) {}
+      return { ok: true };
     },
     async apiFactArchivo(t, folio, nombre) {
       const f = await bajarF('f/' + folio + '/' + limpiaNom(nombre), true);
