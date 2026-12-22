@@ -195,7 +195,7 @@ window.XTRA = (() => {
   /* ===== Seguros (gerente de financiamiento) ===== */
   const mesK = s => loc(s).slice(0, 7);
   const ASEG = [['GNP', 'GNP'], ['QUALITAS', 'Qualitas']];
-  const segAdm = () => sess && (sess.r === 'F' || sess.r === 'G'), segFacOk = () => sess && (sess.r === 'F' || sess.r === 'G' || sess.r === 'V');
+  const gadm = () => !!(sess && sess.r === 'A' && sess.tipo === 'ger'), segAdm = () => sess && (sess.r === 'F' || sess.r === 'G' || gadm()), segFacOk = () => sess && (sess.r === 'F' || sess.r === 'G' || sess.r === 'V' || gadm());
   const SF = {id: '', q: '', L: null, t: 0};
   const sfRes = () => !SF.L ? '<p class="xsfm">Buscando…</p>' : !SF.L.length ? '<p class="xsfm">No encontré facturas con ese nombre. Prueba con otro o sube el PDF.</p>' : SF.L.map(f => '<button data-x="sfl" data-id="' + e(SF.id) + '" data-f="' + e(f.folio) + '">' + I.pdf + '<span><b>' + e(f.noFactura || f.folio) + '</b><small>' + e(f.nombre) + ' · ' + e(f.unidad || '') + (f.fecha ? ' · ' + fd(f.fecha) : '') + '</small></span><em>Ligar</em></button>').join('');
   async function sfBusca(q) { SF.q = q; SF.L = null; const r0 = el && el.querySelector('.xsfr'); if (r0) r0.innerHTML = sfRes(); const mine = ++SF.t; let L = []; try { L = await api2('apiSegFacBuscar', q) || [] } catch (z) { L = [] } if (mine !== SF.t) return; SF.L = L; const r1 = el && el.querySelector('.xsfr'); if (r1) r1.innerHTML = sfRes() }

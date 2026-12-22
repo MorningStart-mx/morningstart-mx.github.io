@@ -208,7 +208,7 @@ h1{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:0}
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const ROLES=[['V','Asesor de ventas','Asesores de ventas'],['N','Liner','Liners'],['L','Supervisor de redes','Supervisores de redes'],['J','Gerente de financiamiento','Gerentes de financiamiento'],['F','Representante de financiera','Representantes de financiera'],['C','Asesor implant','Asesores implant'],['R','Recepción','Recepción'],['A','Administración','Administración'],['P','Previas','Previas'],['S','Asesor de servicio','Asesores de servicio'],['G','Gerente','Gerencia']];
+const ROLES=[['V','Asesor de ventas','Asesores de ventas'],['N','Liner','Liners'],['L','Supervisor de redes','Supervisores de redes'],['J','Gerente de financiamiento','Gerentes de financiamiento'],['F','Representante de financiera','Representantes de financiera'],['C','Asesor implant','Asesores implant'],['R','Recepción','Recepción'],['A','Administración','Administración'],['D','Gerente de administración','Gerentes de administración'],['P','Previas','Previas'],['S','Asesor de servicio','Asesores de servicio'],['T','Gerente de servicio','Gerentes de servicio'],['G','Gerente','Gerencia']];
 const RSV=p=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const RIC={V:RSV('<path d="M5 17h14l-1.5-5.5A2 2 0 0015.6 10H8.4a2 2 0 00-1.9 1.5z"/><circle cx="8" cy="17.5" r="1.6"/><circle cx="16" cy="17.5" r="1.6"/><path d="M9 10l1-3h4l1 3"/>'),
  N:RSV('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M9 14.5l2 2 4-4"/>'),
@@ -220,8 +220,10 @@ const RIC={V:RSV('<path d="M5 17h14l-1.5-5.5A2 2 0 0015.6 10H8.4a2 2 0 00-1.9 1.
  A:RSV('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'),
  P:RSV('<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'),
  S:RSV('<path d="M14.5 4a4.5 4.5 0 00-5.7 5.7L3.5 15a1.8 1.8 0 002.5 2.5l5.3-5.3A4.5 4.5 0 0017 6.5l-2.5 2.5-2.4-.6-.6-2.4z"/>'),
+ D:RSV('<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 12.5l2.3 2.3 4.7-4.7"/>'),
+ T:RSV('<path d="M13.5 3.5a4.5 4.5 0 00-5.2 5.9L3.5 14.2a1.8 1.8 0 002.5 2.5l4.8-4.8a4.5 4.5 0 005.9-5.2l-2.4 2.4-2.3-.5-.5-2.3z"/><path d="M14.5 17.5l2 2 4-4"/>'),
  G:RSV('<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>')};
-const RDS={V:'Atiende y vende a clientes',N:'Agenda citas de redes sociales',L:'Leads de redes sociales',J:'Manda y supervisa créditos',F:'Gente de la financiera',C:'Sube solicitudes al portal',R:'Registra a quien llega',A:'Facturas y cobranza',P:'Bitácora de entregas',S:'Accesorios y mantenimientos',G:'Control total de la agencia'};
+const RDS={V:'Atiende y vende a clientes',N:'Agenda citas de redes sociales',L:'Leads de redes sociales',J:'Manda y supervisa créditos',F:'Gente de la financiera',C:'Sube solicitudes al portal',R:'Registra a quien llega',A:'Facturas y cobranza',D:'Facturas, seguros, placas y la hoja de KPI\'s',P:'Bitácora de entregas',S:'Accesorios y mantenimientos',T:'Lleva todo el servicio',G:'Control total de la agencia'};
 const rolN=r=>(ROLES.find(x=>x[0]===r)||[r,r])[1];
 const SUPABASE_URL='https://ufkwvitajxoqfwjfzidf.supabase.co',SUPABASE_KEY='sb_publishable_B5YnEjZvDwQEjMpTkQ0MNQ_vUFJ_ynk';
 /* Misma sesión que Morning Start (por pestaña) */
@@ -244,7 +246,7 @@ async function hacer(fn,args,ok){try{const r=await rpc(fn,args);if(ok)toast(ok);
 const finTxt=p=>!p.fin||!p.fin.length?'':p.fin.length>=D.bancos.length?'Todas las financieras':p.fin.length>3?p.fin.length+' financieras':p.fin.join(', ');
 const SECC=[['cont','Contratos'],['placas','Trámites de placas'],['seg','Seguros']];
 const FX={asesor:['Mis clientes','Su cartera de clientes'],reg:['Registro','Registrar clientes que llegan'],sol:['Solicitudes','Solicitudes de crédito'],cont:['Contratos','Contratos de adhesión'],placas:['Trámites de placas','Placas y tarjeta de circulación'],seg:['Seguros','Pólizas y cotizaciones'],rec:['Aplicación de recibo','Aplicar pagos a recibos'],bit:['Bitácora','Entregas de unidades'],mant:['Mantenimientos','Citas de servicio'],asis:['Asistencia','Checar entrada'],rol:['Rol de piso','Turnos del piso'],plc:['Prueba de manejo','Pruebas de manejo'],rech:['Rechazos de leads','Leads que no proceden'],kpi:['Redes','Números de redes sociales'],kdia:['Leads, citas y visitas','Captura diaria de redes'],datos:['DATOS','Base de clientes'],alta:['Alta de cliente','Alta para facturar'],fact:['Facturador','Hacer facturas'],facs:['Facturas','Ver facturas'],inv:['Inventario','Unidades en piso'],altasr:['Altas de clientes','Revisar altas']};
-const FXD={V:['asesor','reg','sol','bit','asis','rol','plc','rech'],N:['kdia','asis','rol'],L:['kpi','kdia','rech'],J:['sol','cont'],F:['sol','cont'],C:['sol'],R:['datos','bit','asis','rol','plc'],A:['altasr','fact','facs'],P:['bit'],S:['bit','mant'],G:Object.keys(FX)};
+const FXD={V:['asesor','reg','sol','bit','asis','rol','plc','rech'],N:['kdia','asis','rol'],L:['kpi','kdia','rech'],J:['sol','cont'],F:['sol','cont'],C:['sol'],R:['datos','bit','asis','rol','plc'],A:['altasr','fact','facs'],D:['altasr','fact','facs','placas','seg','rec'],P:['bit'],S:['bit','mant'],T:['bit','mant'],G:Object.keys(FX)};
 const fxOn=(rol,k)=>{const s=window.__secc||{};return k in s?!!s[k]:FXD[rol].includes(k)};
 const SW=on=>`<i class="sw${on?' on':''}" aria-hidden="true"></i>`;
 const CHV='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 5l5 5-5 5"/></svg>';

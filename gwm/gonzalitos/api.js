@@ -415,6 +415,7 @@
 
     /* ---------- bitácora de entregas ---------- */
     apiBitEstado: (t, fecha) => rpc('api_bit_estado', { p_fecha: String(fecha || '') }),
+    apiBitBloqueo: (t, fecha, motivo, on) => rpc('api_bit_bloqueo', { p_fecha: String(fecha || ''), p_motivo: String(motivo || ''), p_on: !!on }),
     apiBitSolicitar: (t, d) => rpc('api_bit_solicitar', { d: d || {} }),
     apiBitAgregar: (t, d) => rpc('api_bit_agregar', { d: d || {} }),
     apiBitSerieMal: (t, id, serie) => rpc('api_bit_serie_mal', { p_id: String(id), p_serie: String(serie || '') }),
@@ -535,6 +536,10 @@
     },
     /* Compartir la venta con otro asesor ('' = ya no se comparte) */
     apiFactVendedor: (t, folio, vendedor) => rpc('api_fact_vendedor', { p_folio: String(folio || ''), p_vendedor: String(vendedor || '') }),
+    apiFactDocEdit: (t, folio, k, v) => rpc('api_fact_doc_edit', { p_folio: String(folio || ''), p_k: String(k || ''), p_v: v || {} }),
+    apiFactSueltos: () => rpc('api_fact_sueltos'),
+    apiFactUnirAsesor: (t, de, a) => rpc('api_fact_unir_asesor', { p_de: String(de || ''), p_a: String(a || '') }),
+    apiFactSueltoOk: (t, nombre) => rpc('api_fact_suelto_ok', { p_nombre: String(nombre || '') }),
     async apiFactArchivoBorrar(t, folio, nombre) {
       await checa();
       const ruta = 'f/' + folio + '/' + limpiaNom(nombre), { error } = await FAC().remove([ruta]);
