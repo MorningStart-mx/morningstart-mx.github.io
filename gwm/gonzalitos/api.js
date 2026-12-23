@@ -247,16 +247,30 @@
     if (!filas.length) throw new Error('No hay nada que importar.');
     let hi = -1, H = [], col;
     for (let i = 0; i < Math.min(filas.length, 15); i++) { const h = filas[i].map(N); if (h.some(x => /^inv(entario)?\.?$|^no\.? ?inv/.test(x)) && h.some(x => /^serie|^vin/.test(x))) { hi = i; H = h; break; } }
+    /* Encabezados en dos renglones (por ejemplo «Color» arriba y «Exterior | Interior» abajo, o «Días» y «Inventario»):
+       se juntan para que cada columna quede como «color interior», «dias inventario», etc. */
+    let hdr2 = false;
+    if (hi >= 0 && filas[hi + 1]) {
+      const sub = filas[hi + 1].map(N), llenas = sub.filter(x => x).length;
+      const pareceSub = llenas >= 2 && sub.every(x => !x || (/^[a-z][a-z .\/º°-]{0,24}$/.test(x) && !/^(nu|demo|nuevo)$/.test(x)));
+      if (pareceSub) { let arriba = ''; H = H.map((x, i) => { if (x) arriba = x; const t = x || (sub[i] ? arriba : ''); return N((t + ' ' + (sub[i] || '')).trim()); }); hdr2 = true; }
+    }
     if (hi >= 0) {
       const g = (re, desde) => { for (let i = desde || 0; i < H.length; i++) if (re.test(H[i])) return i; return -1; };
       const iDias = g(/^dias sep/), iFsep = g(/^fecha sep/);
       col = { clase: g(/^clase/), inv: g(/^inv(entario)?\.?$|^no\.? ?inv/), modelo: g(/^modelo$/), version: g(/^version/), unidad: g(/^(unidad|descripcion)/), anio: g(/^ano/), color: g(/^color( ext\w*)?$/),
-        interior: g(/^(color )?int\w*/), serie: g(/^serie|^vin/), ubic: g(/^ubicacion/), vendedor: g(/^vendedor/, iDias >= 0 ? iDias : 0), gerente: g(/^gerente/, iFsep >= 0 ? iFsep : 0), fsep: iFsep, dias: iDias, diasInv: g(/^dias inv/) };
+        interior: g(/^(color )?int\w*|^color (int|interior)|interior|vestidura|tapiceria/), serie: g(/^serie|^vin/), ubic: g(/^ubicacion/), vendedor: g(/^vendedor/, iDias >= 0 ? iDias : 0), gerente: g(/^gerente/, iFsep >= 0 ? iFsep : 0), fsep: iFsep, dias: iDias, diasInv: g(/^dias( en)? inv|^antig/) };
+      /* Si no viene el encabezado del interior, es la columna que sigue del color cuando trae nombres de colores */
+      const datos = filas.slice(hi + (hdr2 ? 2 : 1)).filter(c => { const v = String(c[col.serie] || '').replace(/\s/g, ''); return v.length >= 10; }).slice(0, 60);
+      const pareceColor = k => { const v = datos.map(c => String(c[k] || '').trim()).filter(Boolean); return v.length >= Math.max(1, datos.length * 0.5) && v.every(x => /^[A-Za-zÁÉÍÓÚÑáéíóúñ][A-Za-zÁÉÍÓÚÑáéíóúñ .\/-]{1,30}$/.test(x)); };
+      if (col.interior < 0 && col.color >= 0 && col.color + 1 !== col.serie && !Object.values(col).includes(col.color + 1) && pareceColor(col.color + 1)) col.interior = col.color + 1;
+      const pareceDias = k => { const v = datos.map(c => String(c[k] || '').trim()).filter(Boolean); return v.length >= Math.max(1, datos.length * 0.5) && v.every(x => /^\d{1,4}$/.test(x)); };
+      if (col.diasInv < 0) { const k0 = Math.max(col.color, col.interior) + 1; if (k0 > 0 && !Object.values(col).includes(k0) && pareceDias(k0)) col.diasInv = k0; }
       if (col.unidad < 0 && col.modelo < 0) throw new Error('No encontré la columna de la unidad (Modelo). Copia también el renglón de encabezados.');
     } else col = { clase: -1, inv: 0, unidad: 1, serie: 2, color: 3, anio: 4, interior: -1, vendedor: -1, gerente: -1, fsep: -1, dias: -1, diasInv: -1, modelo: -1, version: -1, ubic: -1 };
     const cel = (c, k) => col[k] >= 0 && col[k] < c.length ? String(c[col[k]] || '').trim() : '';
     const out = [], vistos = {}; let ign = 0;
-    filas.slice(hi >= 0 ? hi + 1 : 0).forEach(c => {
+    filas.slice(hi >= 0 ? hi + (hdr2 ? 2 : 1) : 0).forEach(c => {
       const inv = cel(c, 'inv').replace(/\D/g, '') || cel(c, 'inv'), serie = cel(c, 'serie').toUpperCase().replace(/\s/g, '');
       if (!inv || serie.length < 10) { ign++; return; }
       let uni = cel(c, 'unidad'); if (!uni) { const m = cel(c, 'modelo'), v = cel(c, 'version'); uni = v && m.split(' ').length < 3 && m.toUpperCase().indexOf(v.toUpperCase()) < 0 ? m + ' ' + v : (m || v); }
@@ -415,6 +429,7 @@
 
     /* ---------- bitácora de entregas ---------- */
     apiBitEstado: (t, fecha) => rpc('api_bit_estado', { p_fecha: String(fecha || '') }),
+    apiReciboFirmas: (t, o) => rpc('api_recibo_firmas', { rc: o || {} }),
     apiBitBloqueo: (t, fecha, motivo, on) => rpc('api_bit_bloqueo', { p_fecha: String(fecha || ''), p_motivo: String(motivo || ''), p_on: !!on }),
     apiBitSolicitar: (t, d) => rpc('api_bit_solicitar', { d: d || {} }),
     apiBitAgregar: (t, d) => rpc('api_bit_agregar', { d: d || {} }),
