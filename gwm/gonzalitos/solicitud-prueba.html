@@ -430,6 +430,9 @@ const INEOCR = (() => {
         }
         if (!nom.length) continue;
         if (/^(MARIA|MA|JOSE|J)$/.test(nom[0]) && nom[0][0] !== c[3] && !(nom[1] && nom[1][0] === c[3])) continue;
+        /* basura del relleno «<<<<» pegada al último nombre (p. ej. IVANLS → IVAN) */
+        const ult = nom.length - 1, lim = nom[ult].replace(/(LS|SL|SK|KS|LK|KL|LC|CL|SC|CS|EK|KE|K+|LL|SS)$/, '');
+        if (lim.length >= 3 && lim !== nom[ult]) nom[ult] = lim;
         return { paterno: pa.txt, materno: ma.txt, nombres: nom.join(' ') };
       }
     }
@@ -443,7 +446,15 @@ const INEOCR = (() => {
     if (out.length === 2) return { paterno: out[0], materno: '', nombres: out[1] };
     return { paterno: out[0], materno: out[1], nombres: out.slice(2).join(' ') };
   }
-  return { curp, curpOk, mrz, frente, cuadra, mrzNombre, nomFrente };
+  /* Junta lo leído del frente y del reverso: si uno es el otro con letras de más al final, se queda el corto */
+  function junta(f, m) {
+    if (!f) return m || null; if (!m) return f;
+    const par = (a, b) => { a = a || ''; b = b || ''; if (!a) return b; if (!b) return a; if (a === b) return a; if (b.startsWith(a)) return a; if (a.startsWith(b)) return b; return null; };
+    const pw = (a, b) => { const A = (a || '').split(' '), B = (b || '').split(' '); if (A.length !== B.length) return par(a, b); const r = A.map((x, i) => par(x, B[i])); return r.includes(null) ? null : r.join(' '); };
+    const out = { paterno: pw(f.paterno, m.paterno), materno: pw(f.materno, m.materno), nombres: pw(f.nombres, m.nombres) };
+    return out.paterno && out.nombres && out.materno !== null ? out : null;
+  }
+  return { curp, curpOk, mrz, frente, cuadra, mrzNombre, nomFrente, junta };
 })();
 
 /* ---- Fotos de la INE y documentos ---- */
@@ -544,7 +555,8 @@ function pintaLect() {
   if ((F && F.leyendo) || (R && R.leyendo)) { box.className = 'ocr esp'; box.innerHTML = '<span class="gira"></span><span>Leyendo la foto… <small style="display:block;opacity:.75">Puedes seguir llenando mientras tanto.</small></span>'; return; }
   const fd = (F && F.dat) || {}, rd = (R && R.dat) || {};
   const curp0 = fd.curp || '';
-  const cands = [rd.l3 && curp0 ? INEOCR.mrzNombre(rd.l3, curp0) : null, fd.nomF || null, rd.paterno && rd.nombres ? rd : null, fd.paterno && fd.nombres ? fd : null].filter(Boolean);
+  const mN = rd.l3 && curp0 ? INEOCR.mrzNombre(rd.l3, curp0) : null;
+  const cands = [INEOCR.junta(fd.nomF, mN), mN, fd.nomF || null, rd.paterno && rd.nombres ? rd : null, fd.paterno && fd.nombres ? fd : null].filter(Boolean);
   let nom = curp0 ? cands.find(n => INEOCR.cuadra(curp0, n)) : null; if (!nom) nom = cands[0] || null;
   const nombre = nom ? [nom.nombres, nom.paterno, nom.materno].filter(Boolean).join(' ') : '';
   let curp = fd.curp || '', cOk = !!curp && fd.curpOk !== false && INEOCR.curpOk(curp);
