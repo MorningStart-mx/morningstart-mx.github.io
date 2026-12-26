@@ -356,7 +356,7 @@ const INEOCR = (() => {
   function curps(texto) {
     const L = String(texto || '').toUpperCase().split(/\n/), out = [], ya = new Set();
     const mira = (t, fuerte) => { t = t.replace(/[^A-Z0-9]/g, ''); for (let i = 0; i + 18 <= t.length; i++) { const f = curpFix(t.substr(i, 18)); if (curpOk(f)) { const o = out.find(x => x.curp === f); if (o) o.fuerte = o.fuerte || fuerte; else out.push({ curp: f, fuerte }); } } };
-    L.forEach((l, i) => { if (/C\s?U\s?R\s?P/.test(l)) { mira(l.split(/C\s?U\s?R\s?P/).pop(), true); if (L[i + 1]) mira(L[i + 1], true); } });
+    L.forEach((l, i) => { const re = /[CG0O]\s?[UV]\s?[RB]\s?[PF]/; if (re.test(l)) { mira(l.split(re).pop(), true); if (L[i + 1]) mira(L[i + 1], true); } });
     L.forEach(l => { if (!/CLAVE|ELECTOR/.test(l)) l.split(/\s+/).forEach(w => { if (w.replace(/[^A-Z0-9]/g, '').length >= 17 && w.replace(/[^A-Z0-9]/g, '').length <= 19) mira(w, false); }); });
     return out;
   }
@@ -482,6 +482,8 @@ const INEOCR = (() => {
   }
   const igualC = (a, b) => a === b || a === 'X' || b === 'X';
   /* ¿El CURP cuadra completo con el nombre? (iniciales y consonantes) */
+  /* cuántas de las 7 letras del CURP cuadran con el nombre (para escoger el mejor cuando ninguno cuadra completo) */
+  function puntos(c, n) { if (!c || !n || !n.paterno || !n.nombres) return 0; return clave(n).filter(([i, ch]) => igualC(c[i], ch)).length; }
   function cuadraT(c, n) { if (!c || !n || !n.paterno || !n.nombres) return false; return clave(n).every(([i, ch]) => igualC(c[i], ch)); }
   /* Letras que el lector confunde entre sí */
   const CONF = ['OQD0UC', 'EF', 'IL1TJ', 'S5', 'B8', 'G6C', 'Z2', 'UV', 'MN', 'KX', 'HN', 'PR'];
@@ -491,7 +493,13 @@ const INEOCR = (() => {
     for (const [i, ch] of clave(n)) { if (igualC(r[i], ch)) continue; if (CONF.some(g => g.includes(ch) && g.includes(r[i]))) r[i] = ch; else return null; }
     const out = r.join(''); return out !== c && curpOk(out) ? out : null;
   }
-  return { curp, curps, curpOk, mrz, mrzCD, frente, cuadra, mrzNombre, nomFrente, junta, cuadraT, curpRepara };
+  /* ¿Tiene forma de CURP de verdad? fecha posible, sexo, estado que existe y consonantes */
+  const EDOS = /^(AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)$/;
+  function curpForma(c) {
+    if (!curpOk(c)) return false; const mm = +c.slice(6, 8), dd = +c.slice(8, 10);
+    return mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31 && /[HMX]/.test(c[10]) && EDOS.test(c.slice(11, 13)) && /^[B-DF-HJ-NP-TV-ZÑX]{3}$/.test(c.slice(13, 16));
+  }
+  return { puntos, curpForma, curp, curps, curpOk, mrz, mrzCD, frente, cuadra, mrzNombre, nomFrente, junta, cuadraT, curpRepara };
 })();
 
 /* ---- Fotos de la INE y documentos ---- */
@@ -542,7 +550,7 @@ function leerNomF() {
     if (FILES.f !== o) return;
     try {
       let w; try { w = await lectorSpa(); } catch (e) { w = await lector(); } await w.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ ', tessedit_pageseg_mode: '6' });
-      const t = (await Promise.race([w.recognize(await prepara(o.blob, enMargen([0.27, 0.25, 0.45, 0.32], o.mg))), new Promise((ok, no) => setTimeout(() => no(new Error('tarde')), 20000))])).data.text;
+      const t = (await Promise.race([w.recognize(await prepara(o.blob, enMargen([0.24, 0.22, 0.5, 0.36], o.mg))), new Promise((ok, no) => setTimeout(() => no(new Error('tarde')), 20000))])).data.text;
       if (FILES.f !== o) return; o.dat = Object.assign(o.dat || {}, { nomF: INEOCR.nomFrente(t) }); pintaLect();
     } catch (e) {}
   });
@@ -588,7 +596,7 @@ function leerFoto(k) {
       const tope = new Promise((ok, no) => setTimeout(() => no(new Error('tarde')), 30000));
       await Promise.race([tope, (async () => {
       if (k === 'r') { await w.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode: '6' }); const t = (await w.recognize(await prepara(o.blob, enMargen([0, 0.58, 1, 0.42], o.mg)))).data.text; const l1 = mrzL1(t), m = INEOCR.mrz(t); dat = Object.assign({}, m, l1 ? { cic: l1.cic, id13: l1.id13, cicOk: l1.cicOk } : {}); }
-      else { await w.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' }); const t = (await w.recognize(await prepara(o.blob))).data.text, R0 = FILES.r && FILES.r.dat, cs = INEOCR.curps(t), cu = cs.find(x => R0 && R0.nacOk ? x.curp.slice(4, 10) === R0.nac : x.fuerte), fr = INEOCR.frente(t); dat = Object.assign({}, fr || {}, cu ? { curp: cu.curp, curpOk: true } : {}); }
+      else { await w.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' }); const t = (await w.recognize(await prepara(o.blob))).data.text, R0 = FILES.r && FILES.r.dat, cs = INEOCR.curps(t), cu = cs.find(x => INEOCR.curpForma(x.curp) && (!(R0 && R0.nacOk) || x.curp.slice(4, 10) === R0.nac)), fr = INEOCR.frente(t); dat = Object.assign({}, fr || {}, cu ? { curp: cu.curp, curpOk: true } : {}); }
       })()]);
     } catch (e) { dat = { error: 1 }; }
     if (FILES[k] !== o) return; o.dat = dat; o.leyendo = false; pintaLect();
@@ -612,7 +620,11 @@ function pintaLect() {
     const n = [INEOCR.junta(fd.nomF, mN), mN, ...sueltos].filter(Boolean).find(x => INEOCR.cuadraT(c, x));
     if (n) { nom = n; curpBueno = c; break; }
   }
-  if (!nom) { const mN = rd.l3 && curp0 ? INEOCR.mrzNombre(rd.l3, curp0) : null; const cs = [INEOCR.junta(fd.nomF, mN), mN, ...sueltos].filter(Boolean); nom = (curp0 && cs.find(n => INEOCR.cuadra(curp0, n))) || cs[0] || null; }
+  if (!nom) {
+    /* ninguno cuadra completo: el que más letras comparta con el CURP; en empate, el del frente (letra normal) */
+    const mN = rd.l3 && curp0 ? INEOCR.mrzNombre(rd.l3, curp0) : null, cs = [INEOCR.junta(fd.nomF, mN), fd.nomF, mN, ...sueltos].filter(Boolean);
+    nom = curp0 ? cs.reduce((a, n) => !a || INEOCR.puntos(curp0, n) > INEOCR.puntos(curp0, a) ? n : a, null) : (fd.nomF || cs[0] || null);
+  }
   if (curpBueno) fd.curp = curpBueno;
   const nombre = nom ? [nom.nombres, nom.paterno, nom.materno].filter(Boolean).join(' ') : '';
   let curp = fd.curp || '', cOk = !!curp && fd.curpOk !== false && INEOCR.curpOk(curp);
@@ -675,7 +687,7 @@ const SCAN = (() => {
     g.drawImage(v, x, y, cw, ch, 0, 0, c.width, c.height); return c;
   }
   /* Qué parte se lee: frente = renglón del CURP; reverso = los 3 renglones de abajo */
-  const ZONA = { f: [0.24, 0.56, 0.6, 0.36], r: [0.0, 0.6, 1, 0.4] };
+  const ZONA = { f: [0.2, 0.5, 0.66, 0.46], r: [0.0, 0.58, 1, 0.42] };
   async function vuelta(s) {
     if (!s.vivo) return;
     let w = null; try { w = await Promise.race([lector(), new Promise(ok => setTimeout(() => ok(null), 150))]); } catch (e) { s.msg('Toca el botón para tomar la foto', 'No se pudo cargar el lector de la INE.'); s.shot.classList.add('pulsa'); return; }
@@ -689,9 +701,12 @@ const SCAN = (() => {
       const R0 = FILES.r && FILES.r.dat, cs = INEOCR.curps(txt);
       /* si el reverso ya se leyó, se corrigen letras confundidas del CURP con el nombre del reverso (O/Q, E/F…) */
       if (R0 && R0.paterno && R0.nombres) cs.slice().forEach(x => { const r = INEOCR.curpRepara(x.curp, R0); if (r && !cs.some(y => y.curp === r)) cs.unshift({ curp: r, fuerte: x.fuerte }); });
-      const sirve = x => R0 && R0.nacOk ? (x.curp.slice(4, 10) === R0.nac && (!R0.sexo || x.curp[10] === R0.sexo) && (!R0.l3 || !!INEOCR.mrzNombre(R0.l3, x.curp))) : x.fuerte;
+      /* vale si tiene forma de CURP real; si ya se leyó el reverso, además debe traer su misma fecha y sexo */
+      const sirve = x => INEOCR.curpForma(x.curp) && (R0 && R0.nacOk ? x.curp.slice(4, 10) === R0.nac && (!R0.sexo || x.curp[10] === R0.sexo) : true);
       const b = cs.find(sirve);
-      if (b) { if (s.prev === b.curp) dat = { curp: b.curp, curpOk: true }; s.prev = b.curp; } else s.prev = '';
+      if (b) { s.vistos = s.vistos || {}; s.vistos[b.curp] = (s.vistos[b.curp] || 0) + 1;
+        /* con el reverso que lo confirma basta una lectura; sin reverso, que salga igual 2 veces */
+        if ((R0 && R0.nacOk) || s.vistos[b.curp] >= 2 || (b.fuerte && s.vistos[b.curp] >= 1 && s.n > 6)) dat = { curp: b.curp, curpOk: true }; }
     }
     else { const l1 = mrzL1(txt), m = INEOCR.mrz(txt); if (l1 && l1.cicOk && m.nacOk && m.l3 && m.l3.replace(/[^A-Z]/g, '').length >= 6) dat = Object.assign({ cic: l1.cic, id13: l1.id13 }, m); }
     if (dat) return listo(s, dat);
@@ -712,7 +727,7 @@ const SCAN = (() => {
     let stream; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); } catch (e) { throw new Error('nocam'); }
     if (!document.getElementById('scn-css')) { const t = document.createElement('style'); t.id = 'scn-css'; t.textContent = css; document.head.appendChild(t); }
     const el = document.createElement('div'); el.className = 'scn';
-    el.innerHTML = '<video playsinline muted autoplay></video><div class="scn-box">' + (lado === 'r' ? '<i style="left:3%;right:3%;top:62%;bottom:4%"></i>' : '<i style="left:26%;right:16%;top:62%;bottom:12%"></i>') + '<span class="scn-ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>'
+    el.innerHTML = '<video playsinline muted autoplay></video><div class="scn-box">' + (lado === 'r' ? '<i style="left:3%;right:3%;top:62%;bottom:4%"></i>' : '<i style="left:22%;right:12%;top:56%;bottom:6%"></i>') + '<span class="scn-ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>'
       + '<div class="scn-top"><button type="button" class="scn-x" aria-label="Cerrar">' + X_I.replace(/14/g, '20') + '</button><b>' + (lado === 'f' ? 'Frente de tu INE' : 'Reverso de tu INE') + '</b></div><div class="scn-msg"></div><div class="scn-bot"><button type="button" class="scn-shot" aria-label="Tomar foto"></button></div>';
     document.body.appendChild(el); document.documentElement.style.overflow = 'hidden';
     const video = el.querySelector('video'); video.srcObject = stream; try { await video.play(); } catch (e) {}
