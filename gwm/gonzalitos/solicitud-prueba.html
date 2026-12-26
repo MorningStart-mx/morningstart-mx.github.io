@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solicitud de crédito · GWM Gonzalitos</title>
+<link rel="icon" type="image/png" href="recursos/img/icon-192.png">
+<link rel="apple-touch-icon" href="recursos/img/apple-touch-icon.png">
+<meta name="theme-color" content="#0d0d0f">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"><\/script>')</script>
+<script src="recursos/js/config.js"></script>
+<script src="recursos/js/ine-editor.js?v=20261219m"></script>
+<style>
+  :root{
+    --bg:#0d0d0f; --card:#ffffff; --tinta:#16171a; --gris:#6b7079; --linea:#e4e6ea; --suave:#f4f5f7;
+    --rojo:#c8102e; --rojo2:#a50d26; --ok:#16a34a; --err:#d92d43;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,html{background:#0d0d0f}body{margin:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);background:var(--bg);color:var(--tinta);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif}
+  body{min-height:100vh;background:
+    radial-gradient(900px 500px at 85% -10%, rgba(200,16,46,.22), transparent 60%),
+    radial-gradient(700px 400px at -10% 110%, rgba(255,255,255,.06), transparent 60%), var(--bg)}
+
+  /* Encabezado */
+  .top{max-width:640px;margin:0 auto;padding:28px 20px 18px;display:flex;align-items:center;gap:14px;color:#fff}
+  .top img{width:58px;height:58px;border-radius:14px}
+  .top h1{margin:0;font-size:20px;letter-spacing:.2px}
+  .top p{margin:2px 0 0;color:#9a9ea7;font-size:13.5px}
+
+  /* Progreso */
+  .prog{max-width:640px;margin:0 auto;padding:0 20px 16px}
+  .pasos{display:flex;gap:6px}
+  .pasos i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.14);transition:background .3s}
+  .pasos i.on{background:var(--rojo)}
+  .etq{display:flex;justify-content:space-between;margin-top:9px;color:#9a9ea7;font-size:12.5px;letter-spacing:.3px;text-transform:uppercase}
+  .etq b{color:#fff;font-weight:600}
+
+  /* Tarjeta */
+  .card{max-width:640px;margin:0 auto 28px;background:var(--card);border-radius:22px;padding:26px 22px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  @media(min-width:680px){.card{padding:32px 34px 26px}}
+  .sec{display:none;animation:entra .35s ease}
+  .sec.on{display:block}
+  @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .sec h2{margin:0 0 4px;font-size:21px;display:flex;align-items:center;gap:10px}
+  .sec h2 .ic{width:36px;height:36px;border-radius:11px;background:#fbe9ec;color:var(--rojo);display:flex;align-items:center;justify-content:center;flex:none}
+  .sec .sub{margin:0 0 20px;color:var(--gris);font-size:14px}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:560px){.grid{grid-template-columns:1fr 1fr}.full{grid-column:1/-1}}
+  .f label{display:block;font-size:13px;font-weight:600;color:#3a3d44;margin:0 0 6px}
+  .f label em{color:var(--rojo);font-style:normal}
+  .f label small{font-weight:400;color:var(--gris)}
+  .in{position:relative;display:flex;align-items:center}
+  .in input,.in select{width:100%;height:50px;border:1.5px solid var(--linea);background:var(--suave);border-radius:13px;padding:0 14px;font:inherit;color:var(--tinta);outline:none;transition:border-color .2s,background .2s;appearance:none}
+  .in select{padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7079' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+  .in input:focus,.in select:focus{border-color:var(--tinta);background:#fff}
+  .in .pre,.in .suf{position:absolute;color:var(--gris);font-size:15px;pointer-events:none}
+  .in .pre{left:14px}.in .suf{right:14px}
+  .in.conpre input{padding-left:30px}.in.consuf input{padding-right:54px}
+  .f.mal input,.f.mal select{border-color:var(--err);background:#fff5f6}
+  .f .aviso{display:none;color:var(--err);font-size:12.5px;margin-top:5px}
+  .f.mal .aviso{display:block}
+
+  /* Opciones tipo tarjeta */
+  .ops{display:grid;grid-template-columns:1fr;gap:9px}
+  @media(min-width:560px){.ops.dos{grid-template-columns:1fr 1fr}}
+  .op,.f label.op{position:relative;display:flex;margin:0}
+  .op span{flex:1}
+  .op input{position:absolute;opacity:0;pointer-events:none}
+  .op span{display:flex;align-items:center;gap:11px;border:1.5px solid var(--linea);background:var(--suave);border-radius:13px;padding:13px 14px;cursor:pointer;font-size:15px;transition:all .15s}
+  .op span::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid #b9bdc5;flex:none;transition:all .15s}
+  .op input:checked+span{border-color:var(--tinta);background:#fff;font-weight:600}
+  .op input:checked+span::before{border-color:var(--rojo);background:var(--rojo);box-shadow:inset 0 0 0 3px #fff}
+  .f.mal .op span{border-color:var(--err)}
+  .otro{margin-top:9px;display:none}
+
+  .div{display:flex;align-items:center;gap:10px;margin:22px 0 14px;color:var(--gris);font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+  .div::after{content:"";flex:1;height:1px;background:var(--linea)}
+
+  .buro{border:1.5px solid var(--linea);border-radius:16px;padding:16px;background:var(--suave);margin-top:18px}
+  .buro p{margin:0 0 12px;font-size:14.5px}
+
+  /* Resumen */
+  .res{border:1px solid var(--linea);border-radius:16px;overflow:hidden;margin-bottom:12px}
+  .res h3{margin:0;padding:11px 14px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;background:var(--suave);display:flex;justify-content:space-between;align-items:center}
+  .res h3 button{border:0;background:none;color:var(--gris);cursor:pointer;padding:4px;display:flex}
+  .res dl{margin:0;padding:6px 14px 10px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+  .res dt{color:var(--gris)}.res dd{margin:0;font-weight:600;word-break:break-word}
+
+  /* Botones */
+  .nav{display:flex;align-items:center;gap:12px;margin-top:24px}
+  .btn{height:54px;border-radius:15px;border:0;font-family:inherit;font-weight:600;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:transform .12s,background .2s,opacity .2s}
+  .btn:active{transform:scale(.97)}
+  .sig{flex:1;background:var(--rojo);color:#fff}
+  .sig:hover{background:var(--rojo2)}
+  .sig:disabled{opacity:.55}
+  .atr{width:54px;background:var(--suave);color:var(--tinta);flex:none}
+  .atr[hidden]{display:none}
+  .gira{width:20px;height:20px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:g .8s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+
+  /* Listo */
+  .listo{text-align:center;padding:14px 4px 6px}
+  .listo .chk{width:74px;height:74px;border-radius:50%;background:#e8f6ee;color:var(--ok);display:flex;align-items:center;justify-content:center;margin:4px auto 16px;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+  .listo h2{justify-content:center}
+  .listo p{color:var(--gris);margin:6px auto 0;max-width:420px}
+  .otra{margin:24px auto 4px;padding:0 22px;background:var(--suave);color:var(--tinta);border:1.5px solid var(--linea)}
+  .otra:hover{background:#fff;border-color:var(--tinta)}
+
+  /* INE y documentos */
+  .ine2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:132px;border:1.5px dashed #c5c9d1;border-radius:16px;background:var(--suave);cursor:pointer;text-align:center;padding:12px;transition:border-color .15s,background .15s;overflow:hidden}
+  .tile:hover{border-color:var(--tinta)}
+  .tile b{font-size:15px}.tile small{color:var(--gris);font-size:12.5px;line-height:1.3}
+  .tile .ti{width:44px;height:44px;border-radius:13px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--tinta);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .tile.ok{border-style:solid;border-color:#86d3a5;background:#f1fbf5}
+  .tile img.th{width:100%;max-width:220px;aspect-ratio:85.6/54;object-fit:cover;border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .tile .x{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--tinta)}
+  .tile input{display:none}
+  .ocr{margin-top:14px;border-radius:14px;padding:13px 14px;font-size:14px;line-height:1.4;display:flex;gap:11px;align-items:flex-start}
+  .ocr:empty{display:none}
+  .ocr.esp{background:var(--suave);color:#3a3d44}.ocr.bien{background:#eefaf2;color:#14532d;border:1px solid #bfe8cf}.ocr.mal{background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa}
+  .ocr dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}.ocr dt{opacity:.75}.ocr dd{margin:0;font-weight:700;word-break:break-all}
+  .ocr .gira{border-color:rgba(0,0,0,.15);border-top-color:var(--tinta);flex:none;margin-top:1px}
+  .ocr svg{flex:none;margin-top:1px}
+  .docs{display:flex;flex-direction:column;gap:10px}
+  .doc{display:flex;align-items:center;gap:12px;border:1.5px dashed #c5c9d1;border-radius:16px;background:var(--suave);padding:13px 14px;cursor:pointer;transition:border-color .15s}
+  .doc:hover{border-color:var(--tinta)}.doc.ok{border-style:solid;border-color:#86d3a5;background:#f1fbf5}
+  .doc .ti{width:42px;height:42px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .doc .dt{flex:1;min-width:0}.doc .dt b{display:block;font-size:15px}.doc .dt small{display:block;color:var(--gris);font-size:12.5px;line-height:1.3}
+  .doc .ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .doc .ch span{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:#fff;border:1px solid #d7ecdf;border-radius:9px;padding:4px 4px 4px 9px;font-size:12.5px}
+  .doc .ch span i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+  .doc .ch button{width:24px;height:24px;border:0;border-radius:50%;background:#f1f2f4;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+  .doc .mas{flex:none;width:38px;height:38px;border-radius:50%;background:var(--tinta);color:#fff;display:flex;align-items:center;justify-content:center}
+  .doc input{display:none}
+  .nota{margin:14px 0 0;color:var(--gris);font-size:13px}
+  .subiendo{margin-top:10px;color:var(--gris);font-size:13.5px;text-align:center}
+  @media(max-width:420px){.tile{min-height:118px;padding:10px}.tile b{font-size:14px}}
+  .pie{max-width:640px;margin:0 auto;padding:0 20px 34px;color:#6d717a;font-size:12.5px;text-align:center;display:flex;align-items:center;justify-content:center;gap:7px}
+</style>
+</head>
+<body>
+<div style="background:#facc15;color:#1d1b16;text-align:center;font:700 14px system-ui;padding:9px 12px">Página de prueba: no se envía ni se guarda nada</div>
+<script>window.PRUEBA=true</script>
+
+<header class="top">
+  <img src="recursos/img/icon-512.png" alt="GWM Gonzalitos">
+  <div>
+    <h1>Solicitud de crédito</h1>
+    <p>GWM Gonzalitos · Toma unos 5 minutos</p>
+  </div>
+</header>
+
+<div class="prog" id="prog">
+  <div class="pasos" id="pasos"></div>
+  <div class="etq"><span>Paso <b id="nPaso">1</b> de <b id="nTot">7</b></span><span id="tPaso">Tu INE</span></div>
+</div>
+
+<main class="card">
+<form id="form" novalidate autocomplete="on">
+
+  <!-- 0. INE -->
+  <section class="sec on" data-t="Tu INE" id="s-ine">
+    <h2><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5.5 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14 10h5M14 13.5h4"/></svg></span>Tu INE</h2>
+    <p class="sub">Escanéala por los dos lados con la cámara: leemos tu nombre, tu CURP y los números de atrás para llenar la solicitud por ti.</p>
+    <div class="ine2">
+      <label class="tile" data-ine="f"><input type="file" accept="image/*" capture="environment"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h3l2-3h8l2 3h3v12H3z"/><circle cx="12" cy="13" r="3.6"/></svg></span><b>Frente</b><small>Donde viene tu foto</small></label>
+      <label class="tile" data-ine="r"><input type="file" accept="image/*" capture="environment"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h3l2-3h8l2 3h3v12H3z"/><circle cx="12" cy="13" r="3.6"/></svg></span><b>Reverso</b><small>El lado con los renglones &lt;&lt;&lt;</small></label>
+    </div>
+    <div class="ocr" id="ocr"></div>
+    <p class="nota">Ponla sobre una mesa, con buena luz y sin reflejos: cuando la lea se pone una palomita verde y se guarda sola. Si prefieres, puedes seguir sin la INE y escribir tus datos.</p>
+  </section>
+
+  <!-- 1. DATOS PERSONALES -->
+  <section class="sec" data-t="Datos personales">
+    <h2><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>Datos personales</h2>
+    <p class="sub">Escríbelos como aparecen en tu INE.</p>
+    <div class="grid">
+      <div class="f full"><label>Nombre completo <em>*</em></label><div class="in"><input name="nombre" autocomplete="name" data-req data-may placeholder="Nombre(s) y apellidos"></div><div class="aviso">Escribe tu nombre y apellidos.</div></div>
+      <div class="f"><label>Teléfono celular <em>*</em></label><div class="in"><input name="telefono" inputmode="numeric" autocomplete="tel-national" data-req data-tel placeholder="10 dígitos" maxlength="12"></div><div class="aviso">Deben ser 10 dígitos.</div></div>
+      <input type="hidden" name="ineCic"><input type="hidden" name="ineId">
+      <div class="f"><label>CURP <small>(opcional)</small></label><div class="in"><input name="curp" data-curp data-may placeholder="18 caracteres" maxlength="18" autocapitalize="characters"></div><div class="aviso">Revisa tu CURP: son 18 caracteres.</div></div>
+      <div class="f"><label>RFC con homoclave <em>*</em></label><div class="in"><input name="rfc" data-req data-rfc data-may placeholder="ABCD000000XX0" maxlength="13" autocapitalize="characters"></div><div class="aviso">Revisa tu RFC: 13 caracteres con homoclave.</div></div>
+      <div class="f"><label>Correo electrónico <em>*</em></label><div class="in"><input name="correo" type="email" inputmode="email" autocomplete="email" data-req data-mail placeholder="tucorreo@ejemplo.com"></div><div class="aviso">Escribe un correo válido.</div></div>
+      <div class="f full" data-radio="estadoCivil"><label>Estado civil <em>*</em></label>
+        <div class="ops dos">
+          <label class="op"><input type="radio" name="estadoCivil" value="SOLTERO"><span>Soltero(a)</span></label>
+          <label class="op"><input type="radio" name="estadoCivil" value="UNION LIBRE"><span>Unión libre</span></label>
+          <label class="op"><input type="radio" name="estadoCivil" value="CASADO BIENES MANCOMUNADOS"><span>Casado · bienes mancomunados</span></label>
+          <label class="op"><input type="radio" name="estadoCivil" value="CASADO BIENES SEPARADOS"><span>Casado · bienes separados</span></label>
+          <label class="op full"><input type="radio" name="estadoCivil" value="OTRO"><span>Otro</span></label>
+        </div>
+        <div class="in otro" id="otroEC"><input name="estadoCivilOtro" placeholder="¿Cuál?" data-may></div>
+        <div class="aviso">Elige una opción.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. DOMICILIO -->
+  <section class="sec" data-t="Domicilio">
+    <h2><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Domicilio</h2>
+    <p class="sub">Donde vives actualmente.</p>
+    <div class="grid">
+      <div class="f full"><label>Calle y número <em>*</em></label><div class="in"><input name="calle" autocomplete="address-line1" data-req placeholder="Ej. Av. Gonzalitos 123"></div><div class="aviso">Escribe tu calle y número.</div></div>
+      <div class="f"><label>Colonia <em>*</em></label><div class="in"><input name="colonia" data-req></div><div class="aviso">Escribe tu colonia.</div></div>
+      <div class="f"><label>Código postal <em>*</em></label><div class="in"><input name="cp" inputmode="numeric" autocomplete="postal-code" data-req data-cp maxlength="5" placeholder="5 dígitos"></div><div class="aviso">Deben ser 5 dígitos.</div></div>
+      <div class="f"><label>Ciudad / municipio <em>*</em></label><div class="in"><input name="ciudad" autocomplete="address-level2" data-req placeholder="Ej. Monterrey"></div><div class="aviso">Escribe tu ciudad.</div></div>
+      <div class="f"><label>Estado <em>*</em></label><div class="in"><input name="estado" autocomplete="address-level1" data-req value="Nuevo León"></div><div class="aviso">Escribe tu estado.</div></div>
+      <div class="f"><label>Tiempo viviendo ahí <em>*</em></label><div class="in consuf"><input name="antRes" inputmode="numeric" data-req data-num placeholder="0"><span class="suf">años</span></div><div class="aviso">Escribe los años.</div></div>
+    </div>
+  </section>
+
+  <!-- 3. EMPLEO -->
+  <section class="sec" data-t="Empleo">
+    <h2><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>Empleo e ingresos</h2>
+    <p class="sub">Datos de tu trabajo o negocio.</p>
+    <div class="grid">
+      <div class="f full"><label>Nombre de la empresa <em>*</em></label><div class="in"><input name="empresa" autocomplete="organization" data-req></div><div class="aviso">Escribe el nombre de la empresa.</div></div>
+      <div class="f full"><label>Actividad o giro de la empresa <em>*</em></label><div class="in"><input name="giro" data-req placeholder="Ej. Construcción, comercio, salud…"></div><div class="aviso">Escribe la actividad de la empresa.</div></div>
+      <div class="f"><label>Tipo de empresa <em>*</em></label><div class="in"><select name="tipoEmpresa" data-req><option value="">Elige</option><option>Privada</option><option>Pública</option></select></div><div class="aviso">Elige el tipo de empresa.</div></div>
+      <div class="f"><label>Ingreso mensual <em>*</em></label><div class="in conpre"><span class="pre">$</span><input name="ingreso" inputmode="decimal" data-req data-money placeholder="0.00"></div><div class="aviso">Escribe tu ingreso mensual.</div></div>
+      <div class="f full" data-radio="origen"><label>Origen de los recursos <em>*</em></label>
+        <div class="ops">
+          <label class="op"><input type="radio" name="origen" value="Asalariado"><span>Asalariado</span></label>
+          <label class="op"><input type="radio" name="origen" value="Independiente"><span>Independiente</span></label>
+          <label class="op"><input type="radio" name="origen" value="Pensionado / jubilado"><span>Pensionado / jubilado</span></label>
+        </div>
+        <div class="aviso">Elige una opción.</div>
+      </div>
+      <div class="f"><label>Profesión / puesto <em>*</em></label><div class="in"><input name="puesto" autocomplete="organization-title" data-req></div><div class="aviso">Escribe tu puesto.</div></div>
+      <div class="f"><label>Antigüedad en el empleo <em>*</em></label><div class="in consuf"><input name="antEmp" inputmode="numeric" data-req data-num placeholder="0"><span class="suf">años</span></div><div class="aviso">Escribe los años.</div></div>
+    </div>
+    <div class="div">Domicilio de la empresa</div>
+    <div class="grid">
+      <div class="f full"><label>Calle y número <em>*</em></label><div class="in"><input name="eCalle" data-req></div><div class="aviso">Escribe la calle y número.</div></div>
+      <div class="f"><label>Colonia <em>*</em></label><div class="in"><input name="eColonia" data-req></div><div class="aviso">Escribe la colonia.</div></div>
+      <div class="f"><label>Código postal <em>*</em></label><div class="in"><input name="eCp" inputmode="numeric" data-req data-cp maxlength="5" placeholder="5 dígitos"></div><div class="aviso">Deben ser 5 dígitos.</div></div>
+      <div class="f"><label>Ciudad <small>(opcional)</small></label><div class="in"><input name="eCiudad" placeholder="Ej. Monterrey"></div></div>
+      <div class="f"><label>Estado <em>*</em></label><div class="in"><input name="eEstado" data-req value="Nuevo León"></div><div class="aviso">Escribe el estado.</div></div>
+      <div class="f full"><label>Teléfono de la empresa <em>*</em></label><div class="in"><input name="eTel" inputmode="numeric" data-req data-tel placeholder="10 dígitos" maxlength="12"></div><div class="aviso">Deben ser 10 dígitos.</div></div>
+    </div>
+  </section>
+
+  <!-- 4. REFERENCIAS -->
+  <section class="sec" data-t="Referencias">
+    <h2><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>Referencias</h2>
+    <p class="sub">Dos personas que te conozcan. Solo se usan para validar tu solicitud.</p>
+    <div class="div" style="margin-top:4px">Referencia familiar</div>
+    <div class="grid">
+      <div class="f"><label>Nombre completo <em>*</em></label><div class="in"><input name="ref1" data-req data-may></div><div class="aviso">Escribe su nombre completo.</div></div>
+      <div class="f"><label>Teléfono <em>*</em></label><div class="in"><input name="tel1" inputmode="numeric" data-req data-tel placeholder="10 dígitos" maxlength="12"></div><div class="aviso">Deben ser 10 dígitos.</div></div>
+    </div>
+    <div class="div">Referencia conocido</div>
+    <div class="grid">
+      <div class="f"><label>Nombre completo <em>*</em></label><div class="in"><input name="ref2" data-req data-may></div><div class="aviso">Escribe su nombre completo.</div></div>
+      <div class="f"><label>Teléfono <em>*</em></label><div class="in"><input name="tel2" inputmode="numeric" data-req data-tel placeholder="10 dígitos" maxlength="12"></div><div class="aviso">Deben ser 10 dígitos.</div></div>
+    </div>
+    <div class="buro f" data-radio="buro">
+      <p><b>Autorizo</b> la revisión de mi historial crediticio en Buró de Crédito con la finalidad de evaluar mi solicitud de crédito. <em style="color:var(--rojo);font-style:normal">*</em></p>
+      <div class="ops dos">
+        <label class="op"><input type="radio" name="buro" value="Sí"><span>Sí, autorizo</span></label>
+        <label class="op"><input type="radio" name="buro" value="No"><span>No</span></label>
+      </div>
+      <div class="aviso">Elige una opción.</div>
+    </div>
+  </section>
+
+  <!-- 5. DOCUMENTOS -->
+  <section class="sec" data-t="Documentos" id="s-docs">
+    <h2><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>Documentos</h2>
+    <p class="sub">Si los subes ahora, tu asesor ya no te los tiene que pedir. Sirven fotos claras o PDF.</p>
+    <div class="docs">
+      <label class="doc" data-doc="ec"><input type="file" accept="image/*,application/pdf" multiple><span class="ti"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span><span class="dt"><b>Estados de cuenta o recibos de nómina</b><small>De los últimos 2 meses. Puedes subir varios.</small><span class="ch"></span></span><span class="mas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></span></label>
+      <label class="doc" data-doc="dom"><input type="file" accept="image/*,application/pdf"><span class="ti"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span><span class="dt"><b>Comprobante de domicilio</b><small>Luz, agua, gas o teléfono, de no más de 3 meses.</small><span class="ch"></span></span><span class="mas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></span></label>
+      <label class="doc" data-doc="csf"><input type="file" accept="image/*,application/pdf"><span class="ti"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span><span class="dt"><b>Constancia de situación fiscal</b><small>La del SAT, normalmente en PDF.</small><span class="ch"></span></span><span class="mas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></span></label>
+    </div>
+    <p class="nota">Son opcionales: si no los tienes a la mano, puedes enviar tu solicitud y dárselos después a tu asesor.</p>
+  </section>
+
+  <!-- 6. REVISIÓN -->
+  <section class="sec" data-t="Revisión">
+    <h2><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Revisa tus datos</h2>
+    <p class="sub">Si algo está mal, toca el lápiz para corregirlo.</p>
+    <div id="resumen"></div>
+  </section>
+
+  <!-- LISTO -->
+  <section class="sec listo" id="listo">
+    <div class="chk"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>¡Solicitud enviada!</h2>
+    <p>Gracias, <b id="nomListo"></b>. Tu asesor de GWM Gonzalitos ya recibió tus datos y te contactará muy pronto.</p>
+    <p id="docListo" style="margin-top:10px"></p>
+    <button type="button" class="btn otra" id="otra">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+      Enviar otra solicitud
+    </button>
+  </section>
+
+  <div class="nav" id="nav">
+    <button type="button" class="btn atr" id="atras" hidden title="Atrás">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button type="button" class="btn sig" id="sig"><span id="tSig">Continuar sin INE</span>
+      <svg id="fSig" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+  <div class="subiendo" id="subiendo"></div>
+</form>
+</main>
+
+<div class="pie">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  Tus datos se envían de forma segura y solo los ve el equipo de GWM Gonzalitos.
+</div>
+
+<script>
+/* ---- Formulario de solicitud de crédito: guarda directo en Supabase ---- */
+let db = null; try { db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } }); } catch (e) {}
+const ASESOR = new URLSearchParams(location.search).get('asesor') || '';   // cada asesor comparte su propio enlace: ...solicitud.html?asesor=Ivan
+const LINER = new URLSearchParams(location.search).get('liner') || '';     // y cada liner el suyo: ...solicitud.html?liner=Esthefany
+const secs = [...document.querySelectorAll('.sec:not(#listo)')];
+const form = document.getElementById('form');
+let paso = 0;
+
+const $v = n => (form.elements[n] && form.elements[n].value || '').trim();
+const radio = n => (form.querySelector(`input[name="${n}"]:checked`) || {}).value || '';
+
+/* ---- Lectura de la INE (nombre y CURP). Funciones puras: se prueban aparte. ---- */
+const INEOCR = (() => {
+  const DIG = { O: '0', Q: '0', D: '0', I: '1', L: '1', T: '1', Z: '2', S: '5', B: '8', G: '6', A: '4' };
+  const LET = { '0': 'O', '1': 'I', '2': 'Z', '5': 'S', '8': 'B', '6': 'G', '4': 'A', '7': 'T' };
+  const DICC = '0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+  /* Dígito verificador del CURP */
+  function curpOk(c) {
+    if (!/^[A-Z]{4}\d{6}[HMX][A-Z]{5}[A-Z0-9]\d$/.test(c)) return false;
+    let s = 0; for (let i = 0; i < 17; i++) s += DICC.indexOf(c[i]) * (18 - i);
+    return String((10 - s % 10) % 10) === c[17];
+  }
+  /* Corrige confusiones típicas del lector según la posición (letra o número) */
+  function curpFix(w) {
+    const yy = +((w.slice(4, 6)).replace(/[A-Z]/g, ch => DIG[ch] || '9'));
+    /* el 17º es número si nació antes de 2000 y letra si nació después (aquí: mayores de edad) */
+    const sigloXX = !(yy >= 0 && yy <= 8);
+    const t = w.split('').map((ch, i) => {
+      const num = (i >= 4 && i <= 9) || i === 17 || (i === 16 && sigloXX), alnum = false;
+      if (num) return DIG[ch] || ch;
+      if (alnum) return ch;
+      return LET[ch] || ch;
+    }).join('');
+    return t;
+  }
+  function curp(texto) {
+    const lineas = String(texto || '').toUpperCase().split(/\n/);
+    const cand = [];
+    const pon = s => { s = s.replace(/[^A-Z0-9]/g, ''); for (let i = 0; i + 18 <= s.length; i++) cand.push(s.substr(i, 18)); };
+    lineas.forEach((l, i) => { pon(l); if (/CURP/.test(l)) { pon(l.split('CURP').pop()); if (lineas[i + 1]) pon(lineas[i + 1]); } });
+    pon(lineas.join(''));
+    let flojo = '';
+    for (const w of cand) { const f = curpFix(w); if (curpOk(f)) return { curp: f, ok: true }; if (!flojo && /^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/.test(f)) flojo = f; }
+    return flojo ? { curp: flojo, ok: false } : null;
+  }
+  /* Renglones de abajo del reverso (MRZ): PATERNO<MATERNO<<NOMBRE<NOMBRE */
+  function mrz(texto) {
+    const L = String(texto || '').toUpperCase().split(/\n/).map(l => l.replace(/[«‹]/g, '<').replace(/\s+/g, '')).filter(l => l.length >= 15);
+    let nom = null, nac = '', sexo = '';
+    for (const l of L) { const m = l.match(/(\d{6})\d([MFH])(\d{6})/); if (m && !nac) { nac = m[1]; sexo = m[2] === 'F' ? 'M' : 'H'; } }
+    const cands = L.filter(l => !/^I[DO]MEX/.test(l) && /<</.test(l) && (l.replace(/[^A-Z]/g, '').length >= 4) && (l.replace(/[^0-9]/g, '').length <= 3));
+    const l = cands.pop(); if (!l) return { nac, sexo };
+    let s = l.replace(/[0-9]/g, d => LET[d] || '').replace(/[<K]{4,}$/, '').replace(/<+$/, '');
+    const p = s.split(/<<+/); const ap = (p[0] || '').split('<').filter(Boolean), nm = (p.slice(1).join('<') || '').split('<').filter(Boolean);
+    if (!ap.length || !nm.length) return { nac, sexo };
+    nom = { nombres: nm.join(' '), paterno: ap[0], materno: ap.slice(1).join(' ') };
+    return Object.assign({ nac, sexo }, nom);
+  }
+  /* Frente: renglones entre «NOMBRE» y «DOMICILIO» → paterno, materno, nombre(s) */
+  function frente(texto) {
+    const L = String(texto || '').toUpperCase().split(/\n/).map(l => l.replace(/[^A-ZÑÁÉÍÓÚÜ ]/g, ' ').replace(/\s+/g, ' ').trim());
+    const i = L.findIndex(l => /\bNOMBRE\b/.test(l)); if (i < 0) return null;
+    const out = []; for (let k = i + 1; k < L.length && out.length < 3; k++) { const l = L[k].replace(/\b(SEXO|[HM])\b.*$/, '').trim(); if (/DOMICILIO/.test(l)) break; if (l.length >= 2) out.push(l); }
+    if (out.length < 3) return null;
+    return { paterno: out[0], materno: out[1], nombres: out[2] };
+  }
+  const VOC = /[AEIOU]/;
+  /* ¿El CURP cuadra con el nombre? (iniciales y vocal interna del apellido paterno) */
+  function cuadra(c, n) {
+    if (!c || !n || !n.paterno) return null;
+    const pat = n.paterno.replace(/^(DE LA|DEL|DE LOS|DE LAS|DE|LA|LAS|LOS|Y|MC|MAC|VON|VAN)\s+/, ''), mat = (n.materno || '').replace(/^(DE LA|DEL|DE LOS|DE LAS|DE|LA|LAS|LOS|Y)\s+/, '');
+    let nms = n.nombres.split(' '); if (nms.length > 1 && /^(MARIA|MA|JOSE|J|MA\.)$/.test(nms[0])) nms = nms.slice(1);
+    const voc = (pat.slice(1).match(VOC) || ['X'])[0];
+    const sinA = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/Ñ/g, 'X');
+    const esp = sinA(pat[0] + voc + (mat ? mat[0] : 'X') + nms[0][0]);
+    return c.slice(0, 4) === esp || c.slice(0, 1) + c.slice(2, 4) === esp[0] + esp.slice(2);
+  }
+  return { curp, curpOk, mrz, frente, cuadra };
+})();
+
+/* ---- Fotos de la INE y documentos ---- */
+const FILES = { f: null, r: null, ec: [], dom: null, csf: null };
+const X_I = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const CAM_I = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h3l2-3h8l2 3h3v12H3z"/><circle cx="12" cy="13" r="3.6"/></svg>';
+const esPdf = f => /pdf/i.test(f.type || '') || /\.pdf$/i.test(f.name || '');
+/* Fotos: se achican a JPG (máx. 2000 px) para que suban rápido */
+async function aJpg(file, max) {
+  max = max || 2000;
+  let bm; try { bm = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { bm = await createImageBitmap(file); }
+  const k = Math.min(1, max / Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bm, 0, 0, c.width, c.height);
+  for (const q of [0.85, 0.75, 0.6]) { const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', q)); if (b.size < 1.6e6 || q === 0.6) return b; }
+}
+function pintaIne(k) {
+  const t = document.querySelector('[data-ine="' + k + '"]'), o = FILES[k], nom = k === 'f' ? 'Frente' : 'Reverso';
+  t.classList.toggle('ok', !!o);
+  t.querySelectorAll('.ti,.th,b,small,.x').forEach(e => e.remove());
+  if (o) t.insertAdjacentHTML('beforeend', '<img class="th" src="' + o.url + '" alt="' + nom + '"><b>' + nom + ' ✓</b><button type="button" class="x" data-quita="' + k + '" aria-label="Quitar foto">' + X_I + '</button>');
+  else t.insertAdjacentHTML('beforeend', '<span class="ti">' + CAM_I + '</span><b>' + nom + '</b><small>' + (k === 'f' ? 'Donde viene tu foto' : 'El lado con los renglones &lt;&lt;&lt;') + '</small>');
+  if (paso === 0) document.getElementById('tSig').textContent = (FILES.f || FILES.r) ? 'Continuar' : 'Continuar sin INE';
+}
+document.querySelectorAll('[data-ine] input').forEach(inp => inp.addEventListener('change', async () => {
+  const k = inp.closest('[data-ine]').dataset.ine, file = inp.files[0]; inp.value = ''; if (!file) return;
+  let img;
+  try { img = window.INE_EDIT ? await window.INE_EDIT(file) : null; } catch (e) { if (/cancel/i.test(e.message || '')) return; img = null; }
+  let blob; if (img && img.bytes) blob = new Blob([img.bytes], { type: 'image/jpeg' }); else blob = await aJpg(file, 1600);
+  ponIne(k, blob, null);
+}));
+/* Tocar el recuadro abre el escáner en vivo; si el teléfono no deja usar la cámara aquí, se toma la foto normal */
+document.querySelectorAll('[data-ine]').forEach(t => t.addEventListener('click', async e => {
+  if (e.target.closest('[data-quita]') || e.target.tagName === 'INPUT') return;
+  e.preventDefault(); const k = t.dataset.ine;
+  let r; try { r = await SCAN.abrir(k); } catch (err) { t.querySelector('input').click(); return; }
+  if (r && r.blob) ponIne(k, r.blob, r.dat);
+}));
+function ponIne(k, blob, dat) {
+  if (FILES[k] && FILES[k].url) URL.revokeObjectURL(FILES[k].url);
+  FILES[k] = { blob, url: URL.createObjectURL(blob), dat: dat || null, leyendo: !dat }; pintaIne(k); pintaLect();
+  if (!dat) leerFoto(k);
+}
+document.getElementById('s-ine').addEventListener('click', e => { const x = e.target.closest('[data-quita]'); if (!x) return; e.preventDefault(); e.stopPropagation(); const k = x.dataset.quita; if (FILES[k]) URL.revokeObjectURL(FILES[k].url); FILES[k] = null; pintaIne(k); pintaLect(); });
+
+/* El lector se baja solo (unos MB) en cuanto se abre la solicitud, para que el escáner ya esté listo */
+let OCRW = null;
+const cargaScript = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error('No se pudo cargar el lector.')); document.head.appendChild(s); });
+/* Si en 25 s no carga (sin internet o el navegador no lo permite), se sigue sin lector */
+function lector() {
+  return OCRW || (OCRW = Promise.race([new Promise((ok, no) => setTimeout(() => no(new Error('El lector tardó demasiado.')), 25000)), (async () => {
+    if (!window.Tesseract) await cargaScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    return await Tesseract.createWorker('eng', 1, { workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js', corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1', langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int' });
+  })()]).catch(e => { OCRW = null; throw e; }));
+}
+setTimeout(() => { lector().catch(() => {}); }, 400);
+/* Foto tomada a mano: se lee aparte, sin detener al cliente */
+async function prepara(blob, zona) {
+  const bm = await createImageBitmap(blob), W = 1400, z = zona || [0, 0, 1, 1];
+  const sx = bm.width * z[0], sy = bm.height * z[1], sw = bm.width * z[2], sh = bm.height * z[3];
+  const c = document.createElement('canvas'); c.width = W; c.height = Math.round(W * sh / sw); const g = c.getContext('2d', { willReadFrequently: true });
+  g.filter = 'grayscale(1) contrast(1.6)'; g.drawImage(bm, sx, sy, sw, sh, 0, 0, c.width, c.height); return c;
+}
+let COLA = Promise.resolve();
+function leerFoto(k) {
+  const o = FILES[k];
+  COLA = COLA.then(async () => {
+    if (FILES[k] !== o) return; let dat = {};
+    try {
+      const w = await lector();
+      const tope = new Promise((ok, no) => setTimeout(() => no(new Error('tarde')), 30000));
+      await Promise.race([tope, (async () => {
+      if (k === 'r') { await w.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode: '6' }); const t = (await w.recognize(await prepara(o.blob, [0, 0.58, 1, 0.42]))).data.text; const l1 = mrzL1(t), m = INEOCR.mrz(t); dat = Object.assign({}, m, l1 ? { cic: l1.cic, id13: l1.id13, cicOk: l1.cicOk } : {}); }
+      else { await w.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' }); const t = (await w.recognize(await prepara(o.blob))).data.text, cu = INEOCR.curp(t), fr = INEOCR.frente(t); dat = Object.assign({}, fr || {}, cu ? { curp: cu.curp, curpOk: cu.ok } : {}); }
+      })()]);
+    } catch (e) { dat = { error: 1 }; }
+    if (FILES[k] !== o) return; o.dat = dat; o.leyendo = false; pintaLect();
+  });
+}
+let AUTO = { nombre: '', curp: '', rfc: '' };
+const OK_I = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', AV_I = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 8v5M12 16.5h.01"/><circle cx="12" cy="12" r="9"/></svg>';
+/* Junta lo que se leyó de los dos lados, lo pone en sus datos y lo muestra */
+function pintaLect() {
+  const box = document.getElementById('ocr'), F = FILES.f, R = FILES.r;
+  if (!F && !R) { box.className = 'ocr'; box.innerHTML = ''; return; }
+  if ((F && F.leyendo) || (R && R.leyendo)) { box.className = 'ocr esp'; box.innerHTML = '<span class="gira"></span><span>Leyendo la foto… <small style="display:block;opacity:.75">Puedes seguir llenando mientras tanto.</small></span>'; return; }
+  const fd = (F && F.dat) || {}, rd = (R && R.dat) || {};
+  const nom = rd.paterno && rd.nombres ? rd : (fd.paterno && fd.nombres ? fd : null);
+  const nombre = nom ? [nom.nombres, nom.paterno, nom.materno].filter(Boolean).join(' ') : '';
+  let curp = fd.curp || '', cOk = !!curp && fd.curpOk !== false && INEOCR.curpOk(curp);
+  if (curp && rd.nac && curp.slice(4, 10) !== rd.nac) cOk = false;
+  const cuadra = curp && nom ? INEOCR.cuadra(curp, nom) : null;
+  const fN = form.elements.nombre, fC = form.elements.curp, fR = form.elements.rfc;
+  if (nombre && (!fN.value.trim() || fN.value === AUTO.nombre)) { fN.value = nombre; AUTO.nombre = nombre; }
+  if (curp && (!fC.value.trim() || fC.value === AUTO.curp)) { fC.value = curp; AUTO.curp = curp; }
+  if (curp && cOk && (!fR.value.trim() || fR.value === AUTO.rfc)) { fR.value = curp.slice(0, 10); AUTO.rfc = fR.value; }
+  form.elements.ineCic.value = rd.cic || ''; form.elements.ineId.value = rd.id13 || '';
+  if (!nombre && !curp && !rd.cic && (fd.error || rd.error)) { box.className = 'ocr mal'; box.innerHTML = AV_I + '<span>Tus fotos se guardaron, pero no pudimos leerlas aquí. Escribe tus datos en el siguiente paso.</span>'; return; }
+  if (!nombre && !curp && !rd.cic) { box.className = 'ocr mal'; box.innerHTML = AV_I + '<span>No alcanzamos a leer tu INE. Vuelve a escanearla con más luz y sin reflejos, o escribe tus datos en el siguiente paso.</span>'; return; }
+  const dudas = (F && !curp ? ' No leímos tu CURP.' : '') + (curp && !cOk ? ' Revisa tu CURP con cuidado.' : '') + (cuadra === false ? ' El CURP no coincide con el nombre: revisa los dos.' : '') + (R && rd.cic && rd.cicOk === false ? ' Revisa los números del reverso.' : '') + (!R ? ' Escanea también el reverso para leer tu nombre.' : '') + (!F ? ' Escanea también el frente para leer tu CURP.' : '');
+  box.className = 'ocr ' + (dudas ? 'mal' : 'bien');
+  box.innerHTML = (dudas ? AV_I : OK_I) + '<span><b>' + (dudas ? 'Revisa lo que leímos' : 'Listo, leímos tu INE') + '</b><dl>' + (nombre ? '<dt>Nombre</dt><dd>' + esc0(nombre) + '</dd>' : '') + (curp ? '<dt>CURP</dt><dd>' + esc0(curp) + '</dd>' : '') + (rd.cic ? '<dt>CIC</dt><dd>' + esc0(rd.cic) + '</dd>' : '') + (rd.id13 ? '<dt>Identificador</dt><dd>' + esc0(rd.id13) + '</dd>' : '') + (window.PRUEBA ? '<dt>Prueba</dt><dd>' + [F && F.dat && F.dat.ms ? 'frente ' + (F.dat.ms / 1000).toFixed(1) + ' s' : '', R && R.dat && R.dat.ms ? 'reverso ' + (R.dat.ms / 1000).toFixed(1) + ' s' : ''].filter(Boolean).join(' · ') + '</dd>' : '') + '</dl><small style="display:block;margin-top:6px">Ya lo pusimos en tus datos' + (curp && cOk && fR.value === AUTO.rfc ? ', y el inicio de tu RFC: solo agrégale tu homoclave' : '') + '.' + dudas + '</small></span>';
+}
+const esc0 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---- Escáner en vivo: cámara con la silueta de la INE; lee mientras la acomodas y se captura sola ---- */
+const MRZW = [7, 3, 1], mrzV = c => c === '<' ? 0 : /\d/.test(c) ? +c : c.charCodeAt(0) - 55;
+const mrzCD = s => String([...s].reduce((a, c, i) => a + mrzV(c) * MRZW[i % 3], 0) % 10);
+/* Renglón 1 del reverso: IDMEX + CIC (9) + verificador + << + 13 dígitos (sección + identificador del ciudadano) */
+function mrzL1(texto) {
+  const L = String(texto || '').toUpperCase().split(/\n/).map(l => l.replace(/\s+/g, '').replace(/[«‹]/g, '<'));
+  for (let l of L) {
+    const i = l.search(/[I1L]D[MN][EF][XK]/); if (i < 0) continue;
+    l = l.slice(i + 5).replace(/[OQD]/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5').replace(/B/g, '8').replace(/Z/g, '2').replace(/G/g, '6');
+    const m = l.match(/^(\d{9})(\d)<*K*<*(\d{13})?/); if (!m) continue;
+    return { cic: m[1], cicOk: mrzCD(m[1]) === m[2], id13: m[3] || '' };
+  }
+  return null;
+}
+const SCAN = (() => {
+  let st = null;
+  const css = `.scn{position:fixed;inset:0;z-index:300;background:#000;color:#fff;font-family:inherit;touch-action:none}
+.scn video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scn-box{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(88vw,calc((100vh - 260px) * 1.585));aspect-ratio:85.6/54;border-radius:16px;box-shadow:0 0 0 200vmax rgba(0,0,0,.58);border:3px solid rgba(255,255,255,.95);transition:border-color .2s}
+.scn-box i{position:absolute;border:2px dashed rgba(255,255,255,.55);border-radius:8px}
+.scn-box.ok{border-color:#22c55e}.scn-box.ok i{display:none}
+.scn-ok{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.4);width:84px;height:84px;border-radius:50%;background:#22c55e;display:flex;align-items:center;justify-content:center;opacity:0;transition:all .25s}
+.scn-box.ok .scn-ok{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.scn-top{position:absolute;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.scn-top b{font-size:17px}.scn-x{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.scn-msg{position:absolute;left:16px;right:16px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 96px);text-align:center;font-size:15.5px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.scn-msg small{display:block;font-weight:400;opacity:.85;font-size:13px;margin-top:3px}
+.scn-bot{position:absolute;left:0;right:0;bottom:0;padding:0 0 max(18px,env(safe-area-inset-bottom));display:flex;justify-content:center}
+.scn-shot{width:70px;height:70px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.25);cursor:pointer}
+.scn-shot.pulsa{animation:scnp 1.2s infinite}@keyframes scnp{50%{box-shadow:0 0 0 10px rgba(255,255,255,.25)}}`;
+  function cerrar(r) { if (!st) return; const s = st; st = null; s.vivo = false; try { s.stream.getTracks().forEach(t => t.stop()); } catch (e) {} s.el.remove(); document.documentElement.style.overflow = ''; s.ok(r); }
+  /* Recorte de la silueta en pixeles del video */
+  function recorte(s, w, zona) {
+    const v = s.video, r = s.box.getBoundingClientRect(), vr = v.getBoundingClientRect(), vw = v.videoWidth, vh = v.videoHeight; if (!vw) return null;
+    const k = Math.max(vr.width / vw, vr.height / vh), ox = (vr.width - vw * k) / 2, oy = (vr.height - vh * k) / 2;
+    let x = (r.left - vr.left - ox) / k, y = (r.top - vr.top - oy) / k, cw = r.width / k, ch = r.height / k;
+    if (zona) { x += cw * zona[0]; y += ch * zona[1]; cw *= zona[2]; ch *= zona[3]; }
+    const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * ch / cw);
+    const g = c.getContext('2d', { willReadFrequently: true }); if (zona) g.filter = 'grayscale(1) contrast(1.7)';
+    g.drawImage(v, x, y, cw, ch, 0, 0, c.width, c.height); return c;
+  }
+  /* Qué parte se lee: frente = renglón del CURP; reverso = los 3 renglones de abajo */
+  const ZONA = { f: [0.24, 0.56, 0.6, 0.36], r: [0.0, 0.6, 1, 0.4] };
+  async function vuelta(s) {
+    if (!s.vivo) return;
+    let w = null; try { w = await Promise.race([lector(), new Promise(ok => setTimeout(() => ok(null), 150))]); } catch (e) { s.msg('Toca el botón para tomar la foto', 'No se pudo cargar el lector de la INE.'); s.shot.classList.add('pulsa'); return; }
+    if (!w) { if (Date.now() - s.t0 > 25000) { s.msg('Toca el botón para tomar la foto', 'El lector no cargó; la foto se guarda igual.'); s.shot.classList.add('pulsa'); return; } s.msg('Preparando el lector…', 'Solo la primera vez. Ya puedes acomodar tu INE.'); setTimeout(() => vuelta(s), 300); return; }
+    if (!s.par) { await w.setParameters(s.lado === 'r' ? { tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode: '6' } : { tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ', tessedit_pageseg_mode: '6' }); s.par = 1; }
+    const c = recorte(s, s.lado === 'r' ? 1100 : 900, ZONA[s.lado]); if (!c) { setTimeout(() => vuelta(s), 200); return; }
+    let txt = ''; try { txt = (await w.recognize(c)).data.text || ''; } catch (e) {}
+    if (!s.vivo) return;
+    let dat = null;
+    if (s.lado === 'f') { const cu = INEOCR.curp(txt); if (cu && cu.ok) dat = { curp: cu.curp }; }
+    else { const l1 = mrzL1(txt), m = INEOCR.mrz(txt); if (l1 && l1.cicOk && m.paterno && m.nombres) dat = Object.assign({ cic: l1.cic, id13: l1.id13 }, m); }
+    if (dat) return listo(s, dat);
+    s.n++; const algo = txt.replace(/[^A-Z0-9]/g, '').length > 12;
+    if (s.n > 20 || Date.now() - s.t0 > 12000) { s.shot.classList.add('pulsa'); s.msg(algo ? 'Casi… evita reflejos y mantenla quieta' : 'Acomoda tu INE dentro del recuadro', '¿No la lee? Toca el botón para tomar la foto.'); }
+    else s.msg(algo ? 'Leyendo… mantenla quieta' : (s.lado === 'f' ? 'Coloca el frente de tu INE dentro del recuadro' : 'Coloca el reverso de tu INE dentro del recuadro'), algo ? '' : 'Con buena luz y sin reflejos.');
+    setTimeout(() => vuelta(s), 60);
+  }
+  async function foto(s) { const c = recorte(s, 1600); return c ? await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.88)) : null; }
+  async function listo(s, dat) {
+    s.vivo = false; dat.ms = Date.now() - s.t0; dat.vueltas = s.n + 1; const b = await foto(s); s.box.classList.add('ok'); s.msg('¡Listo!', '');
+    try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+    setTimeout(() => cerrar({ blob: b, dat: dat }), 750);
+  }
+  async function abrir(lado) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); } catch (e) { throw new Error('nocam'); }
+    if (!document.getElementById('scn-css')) { const t = document.createElement('style'); t.id = 'scn-css'; t.textContent = css; document.head.appendChild(t); }
+    const el = document.createElement('div'); el.className = 'scn';
+    el.innerHTML = '<video playsinline muted autoplay></video><div class="scn-box">' + (lado === 'r' ? '<i style="left:3%;right:3%;top:62%;bottom:4%"></i>' : '<i style="left:26%;right:16%;top:62%;bottom:12%"></i>') + '<span class="scn-ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>'
+      + '<div class="scn-top"><button type="button" class="scn-x" aria-label="Cerrar">' + X_I.replace(/14/g, '20') + '</button><b>' + (lado === 'f' ? 'Frente de tu INE' : 'Reverso de tu INE') + '</b></div><div class="scn-msg"></div><div class="scn-bot"><button type="button" class="scn-shot" aria-label="Tomar foto"></button></div>';
+    document.body.appendChild(el); document.documentElement.style.overflow = 'hidden';
+    const video = el.querySelector('video'); video.srcObject = stream; try { await video.play(); } catch (e) {}
+    return new Promise(ok => {
+      const s = st = { el, video, stream, lado, ok, vivo: true, n: 0, t0: Date.now(), box: el.querySelector('.scn-box'), shot: el.querySelector('.scn-shot'), par: 0 };
+      s.msg = (a, b) => { el.querySelector('.scn-msg').innerHTML = esc0(a) + (b ? '<small>' + esc0(b) + '</small>' : ''); };
+      s.msg(lado === 'f' ? 'Coloca el frente de tu INE dentro del recuadro' : 'Coloca el reverso de tu INE dentro del recuadro', lado === 'f' ? 'Leemos tu CURP.' : 'Leemos tu nombre y los números de abajo.');
+      el.querySelector('.scn-x').onclick = () => cerrar(null);
+      s.shot.onclick = async () => { if (!s.vivo) return; s.vivo = false; const b = await foto(s); cerrar({ blob: b, dat: null, manual: true }); };
+      video.addEventListener('loadedmetadata', () => vuelta(s), { once: true }); if (video.readyState >= 1) vuelta(s);
+    });
+  }
+  return { abrir };
+})();
+
+/* Documentos */
+const DOC_I = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+function pintaDoc(k) {
+  const el = document.querySelector('[data-doc="' + k + '"]'), L = k === 'ec' ? FILES.ec : (FILES[k] ? [FILES[k]] : []);
+  el.classList.toggle('ok', L.length > 0);
+  el.querySelector('.ch').innerHTML = L.map((o, i) => '<span><i>' + esc0(o.name) + '</i><button type="button" data-dq="' + k + '" data-i="' + i + '" aria-label="Quitar">' + X_I + '</button></span>').join('');
+}
+document.querySelectorAll('[data-doc] input').forEach(inp => inp.addEventListener('change', async () => {
+  const k = inp.closest('[data-doc]').dataset.doc, fl = [...inp.files]; inp.value = '';
+  for (const f of fl) {
+    if (!esPdf(f) && !/^image\//.test(f.type || '')) { alert('Solo fotos o PDF.'); continue; }
+    if (esPdf(f) && f.size > 10e6) { alert('El PDF «' + f.name + '» pesa más de 10 MB.'); continue; }
+    const blob = esPdf(f) ? f : await aJpg(f), o = { blob, name: f.name || (esPdf(f) ? 'documento.pdf' : 'foto.jpg'), pdf: esPdf(f) };
+    if (k === 'ec') { if (FILES.ec.length >= 8) { alert('Máximo 8 archivos.'); break; } FILES.ec.push(o); } else FILES[k] = o;
+  }
+  pintaDoc(k);
+}));
+document.getElementById('s-docs').addEventListener('click', e => { const b = e.target.closest('[data-dq]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const k = b.dataset.dq; if (k === 'ec') FILES.ec.splice(+b.dataset.i, 1); else FILES[k] = null; pintaDoc(k); });
+/* Lista de archivos a subir, con el nombre con el que llegan al expediente */
+function porSubir() {
+  const L = [], ext = o => o.pdf ? '.pdf' : '.jpg';
+  if (FILES.f) L.push(['INE_FRENTE.jpg', FILES.f.blob]); if (FILES.r) L.push(['INE_REVERSO.jpg', FILES.r.blob]);
+  FILES.ec.forEach((o, i) => L.push(['ESTADO_CUENTA_' + (i + 1) + ext(o), o.blob]));
+  if (FILES.dom) L.push(['COMPROBANTE_DOMICILIO' + ext(FILES.dom), FILES.dom.blob]);
+  if (FILES.csf) L.push(['CSF' + ext(FILES.csf), FILES.csf.blob]);
+  return L;
+}
+
+/* Formatos al escribir */
+form.addEventListener('input', e => {
+  const t = e.target;
+  if (t.matches('[data-tel]')) t.value = t.value.replace(/\D/g, '').slice(0, 10);
+  if (t.matches('[data-cp]')) t.value = t.value.replace(/\D/g, '').slice(0, 5);
+  if (t.matches('[data-num]')) t.value = t.value.replace(/\D/g, '').slice(0, 2);
+  if (t.matches('[data-rfc]')) t.value = t.value.toUpperCase().replace(/[^A-ZÑ&0-9]/g, '');
+  if (t.matches('[data-curp]')) t.value = t.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 18);
+  if (t.matches('[data-money]')) {
+    const [e1, d] = t.value.replace(/[^\d.]/g, '').split('.');
+    t.value = (e1 || '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d !== undefined ? '.' + d.slice(0, 2) : '');
+  }
+  const f = t.closest('.f'); if (f) f.classList.remove('mal');
+});
+form.addEventListener('change', e => {
+  if (e.target.name === 'estadoCivil') document.getElementById('otroEC').style.display = e.target.value === 'OTRO' ? 'flex' : 'none';
+  const f = e.target.closest('.f'); if (f) f.classList.remove('mal');
+});
+
+/* Validación del paso actual */
+function valida(s) {
+  let primero = null;
+  s.querySelectorAll('.f').forEach(f => {
+    let ok = true;
+    const i = f.querySelector('input:not([type=radio]),select');
+    if (f.dataset.radio) {
+      const r = radio(f.dataset.radio);
+      ok = !!r && !(r === 'OTRO' && !$v('estadoCivilOtro'));
+    } else if (i && i.hasAttribute('data-curp')) {
+      const v = i.value.trim(); ok = !v || /^[A-Z]{4}\d{6}[HMX][A-Z]{5}[A-Z0-9]\d$/.test(v);
+    } else if (i && i.hasAttribute('data-req')) {
+      const v = i.value.trim();
+      ok = v !== '';
+      if (ok && i.hasAttribute('data-tel')) ok = v.length === 10;
+      if (ok && i.hasAttribute('data-cp')) ok = v.length === 5;
+      if (ok && i.hasAttribute('data-rfc')) ok = /^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(v);
+      if (ok && i.hasAttribute('data-mail')) ok = /^\S+@\S+\.\S+$/.test(v);
+      if (ok && i.name === 'nombre') ok = v.split(/\s+/).length >= 2;
+    }
+    f.classList.toggle('mal', !ok);
+    if (!ok && !primero) primero = f;
+  });
+  if (primero) { primero.scrollIntoView({ behavior: 'smooth', block: 'center' }); const i = primero.querySelector('input,select'); if (i && i.type !== 'radio') setTimeout(() => i.focus(), 300); }
+  return !primero;
+}
+
+/* Resumen */
+const lapiz = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+function resumen() {
+  const ec = radio('estadoCivil') === 'OTRO' ? $v('estadoCivilOtro') : radio('estadoCivil');
+  const B = [
+    ['Datos personales', 1, [['Nombre', $v('nombre')], ['Teléfono', $v('telefono')], ['CURP', $v('curp') || '—'], ['RFC', $v('rfc')], ['Correo', $v('correo')], ['Estado civil', ec]]],
+    ['Domicilio', 2, [['Calle', $v('calle')], ['Colonia', $v('colonia')], ['C.P.', $v('cp')], ['Ciudad', $v('ciudad') + ', ' + $v('estado')], ['Antigüedad', $v('antRes') + ' años']]],
+    ['Empleo', 3, [['Empresa', $v('empresa')], ['Giro', $v('giro')], ['Tipo', $v('tipoEmpresa')], ['Ingreso', '$' + $v('ingreso')], ['Origen', radio('origen')], ['Puesto', $v('puesto')], ['Antigüedad', $v('antEmp') + ' años'],
+      ['Domicilio', [$v('eCalle'), $v('eColonia'), $v('eCp'), $v('eCiudad'), $v('eEstado')].filter(Boolean).join(', ')], ['Teléfono', $v('eTel')]]],
+    ['Referencias', 4, [['Familiar', $v('ref1') + ' · ' + $v('tel1')], ['Conocido', $v('ref2') + ' · ' + $v('tel2')], ['Buró', radio('buro')]]],
+    ['Documentos', 5, [['INE', FILES.f && FILES.r ? 'Frente y reverso' : FILES.f ? 'Solo el frente' : FILES.r ? 'Solo el reverso' : 'No la subiste'], ['Estados de cuenta', FILES.ec.length ? FILES.ec.length + (FILES.ec.length === 1 ? ' archivo' : ' archivos') : '—'], ['Comprobante', FILES.dom ? 'Sí' : '—'], ['Constancia fiscal', FILES.csf ? 'Sí' : '—']]]
+  ];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.getElementById('resumen').innerHTML = B.map(b => `<div class="res"><h3>${b[0]}<button type="button" data-ir="${b[1]}" title="Corregir">${lapiz}</button></h3><dl>${b[2].map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl></div>`).join('');
+}
+document.getElementById('resumen').addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) ir(+b.dataset.ir); });
+document.getElementById('pasos').innerHTML = secs.map(() => '<i></i>').join(''); document.getElementById('nTot').textContent = secs.length;
+
+/* Navegación */
+function ir(n) {
+  paso = n;
+  secs.forEach((s, i) => s.classList.toggle('on', i === n));
+  document.querySelectorAll('#pasos i').forEach((x, i) => x.classList.toggle('on', i <= n));
+  document.getElementById('nPaso').textContent = n + 1;
+  document.getElementById('tPaso').textContent = secs[n].dataset.t;
+  document.getElementById('atras').hidden = n === 0;
+  document.getElementById('tSig').textContent = n === secs.length - 1 ? 'Enviar solicitud' : n === secs.length - 2 ? 'Revisar' : n === 0 && !FILES.f && !FILES.r ? 'Continuar sin INE' : 'Continuar';
+  if (n === secs.length - 1) resumen();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+/* Otra solicitud: formulario en blanco desde el paso 1 (se conserva el asesor del enlace) */
+document.getElementById('otra').onclick = () => {
+  form.reset();
+  ['f', 'r'].forEach(k => { if (FILES[k]) URL.revokeObjectURL(FILES[k].url); FILES[k] = null; pintaIne(k); }); FILES.ec = []; FILES.dom = FILES.csf = null; ['ec', 'dom', 'csf'].forEach(pintaDoc);
+  AUTO = { nombre: '', curp: '', rfc: '' }; const ob = document.getElementById('ocr'); ob.className = 'ocr'; ob.innerHTML = ''; document.getElementById('docListo').textContent = '';
+  form.querySelectorAll('.f.mal').forEach(f => f.classList.remove('mal'));
+  document.getElementById('otroEC').style.display = 'none';
+  document.getElementById('listo').classList.remove('on');
+  document.getElementById('nav').style.display = '';
+  document.getElementById('prog').style.visibility = '';
+  const b = document.getElementById('sig'); b.disabled = false;
+  document.getElementById('fSig').outerHTML = '<svg id="fSig" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  ir(0);
+};
+document.getElementById('atras').onclick = () => ir(Math.max(0, paso - 1));
+document.getElementById('sig').onclick = async () => {
+  if (paso < secs.length - 1) { if (valida(secs[paso])) ir(paso + 1); return; }
+  enviar();
+};
+
+function datos() {
+  const ec = radio('estadoCivil');
+  return {
+    asesor: ASESOR, liner: LINER,
+    nombre: $v('nombre').toUpperCase(), telefono: $v('telefono'), rfc: $v('rfc'), correo: $v('correo').toLowerCase(), curp: $v('curp'), ineCic: $v('ineCic'), ineId: $v('ineId'),
+    estadoCivil: ec === 'OTRO' ? $v('estadoCivilOtro').toUpperCase() : ec,
+    calle: $v('calle'), colonia: $v('colonia'), ciudad: $v('ciudad'), estado: $v('estado'), cp: $v('cp'), antRes: $v('antRes'),
+    empresa: $v('empresa'), giro: $v('giro'), tipoEmpresa: $v('tipoEmpresa'), ingreso: $v('ingreso'), origen: radio('origen'), puesto: $v('puesto'),
+    eCalle: $v('eCalle'), eColonia: $v('eColonia'), eCiudad: $v('eCiudad'), eEstado: $v('eEstado'), eCp: $v('eCp'), antEmp: $v('antEmp'), eTel: $v('eTel'),
+    ref1: $v('ref1').toUpperCase(), tel1: $v('tel1'), ref2: $v('ref2').toUpperCase(), tel2: $v('tel2'), buro: radio('buro')
+  };
+}
+
+async function enviar() {
+  const b = document.getElementById('sig');
+  b.disabled = true; document.getElementById('tSig').textContent = 'Enviando'; document.getElementById('fSig').outerHTML = '<span class="gira" id="fSig"></span>';
+  const d = datos();
+  try {
+    const { data: rs, error } = await (window.PRUEBA ? Promise.resolve({ data: null, error: null }) : db.rpc('form_solicitud', { d: d }));
+    if (error) throw new Error(String(error.message || '').replace(/^.*?ERROR:\s*/, ''));
+    /* Documentos: se suben con la llave de un solo uso que regresó la solicitud */
+    const L = porSubir(), llave = rs && rs.llave, sub = document.getElementById('subiendo'); let subidos = [];
+    if (L.length && llave) {
+      for (let i = 0; i < L.length; i++) {
+        sub.textContent = 'Subiendo documentos ' + (i + 1) + ' de ' + L.length + '…'; document.getElementById('tSig').textContent = 'Subiendo';
+        try { const { error: e2 } = await db.storage.from('expedientes').upload('resp/' + llave + '/' + L[i][0], L[i][1], { contentType: L[i][1].type || 'application/octet-stream', upsert: true }); if (!e2) subidos.push(L[i][0]); } catch (e) {}
+      }
+      try { await db.rpc('form_sol_docs', { p_llave: llave, p_lista: subidos }); } catch (e) {}
+      sub.textContent = '';
+    }
+    const fall = L.length - subidos.length;
+    document.getElementById('docListo').innerHTML = window.PRUEBA ? 'Modo prueba: no se envió nada.' : !L.length ? '' : fall === 0 ? 'También recibimos tus <b>' + L.length + ' documento' + (L.length === 1 ? '' : 's') + '</b>.' : 'Recibimos ' + subidos.length + ' de ' + L.length + ' documentos; tu asesor te pedirá los que faltan.';
+    document.getElementById('nomListo').textContent = d.nombre.split(' ')[0].charAt(0) + d.nombre.split(' ')[0].slice(1).toLowerCase();
+    secs.forEach(s => s.classList.remove('on'));
+    document.getElementById('listo').classList.add('on');
+    document.getElementById('nav').style.display = 'none';
+    document.getElementById('prog').style.visibility = 'hidden';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) {
+    alert(/dígitos|RFC|correo|nombre|Falta/i.test(e.message) ? e.message : 'No se pudo enviar. Revisa tu internet e inténtalo de nuevo.');
+    b.disabled = false; ir(paso);
+    document.getElementById('fSig').outerHTML = '<svg id="fSig" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  }
+}
+</script>
+</body>
+</html>
