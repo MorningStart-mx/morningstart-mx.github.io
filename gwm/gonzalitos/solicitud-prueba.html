@@ -430,6 +430,8 @@ const INEOCR = (() => {
         }
         if (!nom.length) continue;
         if (/^(MARIA|MA|JOSE|J)$/.test(nom[0]) && nom[0][0] !== c[3] && !(nom[1] && nom[1][0] === c[3])) continue;
+        /* palabras enteras que son relleno mal leído (EEE, LLL, KK) */
+        while (nom.length > 1 && /^[LSKCERZXIE]+$/.test(nom[nom.length - 1]) && /(.)\1|K/.test(nom[nom.length - 1])) nom.pop();
         /* basura del relleno «<<<<» pegada al último nombre (p. ej. IVANLS → IVAN) */
         const ult = nom.length - 1; let lim = nom[ult].replace(/(LS|SL|SK|KS|LK|KL|LC|CL|SC|CS|EK|KE|K+|LL|SS)$/, '');
         /* tramo final de letras «de relleno» con alguna repetida (LLLL, SSS) o con K: es el «<<<<» mal leído */
@@ -451,12 +453,34 @@ const INEOCR = (() => {
   /* Junta lo leído del frente y del reverso: si uno es el otro con letras de más al final, se queda el corto */
   function junta(f, m) {
     if (!f) return m || null; if (!m) return f;
-    const par = (a, b) => { a = a || ''; b = b || ''; if (!a) return b; if (!b) return a; if (a === b) return a; if (b.startsWith(a)) return a; if (a.startsWith(b)) return b; return null; };
+    const dif = (a, b) => [...a].filter((c, i) => c !== b[i]).length;
+    const par = (a, b) => { a = a || ''; b = b || ''; if (!a) return b; if (!b) return a; if (a === b) return a; if (b.startsWith(a)) return a; if (a.startsWith(b)) return b; if (a.length === b.length && dif(a, b) <= 2) return a; return null; };
     const pw = (a, b) => { const A = (a || '').split(' '), B = (b || '').split(' '); if (A.length !== B.length) return par(a, b); const r = A.map((x, i) => par(x, B[i])); return r.includes(null) ? null : r.join(' '); };
     const out = { paterno: pw(f.paterno, m.paterno), materno: pw(f.materno, m.materno), nombres: pw(f.nombres, m.nombres) };
     return out.paterno && out.nombres && out.materno !== null ? out : null;
   }
-  return { curp, curpOk, mrz, frente, cuadra, mrzNombre, nomFrente, junta };
+  /* Lo que el nombre dice que debe traer el CURP: 4 letras iniciales y 3 consonantes internas */
+  function clave(n) {
+    const lim = t => String(t || '').toUpperCase().replace(/Ñ/g, '#').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/#/g, 'Ñ').replace(/[^A-ZÑ ]/g, ' ').trim();
+    const sinPart = t => lim(t).split(/\s+/).filter(w => w && !PART.test(w));
+    const pat = sinPart(n.paterno), mat = sinPart(n.materno); let nom = lim(n.nombres).split(/\s+/).filter(Boolean);
+    if (nom.length > 1 && /^(MARIA|MA|JOSE|J)$/.test(nom[0])) nom = nom.slice(1);
+    const p = pat[0] || '', m = mat[0] || '', q = nom[0] || '', x = ch => ch === 'Ñ' ? 'X' : (ch || 'X');
+    const vi = w => (w.slice(1).match(/[AEIOU]/) || ['X'])[0], ci = w => x((w.slice(1).match(/[B-DF-HJ-NP-TV-ZÑ]/) || ['X'])[0]);
+    return [[0, x(p[0])], [1, vi(p)], [2, x(m[0])], [3, x(q[0])], [13, ci(p)], [14, ci(m)], [15, ci(q)]];
+  }
+  const igualC = (a, b) => a === b || a === 'X' || b === 'X';
+  /* ¿El CURP cuadra completo con el nombre? (iniciales y consonantes) */
+  function cuadraT(c, n) { if (!c || !n || !n.paterno || !n.nombres) return false; return clave(n).every(([i, ch]) => igualC(c[i], ch)); }
+  /* Letras que el lector confunde entre sí */
+  const CONF = ['OQD0UC', 'EF', 'IL1TJ', 'S5', 'B8', 'G6C', 'Z2', 'UV', 'MN', 'KX', 'HN', 'PR'];
+  /* Si el CURP leído difiere del nombre solo en letras confundibles y al corregirlas sigue siendo válido, se corrige */
+  function curpRepara(c, n) {
+    if (!c || !n || !n.paterno || !n.nombres) return null; const r = c.split('');
+    for (const [i, ch] of clave(n)) { if (igualC(r[i], ch)) continue; if (CONF.some(g => g.includes(ch) && g.includes(r[i]))) r[i] = ch; else return null; }
+    const out = r.join(''); return out !== c && curpOk(out) ? out : null;
+  }
+  return { curp, curpOk, mrz, frente, cuadra, mrzNombre, nomFrente, junta, cuadraT, curpRepara };
 })();
 
 /* ---- Fotos de la INE y documentos ---- */
@@ -558,14 +582,22 @@ function pintaLect() {
   if (!F && !R) { box.className = 'ocr'; box.innerHTML = ''; return; }
   if ((F && F.leyendo) || (R && R.leyendo)) { box.className = 'ocr esp'; box.innerHTML = '<span class="gira"></span><span>Leyendo la foto… <small style="display:block;opacity:.75">Puedes seguir llenando mientras tanto.</small></span>'; return; }
   const fd = (F && F.dat) || {}, rd = (R && R.dat) || {};
-  const curp0 = fd.curp || '';
-  const mN = rd.l3 && curp0 ? INEOCR.mrzNombre(rd.l3, curp0) : null;
-  const cands = [INEOCR.junta(fd.nomF, mN), mN, fd.nomF || null, rd.paterno && rd.nombres ? rd : null, fd.paterno && fd.nombres ? fd : null].filter(Boolean);
-  let nom = curp0 ? cands.find(n => INEOCR.cuadra(curp0, n)) : null; if (!nom) nom = cands[0] || null;
+  /* Tres fuentes que se revisan entre sí: nombre del frente, nombre del reverso y CURP (iniciales, consonantes y fecha) */
+  const curp0 = fd.curp || '', sueltos = [fd.nomF, rd.paterno && rd.nombres ? rd : null, fd.paterno && fd.nombres ? fd : null].filter(Boolean);
+  const cCands = curp0 ? [curp0] : []; sueltos.forEach(n => { const r = INEOCR.curpRepara(curp0, n); if (r && !cCands.includes(r)) cCands.push(r); });
+  let nom = null, curpBueno = '';
+  for (const c of cCands) {
+    if (!INEOCR.curpOk(c) || (rd.nac && c.slice(4, 10) !== rd.nac)) continue;
+    const mN = rd.l3 ? INEOCR.mrzNombre(rd.l3, c) : null;
+    const n = [INEOCR.junta(fd.nomF, mN), mN, ...sueltos].filter(Boolean).find(x => INEOCR.cuadraT(c, x));
+    if (n) { nom = n; curpBueno = c; break; }
+  }
+  if (!nom) { const mN = rd.l3 && curp0 ? INEOCR.mrzNombre(rd.l3, curp0) : null; const cs = [INEOCR.junta(fd.nomF, mN), mN, ...sueltos].filter(Boolean); nom = (curp0 && cs.find(n => INEOCR.cuadra(curp0, n))) || cs[0] || null; }
+  if (curpBueno) fd.curp = curpBueno;
   const nombre = nom ? [nom.nombres, nom.paterno, nom.materno].filter(Boolean).join(' ') : '';
   let curp = fd.curp || '', cOk = !!curp && fd.curpOk !== false && INEOCR.curpOk(curp);
   if (curp && rd.nac && curp.slice(4, 10) !== rd.nac) cOk = false;
-  const cuadra = curp && nom ? INEOCR.cuadra(curp, nom) : null;
+  const cuadra = curp && nom ? (curpBueno ? true : INEOCR.cuadraT(curp, nom)) : null;
   const fN = form.elements.nombre, fC = form.elements.curp, fR = form.elements.rfc;
   if (nombre && (!fN.value.trim() || fN.value === AUTO.nombre)) { fN.value = nombre; AUTO.nombre = nombre; }
   if (curp && (!fC.value.trim() || fC.value === AUTO.curp)) { fC.value = curp; AUTO.curp = curp; }
