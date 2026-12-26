@@ -352,6 +352,14 @@ const INEOCR = (() => {
     }).join('');
     return t;
   }
+  /* Todos los CURP válidos que aparecen; «fuerte» = en el renglón de la etiqueta CURP (o el de abajo), no armado con pedazos de otros renglones */
+  function curps(texto) {
+    const L = String(texto || '').toUpperCase().split(/\n/), out = [], ya = new Set();
+    const mira = (t, fuerte) => { t = t.replace(/[^A-Z0-9]/g, ''); for (let i = 0; i + 18 <= t.length; i++) { const f = curpFix(t.substr(i, 18)); if (curpOk(f)) { const o = out.find(x => x.curp === f); if (o) o.fuerte = o.fuerte || fuerte; else out.push({ curp: f, fuerte }); } } };
+    L.forEach((l, i) => { if (/C\s?U\s?R\s?P/.test(l)) { mira(l.split(/C\s?U\s?R\s?P/).pop(), true); if (L[i + 1]) mira(L[i + 1], true); } });
+    L.forEach(l => { if (!/CLAVE|ELECTOR/.test(l)) l.split(/\s+/).forEach(w => { if (w.replace(/[^A-Z0-9]/g, '').length >= 17 && w.replace(/[^A-Z0-9]/g, '').length <= 19) mira(w, false); }); });
+    return out;
+  }
   function curp(texto) {
     const lineas = String(texto || '').toUpperCase().split(/\n/);
     const cand = [];
@@ -363,18 +371,21 @@ const INEOCR = (() => {
     return flojo ? { curp: flojo, ok: false } : null;
   }
   /* Renglones de abajo del reverso (MRZ): PATERNO<MATERNO<<NOMBRE<NOMBRE */
+  const MW = [7, 3, 1], mv = ch => ch === '<' ? 0 : /\d/.test(ch) ? +ch : ch.charCodeAt(0) - 55;
+  const mrzCD = t => String([...t].reduce((a, ch, i) => a + mv(ch) * MW[i % 3], 0) % 10);
   function mrz(texto) {
     const L = String(texto || '').toUpperCase().split(/\n/).map(l => l.replace(/[«‹]/g, '<').replace(/\s+/g, '')).filter(l => l.length >= 15);
     let nom = null, nac = '', sexo = '';
-    for (const l of L) { const m = l.match(/(\d{6})\d([MFH])(\d{6})/); if (m && !nac) { nac = m[1]; sexo = m[2] === 'F' ? 'M' : 'H'; } }
+    let nacOk = false;
+    for (const l of L) { const q = l.replace(/[OQD]/g, '0').replace(/[IL]/g, '1'); const m = q.match(/(\d{6})(\d)([MFH])(\d{6})(\d)/); if (m && !nacOk) { nac = m[1]; nacOk = mrzCD(m[1]) === m[2]; sexo = m[3] === 'F' ? 'M' : 'H'; } }
     const cands = L.filter(l => !/^I[DO]MEX/.test(l) && /<</.test(l) && (l.replace(/[^A-Z]/g, '').length >= 4) && (l.replace(/[^0-9]/g, '').length <= 3));
-    const l = cands.pop(); if (!l) return { nac, sexo };
+    const l = cands.pop(); if (!l) return { nac, nacOk, sexo };
     const l3 = l;
     let s = l.replace(/[0-9]/g, d => LET[d] || '').replace(/[<K]{4,}$/, '').replace(/<+$/, '');
     const p = s.split(/<<+/); const ap = (p[0] || '').split('<').filter(Boolean), nm = (p.slice(1).join('<') || '').split('<').filter(Boolean);
-    if (!ap.length || !nm.length) return { nac, sexo, l3 };
+    if (!ap.length || !nm.length) return { nac, nacOk, sexo, l3 };
     nom = { nombres: nm.join(' '), paterno: ap[0], materno: ap.slice(1).join(' ') };
-    return Object.assign({ nac, sexo, l3 }, nom);
+    return Object.assign({ nac, nacOk, sexo, l3 }, nom);
   }
   /* Frente: renglones entre «NOMBRE» y «DOMICILIO» → paterno, materno, nombre(s) */
   function frente(texto) {
@@ -480,7 +491,7 @@ const INEOCR = (() => {
     for (const [i, ch] of clave(n)) { if (igualC(r[i], ch)) continue; if (CONF.some(g => g.includes(ch) && g.includes(r[i]))) r[i] = ch; else return null; }
     const out = r.join(''); return out !== c && curpOk(out) ? out : null;
   }
-  return { curp, curpOk, mrz, frente, cuadra, mrzNombre, nomFrente, junta, cuadraT, curpRepara };
+  return { curp, curps, curpOk, mrz, mrzCD, frente, cuadra, mrzNombre, nomFrente, junta, cuadraT, curpRepara };
 })();
 
 /* ---- Fotos de la INE y documentos ---- */
@@ -530,7 +541,7 @@ function leerNomF() {
   COLA = COLA.then(async () => {
     if (FILES.f !== o) return;
     try {
-      const w = await lector(); await w.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ ', tessedit_pageseg_mode: '6' });
+      let w; try { w = await lectorSpa(); } catch (e) { w = await lector(); } await w.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ ', tessedit_pageseg_mode: '6' });
       const t = (await Promise.race([w.recognize(await prepara(o.blob, enMargen([0.27, 0.25, 0.45, 0.32], o.mg))), new Promise((ok, no) => setTimeout(() => no(new Error('tarde')), 20000))])).data.text;
       if (FILES.f !== o) return; o.dat = Object.assign(o.dat || {}, { nomF: INEOCR.nomFrente(t) }); pintaLect();
     } catch (e) {}
@@ -549,6 +560,15 @@ function lector() {
   })()]).catch(e => { OCRW = null; throw e; }));
 }
 setTimeout(() => { lector().catch(() => {}); }, 400);
+/* Segundo lector, en español, solo para el nombre del frente (sí conoce la Ñ). Se baja después del primero */
+let OCRS = null;
+function lectorSpa() {
+  return OCRS || (OCRS = Promise.race([new Promise((ok, no) => setTimeout(() => no(new Error('tarde')), 30000)), (async () => {
+    await lector();
+    return await Tesseract.createWorker('spa', 1, { workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js', corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1', langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa@1.0.0/4.0.0_best_int' });
+  })()]).catch(e => { OCRS = null; throw e; }));
+}
+setTimeout(() => { lectorSpa().catch(() => {}); }, 3000);
 /* Foto tomada a mano: se lee aparte, sin detener al cliente */
 /* zona relativa a la INE; si la foto del escáner trae margen (7% a los lados, 10% arriba y abajo) se ajusta */
 const enMargen = (z, mg) => mg ? [(z[0] + 0.07) / 1.14, (z[1] + 0.1) / 1.2, z[2] / 1.14, z[3] / 1.2] : z;
@@ -568,7 +588,7 @@ function leerFoto(k) {
       const tope = new Promise((ok, no) => setTimeout(() => no(new Error('tarde')), 30000));
       await Promise.race([tope, (async () => {
       if (k === 'r') { await w.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode: '6' }); const t = (await w.recognize(await prepara(o.blob, enMargen([0, 0.58, 1, 0.42], o.mg)))).data.text; const l1 = mrzL1(t), m = INEOCR.mrz(t); dat = Object.assign({}, m, l1 ? { cic: l1.cic, id13: l1.id13, cicOk: l1.cicOk } : {}); }
-      else { await w.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' }); const t = (await w.recognize(await prepara(o.blob))).data.text, cu = INEOCR.curp(t), fr = INEOCR.frente(t); dat = Object.assign({}, fr || {}, cu ? { curp: cu.curp, curpOk: cu.ok } : {}); }
+      else { await w.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' }); const t = (await w.recognize(await prepara(o.blob))).data.text, R0 = FILES.r && FILES.r.dat, cs = INEOCR.curps(t), cu = cs.find(x => R0 && R0.nacOk ? x.curp.slice(4, 10) === R0.nac : x.fuerte), fr = INEOCR.frente(t); dat = Object.assign({}, fr || {}, cu ? { curp: cu.curp, curpOk: true } : {}); }
       })()]);
     } catch (e) { dat = { error: 1 }; }
     if (FILES[k] !== o) return; o.dat = dat; o.leyendo = false; pintaLect();
@@ -665,12 +685,19 @@ const SCAN = (() => {
     let txt = ''; try { txt = (await w.recognize(c)).data.text || ''; } catch (e) {}
     if (!s.vivo) return;
     let dat = null;
-    if (s.lado === 'f') { const cu = INEOCR.curp(txt); if (cu && cu.ok) dat = { curp: cu.curp }; }
-    else { const l1 = mrzL1(txt), m = INEOCR.mrz(txt); if (l1 && l1.cicOk && m.l3 && m.l3.replace(/[^A-Z]/g, '').length >= 6) dat = Object.assign({ cic: l1.cic, id13: l1.id13 }, m); }
+    if (s.lado === 'f') {
+      const R0 = FILES.r && FILES.r.dat, cs = INEOCR.curps(txt);
+      /* si el reverso ya se leyó, se corrigen letras confundidas del CURP con el nombre del reverso (O/Q, E/F…) */
+      if (R0 && R0.paterno && R0.nombres) cs.slice().forEach(x => { const r = INEOCR.curpRepara(x.curp, R0); if (r && !cs.some(y => y.curp === r)) cs.unshift({ curp: r, fuerte: x.fuerte }); });
+      const sirve = x => R0 && R0.nacOk ? (x.curp.slice(4, 10) === R0.nac && (!R0.sexo || x.curp[10] === R0.sexo) && (!R0.l3 || !!INEOCR.mrzNombre(R0.l3, x.curp))) : x.fuerte;
+      const b = cs.find(sirve);
+      if (b) { if (s.prev === b.curp) dat = { curp: b.curp, curpOk: true }; s.prev = b.curp; } else s.prev = '';
+    }
+    else { const l1 = mrzL1(txt), m = INEOCR.mrz(txt); if (l1 && l1.cicOk && m.nacOk && m.l3 && m.l3.replace(/[^A-Z]/g, '').length >= 6) dat = Object.assign({ cic: l1.cic, id13: l1.id13 }, m); }
     if (dat) return listo(s, dat);
     s.n++; const algo = txt.replace(/[^A-Z0-9]/g, '').length > 12;
-    if (s.n > 20 || Date.now() - s.t0 > 12000) { s.shot.classList.add('pulsa'); s.msg(algo ? 'Casi… evita reflejos y mantenla quieta' : 'Acomoda tu INE dentro del recuadro', '¿No la lee? Toca el botón para tomar la foto.'); }
-    else s.msg(algo ? 'Leyendo… mantenla quieta' : (s.lado === 'f' ? 'Coloca el frente de tu INE dentro del recuadro' : 'Coloca el reverso de tu INE dentro del recuadro'), algo ? '' : 'Con buena luz y sin reflejos.');
+    if (s.n > 20 || Date.now() - s.t0 > 12000) { s.shot.classList.add('pulsa'); s.msg(algo ? 'Si hay reflejo, inclina un poco la INE' : 'Acomoda tu INE dentro del recuadro', algo ? 'O apártala de la luz directa. Si no la lee, toca el botón.' : '¿No la lee? Toca el botón para tomar la foto.'); }
+    else s.msg(algo ? 'Leyendo… mantenla quieta' : (s.lado === 'f' ? 'Coloca el frente de tu INE dentro del recuadro' : 'Coloca el reverso de tu INE dentro del recuadro'), algo ? 'Que llene el recuadro, sin reflejos.' : 'Acércala para que llene el recuadro, con buena luz.');
     setTimeout(() => vuelta(s), 60);
   }
   /* La foto que se guarda lleva margen alrededor de la silueta, para no cortar esquinas si la INE quedó un poco chueca */
