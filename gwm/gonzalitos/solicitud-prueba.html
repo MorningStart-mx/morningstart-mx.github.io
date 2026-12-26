@@ -369,11 +369,12 @@ const INEOCR = (() => {
     for (const l of L) { const m = l.match(/(\d{6})\d([MFH])(\d{6})/); if (m && !nac) { nac = m[1]; sexo = m[2] === 'F' ? 'M' : 'H'; } }
     const cands = L.filter(l => !/^I[DO]MEX/.test(l) && /<</.test(l) && (l.replace(/[^A-Z]/g, '').length >= 4) && (l.replace(/[^0-9]/g, '').length <= 3));
     const l = cands.pop(); if (!l) return { nac, sexo };
+    const l3 = l;
     let s = l.replace(/[0-9]/g, d => LET[d] || '').replace(/[<K]{4,}$/, '').replace(/<+$/, '');
     const p = s.split(/<<+/); const ap = (p[0] || '').split('<').filter(Boolean), nm = (p.slice(1).join('<') || '').split('<').filter(Boolean);
-    if (!ap.length || !nm.length) return { nac, sexo };
+    if (!ap.length || !nm.length) return { nac, sexo, l3 };
     nom = { nombres: nm.join(' '), paterno: ap[0], materno: ap.slice(1).join(' ') };
-    return Object.assign({ nac, sexo }, nom);
+    return Object.assign({ nac, sexo, l3 }, nom);
   }
   /* Frente: renglones entre «NOMBRE» y «DOMICILIO» → paterno, materno, nombre(s) */
   function frente(texto) {
@@ -394,7 +395,55 @@ const INEOCR = (() => {
     const esp = sinA(pat[0] + voc + (mat ? mat[0] : 'X') + nms[0][0]);
     return c.slice(0, 4) === esp || c.slice(0, 1) + c.slice(2, 4) === esp[0] + esp.slice(2);
   }
-  return { curp, curpOk, mrz, frente, cuadra };
+
+  /* El lector a veces confunde «<» con K, S o C. Con el CURP (iniciales) se repara el nombre del reverso */
+  const PART = /^(DE|DEL|LA|LAS|LOS|Y|MC|MAC|VAN|VON|DA|DI)$/;
+  const vocInt = w => (w.slice(1).match(/[AEIOU]/) || ['X'])[0];
+  /* primero la versión limpia (sin K de más), al final la original; con «extra» también se prueba quitar una letra suelta de una orilla */
+  function variantes(t, extra) {
+    const v = [], add = x => { if (x && x.length >= 2 && !v.includes(x)) v.push(x); };
+    const ini = t.replace(/^K+/, ''); add(ini.replace(/S?K+$/, '')); add(ini); add(t.replace(/S?K+$/, '')); add(t);
+    if (extra) { add(t.slice(1)); add(t.slice(1).replace(/S?K+$/, '')); add(t.slice(0, -1)); }
+    return v;
+  }
+  function mrzNombre(l3, c) {
+    if (!l3 || !c || c.length < 4) return null;
+    const base = String(l3).toUpperCase().replace(/[^A-Z<]/g, '<');
+    /* 1º tal cual; 2º tomando las K pegadas como «<» (por si el lector unió dos palabras) */
+    for (const s of [base, base.replace(/([A-Z])K(?=[A-Z])/g, '$1<')]) {
+      const toks = s.split(/<+/).filter(Boolean), n = toks.length;
+      const apellido = (i, letra, vocal, extra) => {
+        let j = i; const pre = []; while (j < n && PART.test(toks[j])) pre.push(toks[j++]);
+        if (j >= n) return null;
+        for (const v of variantes(toks[j], extra)) if (v[0] === letra && (!vocal || vocal === 'X' || vocInt(v) === vocal)) return { txt: pre.concat(v).join(' '), sig: j + 1 };
+        return null;
+      };
+      for (let i0 = 0; i0 < Math.min(n, 3); i0++) {
+        const pa = apellido(i0, c[0], c[1], i0 === 0); if (!pa) continue;
+        let ma = { txt: '', sig: pa.sig };
+        if (c[2] !== 'X') { ma = apellido(pa.sig, c[2]); if (!ma) continue; }
+        const nom = [];
+        for (let k = ma.sig; k < n; k++) {
+          const vs = variantes(toks[k]);
+          if (!nom.length) { const f = vs.find(x => x[0] === c[3]) || vs.find(x => /^(MARIA|MA|JOSE|J)$/.test(x)); if (!f) break; nom.push(f); }
+          else if (vs[0]) nom.push(vs[0]);
+        }
+        if (!nom.length) continue;
+        if (/^(MARIA|MA|JOSE|J)$/.test(nom[0]) && nom[0][0] !== c[3] && !(nom[1] && nom[1][0] === c[3])) continue;
+        return { paterno: pa.txt, materno: ma.txt, nombres: nom.join(' ') };
+      }
+    }
+    return null;
+  }
+  /* Zona del nombre en el frente: renglones bajo «NOMBRE» (paterno, materno, nombre(s)) */
+  function nomFrente(texto) {
+    const L = String(texto || '').toUpperCase().split(/\n/).map(l => l.replace(/[^A-ZÑ ]/g, ' ').replace(/\b(NOMBRE|SEXO|[HM])\b/g, ' ').replace(/\s+/g, ' ').trim()).filter(l => l.length >= 2);
+    const out = []; for (const l of L) { if (/DOMICILIO/.test(l)) break; out.push(l); if (out.length >= 4) break; }
+    if (out.length < 2) return null;
+    if (out.length === 2) return { paterno: out[0], materno: '', nombres: out[1] };
+    return { paterno: out[0], materno: out[1], nombres: out.slice(2).join(' ') };
+  }
+  return { curp, curpOk, mrz, frente, cuadra, mrzNombre, nomFrente };
 })();
 
 /* ---- Fotos de la INE y documentos ---- */
@@ -436,6 +485,19 @@ function ponIne(k, blob, dat) {
   if (FILES[k] && FILES[k].url) URL.revokeObjectURL(FILES[k].url);
   FILES[k] = { blob, url: URL.createObjectURL(blob), dat: dat || null, leyendo: !dat }; pintaIne(k); pintaLect();
   if (!dat) leerFoto(k);
+  if (k === 'f') leerNomF();
+}
+/* Del frente también se lee la zona del nombre (renglones bajo «NOMBRE»), para comparar con el reverso y el CURP */
+function leerNomF() {
+  const o = FILES.f;
+  COLA = COLA.then(async () => {
+    if (FILES.f !== o) return;
+    try {
+      const w = await lector(); await w.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ ', tessedit_pageseg_mode: '6' });
+      const t = (await Promise.race([w.recognize(await prepara(o.blob, [0.27, 0.25, 0.45, 0.32])), new Promise((ok, no) => setTimeout(() => no(new Error('tarde')), 20000))])).data.text;
+      if (FILES.f !== o) return; o.dat = Object.assign(o.dat || {}, { nomF: INEOCR.nomFrente(t) }); pintaLect();
+    } catch (e) {}
+  });
 }
 document.getElementById('s-ine').addEventListener('click', e => { const x = e.target.closest('[data-quita]'); if (!x) return; e.preventDefault(); e.stopPropagation(); const k = x.dataset.quita; if (FILES[k]) URL.revokeObjectURL(FILES[k].url); FILES[k] = null; pintaIne(k); pintaLect(); });
 
@@ -481,7 +543,9 @@ function pintaLect() {
   if (!F && !R) { box.className = 'ocr'; box.innerHTML = ''; return; }
   if ((F && F.leyendo) || (R && R.leyendo)) { box.className = 'ocr esp'; box.innerHTML = '<span class="gira"></span><span>Leyendo la foto… <small style="display:block;opacity:.75">Puedes seguir llenando mientras tanto.</small></span>'; return; }
   const fd = (F && F.dat) || {}, rd = (R && R.dat) || {};
-  const nom = rd.paterno && rd.nombres ? rd : (fd.paterno && fd.nombres ? fd : null);
+  const curp0 = fd.curp || '';
+  const cands = [rd.l3 && curp0 ? INEOCR.mrzNombre(rd.l3, curp0) : null, fd.nomF || null, rd.paterno && rd.nombres ? rd : null, fd.paterno && fd.nombres ? fd : null].filter(Boolean);
+  let nom = curp0 ? cands.find(n => INEOCR.cuadra(curp0, n)) : null; if (!nom) nom = cands[0] || null;
   const nombre = nom ? [nom.nombres, nom.paterno, nom.materno].filter(Boolean).join(' ') : '';
   let curp = fd.curp || '', cOk = !!curp && fd.curpOk !== false && INEOCR.curpOk(curp);
   if (curp && rd.nac && curp.slice(4, 10) !== rd.nac) cOk = false;
@@ -531,13 +595,15 @@ const SCAN = (() => {
 .scn-shot.pulsa{animation:scnp 1.2s infinite}@keyframes scnp{50%{box-shadow:0 0 0 10px rgba(255,255,255,.25)}}`;
   function cerrar(r) { if (!st) return; const s = st; st = null; s.vivo = false; try { s.stream.getTracks().forEach(t => t.stop()); } catch (e) {} s.el.remove(); document.documentElement.style.overflow = ''; s.ok(r); }
   /* Recorte de la silueta en pixeles del video */
-  function recorte(s, w, zona) {
+  function recorte(s, w, zona, color) {
     const v = s.video, r = s.box.getBoundingClientRect(), vr = v.getBoundingClientRect(), vw = v.videoWidth, vh = v.videoHeight; if (!vw) return null;
     const k = Math.max(vr.width / vw, vr.height / vh), ox = (vr.width - vw * k) / 2, oy = (vr.height - vh * k) / 2;
     let x = (r.left - vr.left - ox) / k, y = (r.top - vr.top - oy) / k, cw = r.width / k, ch = r.height / k;
     if (zona) { x += cw * zona[0]; y += ch * zona[1]; cw *= zona[2]; ch *= zona[3]; }
+    /* que no se salga del cuadro de la cámara */
+    if (x < 0) { cw += x; x = 0; } if (y < 0) { ch += y; y = 0; } cw = Math.min(cw, vw - x); ch = Math.min(ch, vh - y);
     const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * ch / cw);
-    const g = c.getContext('2d', { willReadFrequently: true }); if (zona) g.filter = 'grayscale(1) contrast(1.7)';
+    const g = c.getContext('2d', { willReadFrequently: true }); if (zona && !color) g.filter = 'grayscale(1) contrast(1.7)';
     g.drawImage(v, x, y, cw, ch, 0, 0, c.width, c.height); return c;
   }
   /* Qué parte se lee: frente = renglón del CURP; reverso = los 3 renglones de abajo */
@@ -552,14 +618,15 @@ const SCAN = (() => {
     if (!s.vivo) return;
     let dat = null;
     if (s.lado === 'f') { const cu = INEOCR.curp(txt); if (cu && cu.ok) dat = { curp: cu.curp }; }
-    else { const l1 = mrzL1(txt), m = INEOCR.mrz(txt); if (l1 && l1.cicOk && m.paterno && m.nombres) dat = Object.assign({ cic: l1.cic, id13: l1.id13 }, m); }
+    else { const l1 = mrzL1(txt), m = INEOCR.mrz(txt); if (l1 && l1.cicOk && m.l3 && m.l3.replace(/[^A-Z]/g, '').length >= 6) dat = Object.assign({ cic: l1.cic, id13: l1.id13 }, m); }
     if (dat) return listo(s, dat);
     s.n++; const algo = txt.replace(/[^A-Z0-9]/g, '').length > 12;
     if (s.n > 20 || Date.now() - s.t0 > 12000) { s.shot.classList.add('pulsa'); s.msg(algo ? 'Casi… evita reflejos y mantenla quieta' : 'Acomoda tu INE dentro del recuadro', '¿No la lee? Toca el botón para tomar la foto.'); }
     else s.msg(algo ? 'Leyendo… mantenla quieta' : (s.lado === 'f' ? 'Coloca el frente de tu INE dentro del recuadro' : 'Coloca el reverso de tu INE dentro del recuadro'), algo ? '' : 'Con buena luz y sin reflejos.');
     setTimeout(() => vuelta(s), 60);
   }
-  async function foto(s) { const c = recorte(s, 1600); return c ? await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.88)) : null; }
+  /* La foto que se guarda lleva margen alrededor de la silueta, para no cortar esquinas si la INE quedó un poco chueca */
+  async function foto(s) { const c = recorte(s, 1700, [-0.07, -0.1, 1.14, 1.2], true); return c ? await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.88)) : null; }
   async function listo(s, dat) {
     s.vivo = false; dat.ms = Date.now() - s.t0; dat.vueltas = s.n + 1; const b = await foto(s); s.box.classList.add('ok'); s.msg('¡Listo!', '');
     try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
