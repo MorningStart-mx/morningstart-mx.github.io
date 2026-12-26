@@ -122,7 +122,7 @@
   .ocr{margin-top:14px;border-radius:14px;padding:13px 14px;font-size:14px;line-height:1.4;display:flex;gap:11px;align-items:flex-start}
   .ocr:empty{display:none}
   .ocr.esp{background:var(--suave);color:#3a3d44}.ocr.bien{background:#eefaf2;color:#14532d;border:1px solid #bfe8cf}.ocr.mal{background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa}
-  .ocr dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}.ocr dt{opacity:.75}.ocr dd{margin:0;font-weight:700;word-break:break-all}
+  .ocr dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}.ocr dt{opacity:.75}.ocr dd{margin:0;font-weight:700;overflow-wrap:anywhere}
   .ocr .gira{border-color:rgba(0,0,0,.15);border-top-color:var(--tinta);flex:none;margin-top:1px}
   .ocr svg{flex:none;margin-top:1px}
   .docs{display:flex;flex-direction:column;gap:10px}
@@ -431,7 +431,9 @@ const INEOCR = (() => {
         if (!nom.length) continue;
         if (/^(MARIA|MA|JOSE|J)$/.test(nom[0]) && nom[0][0] !== c[3] && !(nom[1] && nom[1][0] === c[3])) continue;
         /* basura del relleno «<<<<» pegada al último nombre (p. ej. IVANLS → IVAN) */
-        const ult = nom.length - 1, lim = nom[ult].replace(/(LS|SL|SK|KS|LK|KL|LC|CL|SC|CS|EK|KE|K+|LL|SS)$/, '');
+        const ult = nom.length - 1; let lim = nom[ult].replace(/(LS|SL|SK|KS|LK|KL|LC|CL|SC|CS|EK|KE|K+|LL|SS)$/, '');
+        /* tramo final de letras «de relleno» con alguna repetida (LLLL, SSS) o con K: es el «<<<<» mal leído */
+        const m2 = nom[ult].match(/[LSKCERZXI]{3,}$/); if (m2 && /(.)\1|K/.test(m2[0]) && nom[ult].length - m2[0].length >= 3) lim = nom[ult].slice(0, nom[ult].length - m2[0].length);
         if (lim.length >= 3 && lim !== nom[ult]) nom[ult] = lim;
         return { paterno: pa.txt, materno: ma.txt, nombres: nom.join(' ') };
       }
@@ -490,11 +492,11 @@ document.querySelectorAll('[data-ine]').forEach(t => t.addEventListener('click',
   if (e.target.closest('[data-quita]') || e.target.tagName === 'INPUT') return;
   e.preventDefault(); const k = t.dataset.ine;
   let r; try { r = await SCAN.abrir(k); } catch (err) { t.querySelector('input').click(); return; }
-  if (r && r.blob) ponIne(k, r.blob, r.dat);
+  if (r && r.blob) ponIne(k, r.blob, r.dat, true);
 }));
-function ponIne(k, blob, dat) {
+function ponIne(k, blob, dat, mg) {
   if (FILES[k] && FILES[k].url) URL.revokeObjectURL(FILES[k].url);
-  FILES[k] = { blob, url: URL.createObjectURL(blob), dat: dat || null, leyendo: !dat }; pintaIne(k); pintaLect();
+  FILES[k] = { blob, url: URL.createObjectURL(blob), dat: dat || null, leyendo: !dat, mg: !!mg }; pintaIne(k); pintaLect();
   if (!dat) leerFoto(k);
   if (k === 'f') leerNomF();
 }
@@ -505,7 +507,7 @@ function leerNomF() {
     if (FILES.f !== o) return;
     try {
       const w = await lector(); await w.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ ', tessedit_pageseg_mode: '6' });
-      const t = (await Promise.race([w.recognize(await prepara(o.blob, [0.27, 0.25, 0.45, 0.32])), new Promise((ok, no) => setTimeout(() => no(new Error('tarde')), 20000))])).data.text;
+      const t = (await Promise.race([w.recognize(await prepara(o.blob, enMargen([0.27, 0.25, 0.45, 0.32], o.mg))), new Promise((ok, no) => setTimeout(() => no(new Error('tarde')), 20000))])).data.text;
       if (FILES.f !== o) return; o.dat = Object.assign(o.dat || {}, { nomF: INEOCR.nomFrente(t) }); pintaLect();
     } catch (e) {}
   });
@@ -524,6 +526,8 @@ function lector() {
 }
 setTimeout(() => { lector().catch(() => {}); }, 400);
 /* Foto tomada a mano: se lee aparte, sin detener al cliente */
+/* zona relativa a la INE; si la foto del escáner trae margen (7% a los lados, 10% arriba y abajo) se ajusta */
+const enMargen = (z, mg) => mg ? [(z[0] + 0.07) / 1.14, (z[1] + 0.1) / 1.2, z[2] / 1.14, z[3] / 1.2] : z;
 async function prepara(blob, zona) {
   const bm = await createImageBitmap(blob), W = 1400, z = zona || [0, 0, 1, 1];
   const sx = bm.width * z[0], sy = bm.height * z[1], sw = bm.width * z[2], sh = bm.height * z[3];
@@ -539,7 +543,7 @@ function leerFoto(k) {
       const w = await lector();
       const tope = new Promise((ok, no) => setTimeout(() => no(new Error('tarde')), 30000));
       await Promise.race([tope, (async () => {
-      if (k === 'r') { await w.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode: '6' }); const t = (await w.recognize(await prepara(o.blob, [0, 0.58, 1, 0.42]))).data.text; const l1 = mrzL1(t), m = INEOCR.mrz(t); dat = Object.assign({}, m, l1 ? { cic: l1.cic, id13: l1.id13, cicOk: l1.cicOk } : {}); }
+      if (k === 'r') { await w.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode: '6' }); const t = (await w.recognize(await prepara(o.blob, enMargen([0, 0.58, 1, 0.42], o.mg)))).data.text; const l1 = mrzL1(t), m = INEOCR.mrz(t); dat = Object.assign({}, m, l1 ? { cic: l1.cic, id13: l1.id13, cicOk: l1.cicOk } : {}); }
       else { await w.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' }); const t = (await w.recognize(await prepara(o.blob))).data.text, cu = INEOCR.curp(t), fr = INEOCR.frente(t); dat = Object.assign({}, fr || {}, cu ? { curp: cu.curp, curpOk: cu.ok } : {}); }
       })()]);
     } catch (e) { dat = { error: 1 }; }
