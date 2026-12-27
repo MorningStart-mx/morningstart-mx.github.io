@@ -2738,7 +2738,15 @@ document.addEventListener('dragover',e=>{if(so&&e.target.closest&&e.target.close
 document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('.drop,.pvhalf');if(z)z.classList.remove('drag')});
 document.addEventListener('drop',e=>{if(!so||!e.target.closest||!e.target.closest('#modal2'))return;const z=e.target.closest('.drop,.pvhalf');if(!z)return;e.preventDefault();z.classList.remove('drag');const fl=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(!fl.length)return;const h=e.target.closest('[data-sh]');if(h)sineSet(h.dataset.sh,fl[0]);else solUp(fl,z.dataset.k||'')});
 document.addEventListener('paste',e=>{if(!so||!$('#sdrop'))return;const fl=[...(e.clipboardData&&e.clipboardData.files||[])];if(!fl.length)return;e.preventDefault();if(sineHot&&document.body.contains(sineHot))sineSet(sineHot.dataset.sh,fl[0]);else solUp(fl)});
-async function solOpen(id){so=id;sineS={};det=null;solDel=false;solUI={datos:false,reas:false,coms:false,addb:false};solModal();try{det=await api('apiSolDetail',sess.token,id)}catch(x){det={datos:[['Error',x.message]],files:[]}}solModal();
+/* Las dos fotos de la INE que mandó el cliente por el link se juntan en un solo PDF, igual que cuando el asesor las sube */
+const INEU=new Set();
+async function ineUne(id){const F=(det&&det.files)||[],fr=F.find(f=>f.name==='INE - FRENTE.jpg'),rv=F.find(f=>f.name==='INE - REVERSO.jpg');
+ if(sess.r==='F'||!fr||!rv||INEU.has(id)||F.some(f=>dsecDe(f.name)==='ine'&&/\.pdf$/i.test(f.name)))return false;INEU.add(id);
+ try{const o=async f=>{const x=await api('apiSolFile',sess.token,id,f.id),u8=Uint8Array.from(atob(x.b64),c=>c.charCodeAt(0)),bm=await createImageBitmap(new Blob([u8],{type:'image/jpeg'}));return {bytes:u8,w:bm.width,h:bm.height}};
+  const a=await o(fr),b=await o(rv),pdf=await IMGP.inePdf(a,b),s=(sols||[]).find(x=>x.id===id);
+  await api('apiSolUpload',sess.token,id,'INE - '+(s?s.nombre:'cliente')+'.pdf','application/pdf',pdf);
+  for(const f of [fr,rv]){try{await api('apiSolFileBorrar',sess.token,id,f.id)}catch(e){}}return true}catch(e){return false}finally{INEU.delete(id)}}
+async function solOpen(id){so=id;sineS={};det=null;solDel=false;solUI={datos:false,reas:false,coms:false,addb:false};solModal();try{det=await api('apiSolDetail',sess.token,id)}catch(x){det={datos:[['Error',x.message]],files:[]}}solModal();ineUne(id).then(c=>{if(c&&so===id)solOpen(id)});
  const pre=(det.files||[]).slice(0,6),w=async()=>{while(pre.length){const f=pre.shift();if(so!==id)return;if(!fcache[f.id]){try{fcPut(f.id,await api('apiSolFile',sess.token,id,f.id))}catch(e){}}}};w();w();w()}
 function solOpt(banco,estatus){const id=so,s0=(sols||[]).find(x=>x.id===id);if(!s0)return;
  const nb=s0.bancos.slice(),ix=nb.findIndex(x=>x.b===banco);const Q=solUI.quit||(solUI.quit=[]);if(!estatus&&ix>=0){if(!(sess.r==='F'&&sess.tipo!=='cap'&&sess.tipo!=='rep')&&!Q.some(q=>q.b===banco))Q.push(Object.assign({},nb[ix]))}else{const qi=Q.findIndex(q=>q.b===banco);if(qi>=0)Q.splice(qi,1)}const nv={b:banco,e:estatus,f:new Date().toISOString(),u:sess.u};if(!estatus){if(ix>=0)nb.splice(ix,1)}else if(ix>=0)nb[ix]=nv;else nb.push(nv);
