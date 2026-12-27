@@ -919,7 +919,8 @@ async function enviar() {
     if (L.length && llave) {
       for (let i = 0; i < L.length; i++) {
         sub.textContent = 'Subiendo documentos ' + (i + 1) + ' de ' + L.length + '…'; document.getElementById('tSig').textContent = 'Subiendo';
-        try { const { error: e2 } = await db.storage.from('expedientes').upload('resp/' + llave + '/' + L[i][0], L[i][1], { contentType: L[i][1].type || 'application/octet-stream', upsert: true }); if (!e2) subidos.push(L[i][0]); } catch (e) {}
+        /* sin upsert: el cliente solo tiene permiso de agregar (upsert pide permisos de ver y reemplazar, y el cliente no los tiene) */
+        for (let k = 0; k < 2; k++) { try { const { error: e2 } = await db.storage.from('expedientes').upload('resp/' + llave + '/' + L[i][0], L[i][1], { contentType: L[i][1].type || 'application/octet-stream', upsert: false }); if (!e2 || /exist|duplicate/i.test(e2.message || '')) { subidos.push(L[i][0]); break; } } catch (e) {} }
       }
       try { await db.rpc('form_sol_docs', { p_llave: llave, p_lista: subidos }); } catch (e) {}
       sub.textContent = '';

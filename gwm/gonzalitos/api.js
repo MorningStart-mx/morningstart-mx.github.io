@@ -95,6 +95,11 @@
 
   /* ---------- archivos del expediente (Supabase Storage, carpeta = id de la solicitud) ---------- */
   const EXP = () => db.storage.from('expedientes');
+  /* Copia un documento del cliente a la solicitud; si la copia directa no se puede, lo baja y lo vuelve a subir */
+  async function pasaDoc(de, a) {
+    try { const { error } = await EXP().copy(de, a); if (!error) return true; } catch (e) {}
+    try { const { data } = await EXP().download(de); if (!data) return false; const { error } = await EXP().upload(a, data, { contentType: data.type || mimeDe(de), upsert: true }); return !error; } catch (e) { return false; }
+  }
   const mimeDe = n => /\.pdf$/i.test(n) ? 'application/pdf' : /\.png$/i.test(n) ? 'image/png' : /\.webp$/i.test(n) ? 'image/webp' : 'image/jpeg';
   const b64De = blob => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = mal; r.readAsDataURL(blob); });
   const blobDe = (b64, mime) => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Blob([u], { type: mime }); };
@@ -445,8 +450,8 @@
           const de = 'resp/' + prep.llave + '/' + n;
           /* con el nombre que usa el expediente para acomodarlo en su sección (INE, estados de cuenta, comprobante, CSF) */
           const dest = n.replace(/^INE_(FRENTE|REVERSO)/, 'INE - $1').replace(/^ESTADO_CUENTA_(\d+)/, 'ESTADO DE CUENTA - $1').replace(/^COMPROBANTE_DOMICILIO/, 'COMPROBANTE - DOMICILIO').replace(/^CSF\./, 'CSF - CONSTANCIA.');
-          try { await EXP().copy(de, sol.id + '/' + dest); } catch (e) {}
-          if (/^INE_(FRENTE|REVERSO)\.jpg$/.test(n)) { try { await EXP().copy(de, sol.id + '/ine/' + n); } catch (e) {} }
+          await pasaDoc(de, sol.id + '/' + dest);
+          if (/^INE_(FRENTE|REVERSO)\.jpg$/.test(n)) await pasaDoc(de, sol.id + '/ine/' + n);
         }
       }
       return { sol: sol, pdf: { id: id, name: nombre, mime: 'application/pdf', b64: p64 } };
