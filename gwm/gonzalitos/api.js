@@ -231,7 +231,8 @@
     return out;
   }
   /* Inventario pegado desde el sistema de la agencia (con o sin renglón de encabezados). Igual que Facturador.gs. */
-  function invParse(texto) {
+  function invParse(texto, opt) {
+    opt = opt || {};
     const N = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
     /* Excel pone entre comillas las celdas que traen un salto de renglón adentro (por ejemplo el nombre del vendedor
        en dos renglones). Hay que leerlas como una sola celda, si no esa unidad se pierde. */
@@ -258,7 +259,7 @@
     if (hi >= 0) {
       const g = (re, desde) => { for (let i = desde || 0; i < H.length; i++) if (re.test(H[i])) return i; return -1; };
       const iDias = g(/^dias sep/), iFsep = g(/^fecha sep/);
-      col = { clase: g(/^clase/), inv: g(/^inv(entario)?\.?$|^no\.? ?inv/), modelo: g(/^modelo$/), version: g(/^version/), unidad: g(/^(unidad|descripcion)/), anio: g(/^ano/), color: g(/^color( ext\w*)?$/),
+      col = { clase: g(/^clase/), inv: g(/^inv(entario)?\.?$|^no\.? ?inv/), modelo: g(/^modelo$/), version: g(/^version/), unidad: g(/^(unidad|descripcion)/), anio: g(/^ano/), color: g(/^color( ext\w*)?$|^ext(erior)?\.?$|^color exterior/),
         interior: g(/^(color )?int\w*|^color (int|interior)|interior|vestidura|tapiceria/), serie: g(/^serie|^vin/), ubic: g(/^ubicacion/), vendedor: g(/^vendedor/, iDias >= 0 ? iDias : 0), gerente: g(/^gerente/, iFsep >= 0 ? iFsep : 0), fsep: iFsep, dias: iDias, diasInv: g(/^dias( en)? inv|^antig/) };
       /* Si no viene el encabezado del interior, es la columna que sigue del color cuando trae nombres de colores */
       const datos = filas.slice(hi + (hdr2 ? 2 : 1)).filter(c => { const v = String(c[col.serie] || '').replace(/\s/g, ''); return v.length >= 10; }).slice(0, 60);
@@ -266,6 +267,9 @@
       if (col.interior < 0 && col.color >= 0 && col.color + 1 !== col.serie && !Object.values(col).includes(col.color + 1) && pareceColor(col.color + 1)) col.interior = col.color + 1;
       const pareceDias = k => { const v = datos.map(c => String(c[k] || '').trim()).filter(Boolean); return v.length >= Math.max(1, datos.length * 0.5) && v.every(x => /^\d{1,4}$/.test(x)); };
       if (col.diasInv < 0) { const k0 = Math.max(col.color, col.interior) + 1; if (k0 > 0 && !Object.values(col).includes(k0) && pareceDias(k0)) col.diasInv = k0; }
+      /* Columnas que la agencia ya acomodó a mano (por nombre de encabezado): mandan sobre lo detectado */
+      const fijas = opt.cols || {};
+      Object.keys(fijas).forEach(k => { if (!(k in col)) return; const nm = N(fijas[k]); if (!nm) { col[k] = -1; return; } const i = H.indexOf(nm); if (i >= 0) col[k] = i; });
       if (col.unidad < 0 && col.modelo < 0) throw new Error('No encontré la columna de la unidad (Modelo). Copia también el renglón de encabezados.');
     } else col = { clase: -1, inv: 0, unidad: 1, serie: 2, color: 3, anio: 4, interior: -1, vendedor: -1, gerente: -1, fsep: -1, dias: -1, diasInv: -1, modelo: -1, version: -1, ubic: -1 };
     const cel = (c, k) => col[k] >= 0 && col[k] < c.length ? String(c[col[k]] || '').trim() : '';
@@ -281,7 +285,10 @@
       /* Una unidad = una serie. El mismo número puede existir en NU y en DEMO (NU-27-4 y DEMO-27-4). */
       if (vistos[serie] !== undefined) out[vistos[serie]] = fila; else { vistos[serie] = out.length; out.push(fila); }
     });
-    return { filas: out, ign: ign, enc: hi >= 0 };
+    /* Para la vista previa: qué encabezado se usó en cada dato */
+    const enc = hi >= 0 ? H.map((x, i) => (hdr2 ? (filas[hi][i] || '') + ' ' + (filas[hi + 1][i] || '') : filas[hi][i] || '').replace(/\s+/g, ' ').trim() || ('Columna ' + (i + 1))) : [];
+    return { filas: out, ign: ign, enc: hi >= 0, cols: hi >= 0 ? Object.assign({}, col) : null, heads: enc, hnorm: hi >= 0 ? H.slice() : [],
+      ej: hi >= 0 ? (filas.slice(hi + (hdr2 ? 2 : 1)).find(c => String(c[col.serie] || '').replace(/\s/g, '').length >= 10) || []) : [] };
   }
 
   const API = {
@@ -362,6 +369,8 @@
     apiSolBancos: (t, l) => rpc('api_sol_bancos', { lista: l || [] }),
     apiSolComment: (t, id, x) => rpc('api_sol_comment', { p_id: id, texto: String(x || '') }),
     apiSolReasignar: (t, id, n) => rpc('api_sol_reasignar', { p_id: id, nuevo: String(n || '') }),
+    /* Vincular una solicitud al perfil del cliente por su No. de cliente (p_ok=false solo pregunta de quién es) */
+    apiSolCliente: (t, id, no, ok) => rpc('api_sol_cliente', { p_id: id, p_no: String(no || ''), p_ok: !!ok }),
     async apiSolBorrar(t, id) {
       const r = await rpc('api_sol_borrar', { p_id: id });
       try { const l = await listar(id); await EXP().remove(l.map(f => f.id).concat([id + '/ine/INE_FRENTE.jpg', id + '/ine/INE_REVERSO.jpg'])); } catch (e) {}
@@ -412,7 +421,13 @@
 
     /* ---------- emitir solicitud BBVA ---------- */
     apiEmitList: () => rpc('api_emit_list'),
-    async apiEmitPrev(t, i) { return emiFields(await rpc('api_emit_prev', { p_i: +i })); },
+    async apiEmitPrev(t, i) { const r = await rpc('api_emit_prev', { p_i: +i }), f = emiFields(r); f._llave = r.llave || ''; f._docs = Array.isArray(r.docs) ? r.docs : []; return f; },
+    /* Documentos que el cliente subió desde el link (carpeta resp/<llave>/) */
+    async apiRespDoc(t, llave, nombre) {
+      await checa(); const { data, error } = await EXP().download('resp/' + llave + '/' + nombre);
+      if (error || !data) throw new Error('No se pudo abrir el documento.');
+      return { name: nombre, mime: mimeDe(nombre), b64: await b64De(data) };
+    },
     async apiEmitFondo() {
       /* la plantilla está en recursos/img/bbva/ */
       const baja = async n => { for (const u of ['recursos/img/bbva/' + n]) { const r = await fetch(u); if (r.ok) return b64De(await r.blob()); } throw new Error('Falta la plantilla de BBVA.'); };
@@ -424,11 +439,22 @@
       const sol = await rpc('api_emitir', { p_i: +i, f: f || {}, p_asesor: String(asesor || '') });
       const nombre = ('SOLICITUD BBVA - ' + sol.nombre).replace(/[\\/:*?"<>|]/g, ' ') + '.pdf';
       const id = await subir(sol.id, nombre, 'application/pdf', p64, true);
+      /* Lo que subió el cliente desde el link pasa al expediente (y la INE también a ine/ para el Alta de cliente) */
+      if (prep && prep.llave && (prep.docs || []).length) {
+        for (const n of prep.docs) {
+          const de = 'resp/' + prep.llave + '/' + n;
+          /* con el nombre que usa el expediente para acomodarlo en su sección (INE, estados de cuenta, comprobante, CSF) */
+          const dest = n.replace(/^INE_(FRENTE|REVERSO)/, 'INE - $1').replace(/^ESTADO_CUENTA_(\d+)/, 'ESTADO DE CUENTA - $1').replace(/^COMPROBANTE_DOMICILIO/, 'COMPROBANTE - DOMICILIO').replace(/^CSF\./, 'CSF - CONSTANCIA.');
+          try { await EXP().copy(de, sol.id + '/' + dest); } catch (e) {}
+          if (/^INE_(FRENTE|REVERSO)\.jpg$/.test(n)) { try { await EXP().copy(de, sol.id + '/ine/' + n); } catch (e) {} }
+        }
+      }
       return { sol: sol, pdf: { id: id, name: nombre, mime: 'application/pdf', b64: p64 } };
     },
 
     /* ---------- bitácora de entregas ---------- */
     apiBitEstado: (t, fecha) => rpc('api_bit_estado', { p_fecha: String(fecha || '') }),
+    apiClienteRenombrar: (t, folios, o) => rpc('api_cliente_renombrar', { p_folios: (folios || []).map(String), p: o || {} }),
     apiReciboFirmas: (t, o) => rpc('api_recibo_firmas', { rc: o || {} }),
     apiBitBloqueo: (t, fecha, motivo, on) => rpc('api_bit_bloqueo', { p_fecha: String(fecha || ''), p_motivo: String(motivo || ''), p_on: !!on }),
     apiBitSolicitar: (t, d) => rpc('api_bit_solicitar', { d: d || {} }),
@@ -686,6 +712,8 @@
       const x = pre && Array.isArray(pre.filas) ? { filas: pre.filas, ign: pre.ign || 0, enc: true } : invParse(texto);
       return rpc('api_inv_guardar', { filas: x.filas, reemplazar: !!reemplazar, ign: x.ign, encabezados: x.enc });
     },
+    /* Correcciones de la agencia: cómo se lee cada descripción (d) y qué columna es cada dato (c) */
+    apiInvMapa: (t, p) => rpc('api_inv_mapa', { p: p || {} }),
     apiInvBorrar: (t, inv, serie) => rpc('api_inv_borrar', { p_inv: String(inv), p_serie: String(serie || '') }),
     async apiInvApartar(t, inv, cliente, mime, b64, asesor) {
       b64 = String(b64 || ''); mime = String(mime || 'image/jpeg');
@@ -761,6 +789,13 @@
       return { id: id, archivos: ok };
     },
     apiAltaArchivo: (t, id, nombre) => bajarF('altas/' + id + '/' + nombre, true),
+    /* Anticipo sin factura desde un alta con No. de cliente: el PDF queda en la carpeta del alta */
+    async apiAltaAnticipo(t, alta, ab, pdf64) {
+      const id = uuid(), arch = await subirRecibo('altas/' + alta + '/', id, ab, pdf64);
+      let r; try { r = await rpc('api_alta_anticipo', { p_alta: alta, ab: sinImgs(ab), p_id: id, archivos: arch }); }
+      catch (e) { borrarF(Object.values(arch)); throw e; }
+      return r;
+    },
     /* Rechazos de leads (sql/18) */
     apiRechLista: () => rpc('api_rech_lista'),
     apiRechGuardar: (t, id, link, nota) => rpc('api_rech_guardar', { p_id: id || null, p_link: link || '', p_nota: nota || '' }),
